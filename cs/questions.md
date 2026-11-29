@@ -1,6 +1,6 @@
 # 질문 목록
 
-지금까지 올라온 질문 419개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
+지금까지 올라온 질문 420개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
 
 이 파일은 발행 워크플로가 자동으로 다시 쓴다. 손으로 고치면 다음 발행에 덮인다.
 
@@ -212,6 +212,7 @@
 - [유닉스 파이프는 프로세스 간 데이터를 어떻게 전달하는가?](https://cs-pathfinder.vercel.app/q/c59a0306-9e49-4f4d-9f22-3f257d7f6f9f) — 2026-10-30
 - [프로세스와 스레드는 자원 공유 방식에서 무엇이 다른가?](https://cs-pathfinder.vercel.app/q/cf64fd31-5100-4090-919c-9a72e1c380e7) — 2026-11-09
 - [CPU 스케줄링 알고리즘은 무엇을 기준으로 선택하는가?](https://cs-pathfinder.vercel.app/q/7ba6d901-452f-4e62-abbd-b2b814cbb27a) — 2026-11-19
+- [NUMA 환경에서 메모리 지역성이 떨어지면 왜 성능이 느려지는가?](https://cs-pathfinder.vercel.app/q/3779af75-2acd-4e9d-ad7e-c72df3ad47a8) — 2026-11-29
 
 ## 자료구조 · 알고리즘
 
