@@ -1,6 +1,6 @@
 # 질문 목록
 
-지금까지 올라온 질문 423개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
+지금까지 올라온 질문 424개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
 
 이 파일은 발행 워크플로가 자동으로 다시 쓴다. 손으로 고치면 다음 발행에 덮인다.
 
@@ -376,6 +376,7 @@
 - [웹폰트 렌더링 시 FOUT과 FOIT는 무엇으로 결정하는가?](https://cs-pathfinder.vercel.app/q/7bfcb0c5-86a5-44a6-b76a-257246bec99a) — 2026-11-03
 - [새 JS API를 도입할 때 브라우저 호환성은 어떻게 판단하는가?](https://cs-pathfinder.vercel.app/q/fe664463-cbaf-4003-abe9-9be3ca08f67d) — 2026-11-13
 - [성능 개선 시 Core Web Vitals를 기준으로 쓰는 이유는?](https://cs-pathfinder.vercel.app/q/5a3cc787-1f3d-44c3-bda7-6692281ea35c) — 2026-11-23
+- [서버 사이드 렌더링에서 스트리밍은 어떤 이점을 주는가?](https://cs-pathfinder.vercel.app/q/4a431ed8-a7b6-40bc-9076-623ca8540f65) — 2026-12-06
 
 ## 인프라 · 보안
 
