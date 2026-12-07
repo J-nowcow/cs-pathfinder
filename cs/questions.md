@@ -1,6 +1,6 @@
 # 질문 목록
 
-지금까지 올라온 질문 424개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
+지금까지 올라온 질문 425개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
 
 이 파일은 발행 워크플로가 자동으로 다시 쓴다. 손으로 고치면 다음 발행에 덮인다.
 
@@ -459,3 +459,4 @@
 - [컴포저블의 상태를 상위로 올려야 하는 이유는 무엇인가?](https://cs-pathfinder.vercel.app/q/11390e4e-bd04-49ed-ae98-3979a855a8fa) — 2026-11-04
 - [안드로이드 Context는 어떤 기준으로 구분해 사용하는가?](https://cs-pathfinder.vercel.app/q/89ff4efb-d24f-4950-99ff-5db8b19dee1b) — 2026-11-14
 - [코루틴을 부모 자식 관계로 묶는 이유는 무엇인가?](https://cs-pathfinder.vercel.app/q/227e3fc2-2356-4fad-b870-603f1b8716fa) — 2026-11-24
+- [화면이 회전될 때 액티비티 UI 상태는 어떻게 보존하는가?](https://cs-pathfinder.vercel.app/q/a0acc3ac-ade1-40d3-af14-7689ac7de536) — 2026-12-07
