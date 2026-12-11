@@ -1,6 +1,6 @@
 # 질문 목록
 
-지금까지 올라온 질문 428개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
+지금까지 올라온 질문 429개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
 
 이 파일은 발행 워크플로가 자동으로 다시 쓴다. 손으로 고치면 다음 발행에 덮인다.
 
@@ -338,6 +338,7 @@
 - [도메인 이벤트는 트랜잭션의 어느 시점에 발행해야 안전한가?](https://cs-pathfinder.vercel.app/q/7c8402a6-0e59-4729-aadd-c158685d4be9) — 2026-11-08
 - [동적으로 변하는 서비스 주소는 어떻게 찾아 연결하는가?](https://cs-pathfinder.vercel.app/q/23eba714-5289-4930-bee7-48dd56c1f081) — 2026-11-18
 - [전략 패턴과 템플릿 메서드 패턴은 어느 상황에 구별해서 쓰는가?](https://cs-pathfinder.vercel.app/q/c29fee06-7696-4916-8958-49072546f753) — 2026-11-28
+- [분산 시스템에서 스키마 변경 시 왜 하위 호환성을 먼저 고려하는가?](https://cs-pathfinder.vercel.app/q/f2827f51-5c63-45c8-980c-e0218dac0f2f) — 2026-12-11
 
 ## 프론트엔드
 
