@@ -1,6 +1,6 @@
 # 질문 목록
 
-지금까지 올라온 질문 431개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
+지금까지 올라온 질문 432개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
 
 이 파일은 발행 워크플로가 자동으로 다시 쓴다. 손으로 고치면 다음 발행에 덮인다.
 
@@ -426,6 +426,7 @@
 - [컨테이너와 가상 머신은 무엇을 기준으로 고르는가?](https://cs-pathfinder.vercel.app/q/45494e2d-4726-4ae8-a948-00f35a5bd421) — 2026-11-11
 - [비구조화 로그보다 구조화 로그를 채택하는 이유는 무엇인가?](https://cs-pathfinder.vercel.app/q/b70e4998-a023-4ad6-9cf1-7bd0bc5fbf65) — 2026-11-21
 - [Liveness와 Readiness 프로브는 어떻게 구분하여 설정하는가?](https://cs-pathfinder.vercel.app/q/0acd45aa-d14d-40f9-8308-fa7c0e5be5a0) — 2026-12-04
+- [컨테이너에 Distroless 이미지를 적용하면 무엇을 얻는가?](https://cs-pathfinder.vercel.app/q/819818d4-8d33-4747-9cef-3bee60b0936d) — 2026-12-16
 
 ## 모바일
 
