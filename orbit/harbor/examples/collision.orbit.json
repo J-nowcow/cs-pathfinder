@@ -1,0 +1,282 @@
+{
+  "format": "orbit-lab/1",
+  "input": {
+    "transit": 1,
+    "flows": [
+      {
+        "name": "결제",
+        "count": 12,
+        "start": 0,
+        "interval": 10,
+        "deadline": 100
+      },
+      {
+        "name": "정산",
+        "count": 12,
+        "start": 3,
+        "interval": 10,
+        "deadline": 100
+      }
+    ],
+    "A": {
+      "project": {
+        "version": 1,
+        "title": "결제와 정산",
+        "nodes": [
+          {
+            "id": "pay",
+            "type": "api",
+            "name": "결제 API"
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "name": "거래 DB"
+          }
+        ],
+        "edges": [
+          {
+            "from": "pay",
+            "to": "db"
+          }
+        ]
+      },
+      "routes": [
+        {
+          "from": "pay",
+          "via": "",
+          "to": "db"
+        },
+        {
+          "from": "db",
+          "via": "",
+          "to": "db"
+        }
+      ],
+      "services": [
+        {
+          "id": "pay",
+          "slots": 1,
+          "ms": 1,
+          "limit": 0
+        },
+        {
+          "id": "db",
+          "slots": 1,
+          "ms": 1,
+          "limit": 0
+        }
+      ],
+      "pause": null,
+      "omit": null
+    },
+    "B": {
+      "project": {
+        "version": 1,
+        "title": "결제와 정산",
+        "nodes": [
+          {
+            "id": "pay",
+            "type": "api",
+            "name": "결제 API"
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "name": "거래 DB"
+          }
+        ],
+        "edges": [
+          {
+            "from": "pay",
+            "to": "db"
+          }
+        ]
+      },
+      "routes": [
+        {
+          "from": "pay",
+          "via": "",
+          "to": "db"
+        },
+        {
+          "from": "db",
+          "via": "",
+          "to": "db"
+        }
+      ],
+      "services": [
+        {
+          "id": "pay",
+          "slots": 1,
+          "ms": 2,
+          "limit": 0
+        },
+        {
+          "id": "db",
+          "slots": 1,
+          "ms": 1,
+          "limit": 0
+        }
+      ],
+      "pause": null,
+      "omit": null
+    }
+  },
+  "arrivals": [
+    {
+      "id": "F1-0001",
+      "flow": 0,
+      "at": 0,
+      "due": 100
+    },
+    {
+      "id": "F1-0002",
+      "flow": 0,
+      "at": 10,
+      "due": 110
+    },
+    {
+      "id": "F1-0003",
+      "flow": 0,
+      "at": 20,
+      "due": 120
+    },
+    {
+      "id": "F1-0004",
+      "flow": 0,
+      "at": 30,
+      "due": 130
+    },
+    {
+      "id": "F1-0005",
+      "flow": 0,
+      "at": 40,
+      "due": 140
+    },
+    {
+      "id": "F1-0006",
+      "flow": 0,
+      "at": 50,
+      "due": 150
+    },
+    {
+      "id": "F1-0007",
+      "flow": 0,
+      "at": 60,
+      "due": 160
+    },
+    {
+      "id": "F1-0008",
+      "flow": 0,
+      "at": 70,
+      "due": 170
+    },
+    {
+      "id": "F1-0009",
+      "flow": 0,
+      "at": 80,
+      "due": 180
+    },
+    {
+      "id": "F1-0010",
+      "flow": 0,
+      "at": 90,
+      "due": 190
+    },
+    {
+      "id": "F1-0011",
+      "flow": 0,
+      "at": 100,
+      "due": 200
+    },
+    {
+      "id": "F1-0012",
+      "flow": 0,
+      "at": 110,
+      "due": 210
+    },
+    {
+      "id": "F2-0001",
+      "flow": 1,
+      "at": 3,
+      "due": 103
+    },
+    {
+      "id": "F2-0002",
+      "flow": 1,
+      "at": 13,
+      "due": 113
+    },
+    {
+      "id": "F2-0003",
+      "flow": 1,
+      "at": 23,
+      "due": 123
+    },
+    {
+      "id": "F2-0004",
+      "flow": 1,
+      "at": 33,
+      "due": 133
+    },
+    {
+      "id": "F2-0005",
+      "flow": 1,
+      "at": 43,
+      "due": 143
+    },
+    {
+      "id": "F2-0006",
+      "flow": 1,
+      "at": 53,
+      "due": 153
+    },
+    {
+      "id": "F2-0007",
+      "flow": 1,
+      "at": 63,
+      "due": 163
+    },
+    {
+      "id": "F2-0008",
+      "flow": 1,
+      "at": 73,
+      "due": 173
+    },
+    {
+      "id": "F2-0009",
+      "flow": 1,
+      "at": 83,
+      "due": 183
+    },
+    {
+      "id": "F2-0010",
+      "flow": 1,
+      "at": 93,
+      "due": 193
+    },
+    {
+      "id": "F2-0011",
+      "flow": 1,
+      "at": 103,
+      "due": 203
+    },
+    {
+      "id": "F2-0012",
+      "flow": 1,
+      "at": 113,
+      "due": 213
+    }
+  ],
+  "view": {
+    "id": "F2-0001",
+    "time": 3,
+    "side": "B"
+  },
+  "hashes": {
+    "input": "be9f6855d08e9d47e0dae9996f5350629264ffc7b2b68e309a7c4befc5811a72",
+    "A": "8db533625c5e6d24ddf790861ec0f8546e49107fef0998dd329900652631698f",
+    "B": "0fb6932bfca4bed99c184f24dbdf84fdfa5ed653be65eb64159445cdc887deaf"
+  }
+}

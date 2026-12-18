@@ -1,0 +1,77 @@
+{
+  "format": "orbit-lab/1",
+  "input": {
+    "transit": 320,
+    "flows": [
+      {
+        "name": "일반 요청",
+        "count": 3,
+        "start": 0,
+        "interval": 5,
+        "deadline": 100
+      }
+    ],
+    "A": {
+      "project": {
+        "version": 1,
+        "title": "한 곳에서 처리",
+        "nodes": [
+          {
+            "id": "sms",
+            "type": "worker",
+            "name": "발송소"
+          }
+        ],
+        "edges": []
+      },
+      "routes": [
+        {
+          "from": "sms",
+          "via": "",
+          "to": "sms"
+        }
+      ],
+      "services": [
+        {
+          "id": "sms",
+          "slots": 1,
+          "ms": 10,
+          "limit": 1
+        }
+      ],
+      "pause": null,
+      "omit": null
+    },
+    "B": null
+  },
+  "arrivals": [
+    {
+      "id": "F1-0001",
+      "flow": 0,
+      "at": 0,
+      "due": 100
+    },
+    {
+      "id": "F1-0002",
+      "flow": 0,
+      "at": 5,
+      "due": 105
+    },
+    {
+      "id": "F1-0003",
+      "flow": 0,
+      "at": 10,
+      "due": 110
+    }
+  ],
+  "view": {
+    "id": "F1-0003",
+    "time": 15,
+    "side": "A"
+  },
+  "hashes": {
+    "input": "735d3338922463600a383319ca3a87538e8152e6a82e0eb26669f6f8ae97957a",
+    "A": "819d86823f165f14246d09b93e1908a729f32377f668d121f6240ac95ee4644e",
+    "B": null
+  }
+}

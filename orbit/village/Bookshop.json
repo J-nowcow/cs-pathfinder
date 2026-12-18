@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "title": "온라인 서점",
+  "nodes": [
+    {
+      "id": "web",
+      "type": "web",
+      "name": "웹"
+    },
+    {
+      "id": "order",
+      "type": "api",
+      "name": "주문 API"
+    },
+    {
+      "id": "db",
+      "type": "db",
+      "name": "주문 DB"
+    },
+    {
+      "id": "queue",
+      "type": "queue",
+      "name": "메시지 큐"
+    },
+    {
+      "id": "notify",
+      "type": "worker",
+      "name": "알림 서버"
+    }
+  ],
+  "edges": [
+    {
+      "from": "web",
+      "to": "order"
+    },
+    {
+      "from": "order",
+      "to": "db"
+    },
+    {
+      "from": "order",
+      "to": "queue"
+    },
+    {
+      "from": "queue",
+      "to": "notify"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "title": "공연 예매 · 발송 분리",
+  "nodes": [
+    {
+      "id": "web",
+      "type": "web",
+      "name": "예매 웹"
+    },
+    {
+      "id": "seats",
+      "type": "api",
+      "name": "좌석 API"
+    },
+    {
+      "id": "db",
+      "type": "db",
+      "name": "좌석 DB"
+    },
+    {
+      "id": "queue",
+      "type": "queue",
+      "name": "공연 알림 큐"
+    },
+    {
+      "id": "login",
+      "type": "api",
+      "name": "로그인 API"
+    },
+    {
+      "id": "sms",
+      "type": "worker",
+      "name": "공연 안내 발송"
+    },
+    {
+      "id": "otp",
+      "type": "worker",
+      "name": "인증번호 발송"
+    }
+  ],
+  "edges": [
+    {
+      "from": "web",
+      "to": "seats"
+    },
+    {
+      "from": "seats",
+      "to": "db"
+    },
+    {
+      "from": "seats",
+      "to": "queue"
+    },
+    {
+      "from": "queue",
+      "to": "sms"
+    },
+    {
+      "from": "web",
+      "to": "login"
+    },
+    {
+      "from": "login",
+      "to": "otp"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Orbit Architect v1",
+  "description": "서비스 ID와 정규화한 이름은 각각 고유해야 합니다. 연결의 양 끝은 등록한 ID를 참조합니다. 편집기는 이 관계와 문자열 양끝의 공백, 표시 가능한 이름도 검사합니다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "title", "nodes", "edges"],
+  "properties": {
+    "version": { "const": 1 },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^(?!\\s)(?!.*\\s$)[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]+$"
+    },
+    "nodes": {
+      "type": "array",
+      "maxItems": 40,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/edge" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^(?!.*-$)[a-zA-Z가-힣_][a-zA-Z가-힣_0-9-]{0,39}$" },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["web", "api", "db", "queue", "worker", "cache", "external"] },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 28,
+          "pattern": "^(?!\\s)(?!.*\\s$)[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]+$"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": { "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" } }
+    }
+  }
+}

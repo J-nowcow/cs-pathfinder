@@ -1,0 +1,223 @@
+{
+  "format": "orbit-lab/1",
+  "input": {
+    "transit": 10,
+    "flows": [
+      {
+        "name": "주문 저장",
+        "count": 12,
+        "start": 0,
+        "interval": 100,
+        "deadline": 3000
+      }
+    ],
+    "A": {
+      "project": {
+        "version": 1,
+        "title": "주문 저장",
+        "nodes": [
+          {
+            "id": "web",
+            "type": "web",
+            "name": "주문 화면"
+          },
+          {
+            "id": "api",
+            "type": "api",
+            "name": "주문 API"
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "name": "주문 DB"
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "api"
+          },
+          {
+            "from": "api",
+            "to": "db"
+          }
+        ]
+      },
+      "routes": [
+        {
+          "from": "web",
+          "via": "api",
+          "to": "db"
+        }
+      ],
+      "services": [
+        {
+          "id": "web",
+          "slots": 1,
+          "ms": 5,
+          "limit": 50
+        },
+        {
+          "id": "api",
+          "slots": 1,
+          "ms": 100,
+          "limit": 50
+        },
+        {
+          "id": "db",
+          "slots": 1,
+          "ms": 100,
+          "limit": 0
+        }
+      ],
+      "pause": null,
+      "omit": null
+    },
+    "B": {
+      "project": {
+        "version": 1,
+        "title": "주문 저장",
+        "nodes": [
+          {
+            "id": "web",
+            "type": "web",
+            "name": "주문 화면"
+          },
+          {
+            "id": "api",
+            "type": "api",
+            "name": "주문 API"
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "name": "주문 DB"
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "api"
+          },
+          {
+            "from": "api",
+            "to": "db"
+          }
+        ]
+      },
+      "routes": [
+        {
+          "from": "web",
+          "via": "api",
+          "to": "db"
+        }
+      ],
+      "services": [
+        {
+          "id": "web",
+          "slots": 1,
+          "ms": 5,
+          "limit": 50
+        },
+        {
+          "id": "api",
+          "slots": 1,
+          "ms": 100,
+          "limit": 50
+        },
+        {
+          "id": "db",
+          "slots": 1,
+          "ms": 101,
+          "limit": 0
+        }
+      ],
+      "pause": null,
+      "omit": null
+    }
+  },
+  "arrivals": [
+    {
+      "id": "F1-0001",
+      "flow": 0,
+      "at": 0,
+      "due": 3000
+    },
+    {
+      "id": "F1-0002",
+      "flow": 0,
+      "at": 100,
+      "due": 3100
+    },
+    {
+      "id": "F1-0003",
+      "flow": 0,
+      "at": 200,
+      "due": 3200
+    },
+    {
+      "id": "F1-0004",
+      "flow": 0,
+      "at": 300,
+      "due": 3300
+    },
+    {
+      "id": "F1-0005",
+      "flow": 0,
+      "at": 400,
+      "due": 3400
+    },
+    {
+      "id": "F1-0006",
+      "flow": 0,
+      "at": 500,
+      "due": 3500
+    },
+    {
+      "id": "F1-0007",
+      "flow": 0,
+      "at": 600,
+      "due": 3600
+    },
+    {
+      "id": "F1-0008",
+      "flow": 0,
+      "at": 700,
+      "due": 3700
+    },
+    {
+      "id": "F1-0009",
+      "flow": 0,
+      "at": 800,
+      "due": 3800
+    },
+    {
+      "id": "F1-0010",
+      "flow": 0,
+      "at": 900,
+      "due": 3900
+    },
+    {
+      "id": "F1-0011",
+      "flow": 0,
+      "at": 1000,
+      "due": 4000
+    },
+    {
+      "id": "F1-0012",
+      "flow": 0,
+      "at": 1100,
+      "due": 4100
+    }
+  ],
+  "view": {
+    "id": "F1-0002",
+    "time": 225,
+    "side": "B"
+  },
+  "hashes": {
+    "input": "46249aa691c732a14106682015162688e6c84493b25a7614c9aa38d3fa43339f",
+    "A": "76d55446beb7b889b797d526b77b548c4ced99b5861889802003dca2fbede04b",
+    "B": "b1a8f4ad4db2e18baf25fba1ed4e1f13e87cc9d670a77f363735f35b75056511"
+  }
+}

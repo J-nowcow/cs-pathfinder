@@ -1,0 +1,1 @@
+{"name":"orbit-paths","version":"1.0.0","private":true,"type":"module","scripts":{"build":"node build.mjs","start":"node serve.mjs","test":"node --test tests/engine.test.mjs tests/journal.test.mjs","test:browser":"node tests/browser.mjs","replay":"node replay.mjs"},"devDependencies":{"esbuild":"0.27.2","playwright":"1.58.0"}}

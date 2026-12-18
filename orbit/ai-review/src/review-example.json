@@ -1,0 +1,1 @@
+{"batchMs": 500, "plan": "shared", "question": "Shared 정책에서 배치의 최대 지연 시간을 300 ms로 맞추기 위해 어떤 조정이 필요합니까?", "reason": "Shared policy는 모든 연결에 우선순위를 부여하며, 첫 도착 우선 원칙과 배치 우선을 적용하지 않음.", "paymentMs": 100, "assumption": "모든 그룹에서 도착 간 간격은 0 ms이며, 동일한 작업은 안정적인 순서로 처리됨."}

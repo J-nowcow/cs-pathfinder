@@ -1,0 +1,123 @@
+{
+  "transit": 1,
+  "flows": [
+    {
+      "name": "결제",
+      "count": 12,
+      "start": 0,
+      "interval": 10,
+      "deadline": 100
+    },
+    {
+      "name": "정산",
+      "count": 12,
+      "start": 3,
+      "interval": 10,
+      "deadline": 100
+    }
+  ],
+  "A": {
+    "project": {
+      "version": 1,
+      "title": "결제와 정산",
+      "nodes": [
+        {
+          "id": "pay",
+          "type": "api",
+          "name": "결제 API"
+        },
+        {
+          "id": "db",
+          "type": "db",
+          "name": "거래 DB"
+        }
+      ],
+      "edges": [
+        {
+          "from": "pay",
+          "to": "db"
+        }
+      ]
+    },
+    "routes": [
+      {
+        "from": "pay",
+        "via": "",
+        "to": "db"
+      },
+      {
+        "from": "db",
+        "via": "",
+        "to": "db"
+      }
+    ],
+    "services": [
+      {
+        "id": "pay",
+        "slots": 1,
+        "ms": 1,
+        "limit": 0
+      },
+      {
+        "id": "db",
+        "slots": 1,
+        "ms": 1,
+        "limit": 0
+      }
+    ],
+    "pause": null,
+    "omit": null
+  },
+  "B": {
+    "project": {
+      "version": 1,
+      "title": "결제와 정산",
+      "nodes": [
+        {
+          "id": "pay",
+          "type": "api",
+          "name": "결제 API"
+        },
+        {
+          "id": "db",
+          "type": "db",
+          "name": "거래 DB"
+        }
+      ],
+      "edges": [
+        {
+          "from": "pay",
+          "to": "db"
+        }
+      ]
+    },
+    "routes": [
+      {
+        "from": "pay",
+        "via": "",
+        "to": "db"
+      },
+      {
+        "from": "db",
+        "via": "",
+        "to": "db"
+      }
+    ],
+    "services": [
+      {
+        "id": "pay",
+        "slots": 1,
+        "ms": 2,
+        "limit": 0
+      },
+      {
+        "id": "db",
+        "slots": 1,
+        "ms": 1,
+        "limit": 0
+      }
+    ],
+    "pause": null,
+    "omit": null
+  }
+}

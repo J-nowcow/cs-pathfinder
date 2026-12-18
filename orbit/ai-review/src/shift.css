@@ -1,0 +1,223 @@
+/* Dispatch workbench. The ticket, rails and trace are drawn from live records. */
+main[data-page="first"] {
+  --work-ink: #182d31;
+  --work-line: #d5e1df;
+  --work-tint: #e6f2ef;
+  --work-accent: #09695e;
+  width: min(72rem, 100%);
+  padding-top: clamp(.7rem, 2vw, 1.45rem);
+  color: var(--work-ink);
+}
+.shift-app :is(button, .shift-primary) {
+  border: 1px solid #849b98;
+  border-radius: 3px;
+  min-height: 44px;
+  padding: .43rem .74rem;
+  background: #fff;
+  color: var(--work-ink);
+  font-size: .9rem;
+  line-height: 1.2;
+  font-weight: 630;
+}
+.shift-app button:hover:not(:disabled) {border-color: var(--work-accent); background: var(--work-tint)}
+.shift-app button[aria-pressed="true"] {background: var(--work-tint); border-color: var(--work-accent); color: #075950}
+.shift-app button:disabled {color: #586e70; border-color: #d5e1df; background: #f8fbfa}
+.shift-app .shift-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--work-accent);
+  border-color: var(--work-accent);
+  color: white;
+  text-decoration: none;
+}
+.shift-app button.shift-primary:hover:not(:disabled), .shift-app a.shift-primary:hover {background: #07554c; color:#fff}
+.shift-phases {display: flex; align-items: center; gap: .55rem; margin-bottom: .7rem; font-size: .83rem; color: var(--muted)}
+.shift-app .shift-phases button {border-color: transparent; background: transparent; min-height: 44px}
+.shift-app .shift-phases button[aria-current] {border-bottom-color: var(--work-accent); color: var(--work-accent); border-radius:0}
+.shift-phases button:disabled {background:transparent;border-color:transparent}
+.shift-bench {
+  display: grid;
+  grid-template-columns: minmax(14rem, .72fr) minmax(0, 2fr);
+  border: 1px solid var(--work-line);
+  background: #fff;
+}
+.shift-brief {
+  border-right: 1px solid var(--work-line);
+  padding: clamp(.82rem, 1.8vw, 1.4rem);
+  display: flex;
+  flex-direction: column;
+}
+.shift-desk-name {
+  font-size: .76rem;
+  letter-spacing: .035em;
+  font-weight: 680;
+  color: #456764;
+  margin-bottom: .68rem;
+}
+.shift-brief h1, .shift-recap h1 {
+  font-size: clamp(1.43rem, 2.28vw, 2.05rem);
+  line-height: 1.14;
+  letter-spacing: -.055em;
+  margin-bottom: .62rem;
+}
+.shift-brief-story h1 ~ p {font-size: .91rem; color: #425957; line-height: 1.48; margin-top: .23rem}
+.shift-ticket {
+  position: relative;
+  background: #f3faf8;
+  border: 1px solid #8ba8a1;
+  border-left: .32rem solid var(--work-accent);
+  align-self: stretch;
+  margin-block: clamp(.85rem, 3.1vw, 1.8rem) .7rem;
+  color: #204c48;
+}
+.shift-ticket::before, .shift-ticket::after {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #8ba8a1;
+  border-radius: 50%;
+  background: #fff;
+  top: calc(var(--stub-line, 6.2rem) - 6px);
+}
+.shift-ticket::before {left: -8px; clip-path: inset(0 0 0 50%)}
+.shift-ticket::after {right: -6px; clip-path: inset(0 50% 0 0)}
+.shift-ticket-main {
+  height: var(--stub-line, 6.2rem);
+  padding: .48rem .74rem;
+  display: grid;
+  align-content: center;
+  gap: .13rem;
+}
+.shift-ticket-main strong {
+  font: 710 clamp(1.65rem, 4vw, 2.55rem)/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: -.075em;
+  color: #14443e;
+}
+.shift-ticket-main small, .shift-ticket-main span {font-size: .76rem}
+.shift-ticket-stub {
+  border-top: 1px dashed #8ba8a1;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: .1rem .5rem;
+  padding: .44rem .74rem;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+.shift-brief-foot {
+  display: grid;
+  gap: .1rem;
+  border-top: 1px solid var(--work-line);
+  margin-top: .45rem;
+  padding-top: .66rem;
+  font-size: .83rem;
+}
+.shift-brief-foot > span:first-child {color: #546968;font-size:.74rem}
+.shift-work {min-width: 0; padding: clamp(.83rem, 2vw, 1.5rem)}
+.shift-work-head, .shift-queue-head, .shift-clockline {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .6rem;
+}
+.shift-work-head {border-bottom: 1px solid var(--work-line); padding-bottom: .65rem}
+.shift-work-head h2, .shift-decide h2 {font-size: clamp(1.04rem, 2vw, 1.3rem); letter-spacing: -.026em}
+.shift-trace {padding: .58rem 0; font-size: .88rem}
+.shift-trace p {margin-bottom: .38rem}
+.shift-steps, .shift-selection, .shift-time-buttons, .shift-actions {display: flex; gap: .4rem; flex-wrap: wrap; align-items: center}
+.shift-steps button {flex: 1; white-space: nowrap; text-align:left; padding-inline:.65rem}
+.shift-steps button span {font: 650 .73rem ui-monospace, monospace; margin-right: .35rem; color:#416f67}
+.shift-queue-head {font-size:.87rem}
+.shift-queue-note {font-size:.75rem;color:#516a65}
+.shift-time {border-top:1px solid var(--work-line);padding-top:.37rem}
+.shift-clockline label {font-size:.8rem;font-weight:680}
+.shift-clockline output {font-size:1rem;font-weight:700;color:#12564f}
+.shift-time input {display:block;min-height:36px}
+.shift-ticks {display:flex;justify-content:space-between;gap:.2rem;font-size:.67rem;color:#4d6864;font-variant-numeric:tabular-nums;margin-top:-.38rem;margin-bottom:.37rem}
+.shift-time-buttons button {font-size:.79rem}
+.shift-finding, .shift-decide {
+  border: 1px solid var(--work-line);
+  border-top: 0;
+  background:#fff;
+  padding:.7rem clamp(.83rem, 2vw, 1.5rem) .85rem;
+  font-size:.9rem;
+}
+.shift-finding p + p {margin-top:.22rem}
+.shift-finding .shift-actions, .shift-finding > button, .shift-decide .shift-actions {margin-top:.45rem}
+.shift-finding summary {font-size:.83rem;width:fit-content}
+.shift-decide h2 {margin-bottom:.5rem}
+.shift-allocate {border:0;padding:0;margin:0;min-inline-size:0}
+.shift-allocate legend {font-size:1.1rem;font-weight:700;margin-bottom:.48rem;padding:0}
+.shift-forecast {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .75rem;margin-top:.62rem}
+.shift-forecast > span {font-weight:630}
+.shift-changes {display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:center;margin-top:.65rem}
+.shift-changes > div {display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.shift-work .shift-decide {border:0;border-top:1px solid var(--work-line);margin-top:.65rem;padding:.62rem 0 0}
+.shift-readout {margin:0;padding:.7rem clamp(.83rem,2vw,1.5rem);border:1px solid var(--work-line);border-top:0;background:#fff;font-size:.9rem}
+.shift-app .shift-foot button {border:0;background:transparent;text-decoration:underline;color:var(--work-accent)}
+
+.shift-results h3 {margin-bottom:.28rem}
+.shift-results > p {max-width:78ch}
+.shift-legend {display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.65rem;color:#415d59;font-size:.79rem}
+.shift-legend span::before {content:"";display:inline-block;width:.75rem;height:.42rem;background:#9aadaa;margin-right:.3rem}
+.shift-legend span:last-child::before {background:var(--work-accent)}
+.shift-measure-row {display:grid;grid-template-columns:minmax(8rem,.66fr) minmax(0,2fr);gap:.2rem .8rem;border-top:1px solid var(--work-line);padding:.36rem 0}
+.shift-measure-row > div:first-child {display:grid;align-content:center}
+.shift-measure-row small {font-size:.73rem}
+.shift-bars {display:grid;align-content:center;gap:.12rem}
+.shift-measure {display:grid;grid-template-columns:minmax(0,1fr) 5rem;align-items:center;gap:.3rem;font-size:.74rem;font-variant-numeric:tabular-nums}
+.shift-measure i {width:var(--value);height:5px;background:#9aadaa}
+.shift-measure.current i {height:7px;background:var(--work-accent)}
+.shift-ok {color:#075a4e}
+.shift-fail {color:#963a29}
+.shift-ledger {overflow:auto;max-height:24rem;margin-top:.5rem}
+.shift-ledger caption {text-align:left;color:#48635e;font-size:.79rem;padding:.15rem}
+.shift-ledger th,.shift-ledger td,.shift-counter th,.shift-counter td {font-size:.8rem}
+.shift-ledger th button {font-family:ui-monospace,monospace}
+.shift-ledger thead th {position:sticky;top:0;background:#fff}
+.shift-ledger button,.shift-counter button {padding:.28rem .43rem;font-size:.76rem}
+.shift-counter {margin:.45rem 0}
+.shift-foot {display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.2rem .75rem;padding:.55rem .1rem;font-size:.78rem;color:#4e6965}
+.shift-foot > div {display:flex;gap:.2rem .38rem;align-items:center;flex-wrap:wrap}
+.shift-foot button,.shift-foot summary {border:0;background:transparent;text-decoration:underline;color:var(--work-accent);font-size:.78rem;text-underline-offset:.16em}
+.shift-foot summary {min-height:44px;display:list-item;align-content:center}
+.shift-return {margin:0 0 .75rem;font-size:.85rem}
+.shift-return a {min-height:44px;display:inline-flex;align-items:center}
+.shift-recap {border:1px solid var(--work-line);background:#fff;padding:clamp(1rem,3vw,2.1rem)}
+.shift-recap p {margin:.45rem 0}
+.shift-recap-list {list-style:none;padding:0;margin:.8rem 0;border-top:1px solid var(--work-line)}
+.shift-recap-list li {display:grid;grid-template-columns:1fr 1fr 1.35fr .75fr;gap:.32rem .8rem;border-bottom:1px solid var(--work-line);padding:.58rem 0;font-size:.9rem}
+.shift-recap .shift-actions {gap:.4rem 1rem;margin-top:.7rem}
+.shift-recap .shift-actions a {min-height:44px;display:inline-flex;align-items:center}
+@media (max-width: 760px) {
+  .shift-bench {grid-template-columns:minmax(12rem,.77fr) minmax(0,1.5fr)}
+  .shift-steps button {font-size:.8rem;padding-inline:.35rem}
+}
+@media (max-width: 615px) {
+  main[data-page="first"] {padding-inline: .65rem}
+  .shift-bench {grid-template-columns: minmax(0,1fr)}
+  .shift-brief {border-right:0;border-bottom:1px solid var(--work-line);padding:.72rem;display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,.83fr);gap:.12rem .7rem;align-items:start}
+  .shift-brief h1 {grid-column:1;font-size:clamp(1.27rem,5.9vw,1.8rem);margin:0}
+  .shift-brief-story h1 ~ p {grid-column:1;font-size:.78rem}
+  .shift-desk-name {margin-bottom:.15rem}
+  .shift-ticket {margin:0;--stub-line:4.35rem}
+  .shift-ticket-main {padding:.25rem .44rem}
+  .shift-ticket-main strong {font-size:1.45rem}
+  .shift-ticket-main span,.shift-ticket-main small {font-size:.68rem}
+  .shift-ticket-stub {font-size:.65rem;padding:.22rem .38rem;gap:.1rem}
+  .shift-brief-foot {display:none}
+  .shift-work {padding:.58rem .62rem}
+  .shift-steps button {font-size:.8rem;min-height:44px}
+  .shift-time-buttons {gap:.24rem}
+  .shift-time-buttons button {padding-inline:.4rem;font-size:.74rem;flex:1;white-space:nowrap}
+  .shift-finding,.shift-decide {padding:.65rem .62rem}
+  .shift-measure-row {grid-template-columns:minmax(6.6rem,.85fr) minmax(0,1fr)}
+  .shift-measure-row b {font-size:.78rem}
+  .shift-measure {grid-template-columns:minmax(0,1fr) 3.8rem}
+  .shift-ledger td,.shift-ledger th,.shift-counter td,.shift-counter th {padding-inline:.22rem;white-space:nowrap;font-size:.72rem}
+  .shift-recap-list li {grid-template-columns: 1fr 1fr;font-size:.8rem}
+}
+@media (max-width: 355px) {
+  .shift-steps button span {display:none}
+}
+@media (prefers-reduced-motion: reduce) {
+  .shift-app *, .shift-app *::before, .shift-app *::after {animation:none!important;transition:none!important}
+}

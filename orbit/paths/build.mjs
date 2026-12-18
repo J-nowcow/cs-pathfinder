@@ -1,0 +1,11 @@
+import { build } from 'esbuild';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const base = new URL('./', import.meta.url);
+const output = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('dist/Orbit.html',base));
+await mkdir(dirname(output), { recursive: true });
+const bundle = await build({absWorkingDir:base.pathname, entryPoints:['src/app.js'], bundle:true, format:'iife', target:'es2022', write:false, legalComments:'inline'});
+const css = await readFile(new URL('src/style.css',base),'utf8');
+const html = await readFile(new URL('src/page.html',base),'utf8');
+await writeFile(output, html.replace('/* CSS */',()=>css).replace('/* JS */',()=>bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')));

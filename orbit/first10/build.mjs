@@ -1,0 +1,16 @@
+import { build } from 'esbuild';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const base = new URL('./', import.meta.url);
+const output = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('dist/Orbit.html',base));
+await mkdir(dirname(output), { recursive: true });
+const bundle = await build({absWorkingDir:base.pathname, entryPoints:['src/app.js'], bundle:true, format:'iife', target:'es2022', write:false, legalComments:'inline'});
+const cssFiles = ['src/style.css','src/shift.css','src/shift-stage.css'];
+const styles = await Promise.all(cssFiles.map(file => readFile(new URL(file,base),'utf8')));
+const artFiles = ['concert-ticket','night-city'];
+const crops = await Promise.all(artFiles.map(name => readFile(new URL('assets/'+name+'.webp',base))));
+const image = index => 'url(data:image/webp;base64,'+crops[index].toString('base64')+')';
+const css = [...styles, ':root{--shift-concert-art:'+image(0)+';--shift-handoff-art:'+image(1)+'}'].join('\n');
+const html = await readFile(new URL('src/page.html',base),'utf8');
+await writeFile(output, html.replace('/* CSS */',()=>css).replace('/* JS */',()=>bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')));

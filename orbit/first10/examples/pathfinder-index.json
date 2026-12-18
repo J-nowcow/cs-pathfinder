@@ -1,0 +1,2600 @@
+[
+  {
+    "id": "5d9cb401-d07f-46db-885b-c2a94c063919",
+    "category": "데이터베이스",
+    "title": "DB 커넥션을 매번 새로 맺는 비용이 큰 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/5d9cb401-d07f-46db-885b-c2a94c063919"
+  },
+  {
+    "id": "89d388cf-89c4-4956-aaf6-1694bfb4e576",
+    "category": "데이터베이스",
+    "title": "인덱스를 만들었는데 실행 계획에서 타지 않는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/89d388cf-89c4-4956-aaf6-1694bfb4e576"
+  },
+  {
+    "id": "070512bd-81b4-4603-9c9a-7f0c5b726798",
+    "category": "데이터베이스",
+    "title": "격리 수준을 올리면 무엇을 잃는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/070512bd-81b4-4603-9c9a-7f0c5b726798"
+  },
+  {
+    "id": "de461af2-e76f-4420-85f5-c0c86b9d951d",
+    "category": "데이터베이스",
+    "title": "데이터베이스 정규화를 수행하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/de461af2-e76f-4420-85f5-c0c86b9d951d"
+  },
+  {
+    "id": "c41f45e9-a7c0-4357-8947-e82a6baf3b50",
+    "category": "데이터베이스",
+    "title": "트랜잭션 격리 수준을 결정하는 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c41f45e9-a7c0-4357-8947-e82a6baf3b50"
+  },
+  {
+    "id": "577db5ee-a456-43d1-8b9f-14178363b74d",
+    "category": "데이터베이스",
+    "title": "데이터베이스 뷰는 언제 사용하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/577db5ee-a456-43d1-8b9f-14178363b74d"
+  },
+  {
+    "id": "133f91d9-d485-4431-acf7-6f97c7dff7b9",
+    "category": "데이터베이스",
+    "title": "데이터베이스 스키마를 설계할 때 고려할 점은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/133f91d9-d485-4431-acf7-6f97c7dff7b9"
+  },
+  {
+    "id": "50e027c9-dd85-4d2a-b84f-0642577086d2",
+    "category": "데이터베이스",
+    "title": "JOIN 연산의 성능을 결정하는 핵심 요소는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/50e027c9-dd85-4d2a-b84f-0642577086d2"
+  },
+  {
+    "id": "08b0bf93-4af9-4fcc-90dd-949fb5133fcc",
+    "category": "데이터베이스",
+    "title": "인덱스 생성 시 읽기 성능과 쓰기 성능의 트레이드오프는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/08b0bf93-4af9-4fcc-90dd-949fb5133fcc"
+  },
+  {
+    "id": "63e31151-5461-40d0-a2a1-7c7dc3b4bc5b",
+    "category": "데이터베이스",
+    "title": "DBSCAN은 K-means보다 어떤 상황에서 더 유리한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/63e31151-5461-40d0-a2a1-7c7dc3b4bc5b"
+  },
+  {
+    "id": "e4014f65-c4a8-4335-9a5d-fe7424175880",
+    "category": "데이터베이스",
+    "title": "테이블 설계 시 기본키를 설정하는 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e4014f65-c4a8-4335-9a5d-fe7424175880"
+  },
+  {
+    "id": "53f134dc-5a68-4e06-9ee0-775b21cd0fc7",
+    "category": "데이터베이스",
+    "title": "인덱스 생성 시 조회 성능과 쓰기 성능의 트레이드오프는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/53f134dc-5a68-4e06-9ee0-775b21cd0fc7"
+  },
+  {
+    "id": "1df69e64-8fcc-48b4-88a5-57d9b3fa0e5e",
+    "category": "데이터베이스",
+    "title": "조인으로 인해 성능 저하가 발생하는 원인은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/1df69e64-8fcc-48b4-88a5-57d9b3fa0e5e"
+  },
+  {
+    "id": "e4cbccfc-2e05-4eb2-a1db-fce3f0a1a54c",
+    "category": "데이터베이스",
+    "title": "커넥션 풀을 사용하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e4cbccfc-2e05-4eb2-a1db-fce3f0a1a54c"
+  },
+  {
+    "id": "bf952154-6ab9-4bb3-bfb8-beb1abbc9f49",
+    "category": "데이터베이스",
+    "title": "RDB와 NoSQL 중 무엇을 기준으로 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/bf952154-6ab9-4bb3-bfb8-beb1abbc9f49"
+  },
+  {
+    "id": "7fcff009-e402-48a8-865d-80bcf4743616",
+    "category": "데이터베이스",
+    "title": "데이터베이스 복제와 클러스터링의 선택 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7fcff009-e402-48a8-865d-80bcf4743616"
+  },
+  {
+    "id": "eb4d321c-88a1-491d-b344-3980915332a5",
+    "category": "데이터베이스",
+    "title": "낙관적 락과 비관적 락은 무엇으로 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/eb4d321c-88a1-491d-b344-3980915332a5"
+  },
+  {
+    "id": "552308dc-7dc6-4fb3-b64c-fcd4621f6859",
+    "category": "데이터베이스",
+    "title": "인덱스 범위 스캔과 전체 스캔 중 무엇을 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/552308dc-7dc6-4fb3-b64c-fcd4621f6859"
+  },
+  {
+    "id": "17beb041-8cb3-4c6a-820e-3ff9d60d93fb",
+    "category": "데이터베이스",
+    "title": "SQL과 NoSQL은 어떤 기준으로 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/17beb041-8cb3-4c6a-820e-3ff9d60d93fb"
+  },
+  {
+    "id": "9ae31a22-f8af-4040-96ff-e3dcce7afe8e",
+    "category": "데이터베이스",
+    "title": "갑자기 꺼져도 커밋한 것이 남는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/9ae31a22-f8af-4040-96ff-e3dcce7afe8e"
+  },
+  {
+    "id": "a530a092-d500-4353-ba45-4b6b53c852a7",
+    "category": "데이터베이스",
+    "title": "읽기만 하는데도 잠금이 걸리는 경우가 있는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a530a092-d500-4353-ba45-4b6b53c852a7"
+  },
+  {
+    "id": "78cf3a60-5d0e-4493-8dfc-302528460643",
+    "category": "데이터베이스",
+    "title": "인덱스를 어느 칸부터 놓아야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/78cf3a60-5d0e-4493-8dfc-302528460643"
+  },
+  {
+    "id": "2c52b510-2586-4cbf-9c7d-266338fb2a10",
+    "category": "데이터베이스",
+    "title": "데이터가 한 대에 안 들어가면 어떻게 나누는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2c52b510-2586-4cbf-9c7d-266338fb2a10"
+  },
+  {
+    "id": "c45a74f0-5788-463f-a246-c52724f98476",
+    "category": "데이터베이스",
+    "title": "목록을 나눌 때 번호와 커서는 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c45a74f0-5788-463f-a246-c52724f98476"
+  },
+  {
+    "id": "4254c2de-20b8-4bde-9899-76f1e9d2fa0e",
+    "category": "데이터베이스",
+    "title": "커넥션 풀 크기를 CPU 코어 수로 잡는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/4254c2de-20b8-4bde-9899-76f1e9d2fa0e"
+  },
+  {
+    "id": "00552042-d21a-4a92-a76b-13db2e48fdf5",
+    "category": "데이터베이스",
+    "title": "DB 락은 분산 환경에서 무엇이 한계인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/00552042-d21a-4a92-a76b-13db2e48fdf5"
+  },
+  {
+    "id": "61c4cb14-e71a-4ea3-9003-97c1a28a7c1e",
+    "category": "데이터베이스",
+    "title": "Redis 분산 락의 스핀과 Pub/Sub 방식 차이는?",
+    "url": "https://cs-pathfinder.vercel.app/q/61c4cb14-e71a-4ea3-9003-97c1a28a7c1e"
+  },
+  {
+    "id": "440bd9b8-b977-40b3-a4de-dfcf34342dd3",
+    "category": "데이터베이스",
+    "title": "낙관적 락 충돌은 어떻게 재시도하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/440bd9b8-b977-40b3-a4de-dfcf34342dd3"
+  },
+  {
+    "id": "fb97c053-dff1-4d93-84a4-9b47126cf8dc",
+    "category": "데이터베이스",
+    "title": "데이터베이스 격리 수준을 높이면 전체 처리량은 어떻게 변화하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/fb97c053-dff1-4d93-84a4-9b47126cf8dc"
+  },
+  {
+    "id": "2705e4f7-7887-45f8-bbea-7fb1b2701dd6",
+    "category": "데이터베이스",
+    "title": "서브쿼리를 언제 조인으로 재작성해야 성능이 향상되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2705e4f7-7887-45f8-bbea-7fb1b2701dd6"
+  },
+  {
+    "id": "e44db85b-25d0-423e-885e-6bf04dad63c7",
+    "category": "데이터베이스",
+    "title": "서브쿼리 언네스팅은 언제 발생하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e44db85b-25d0-423e-885e-6bf04dad63c7"
+  },
+  {
+    "id": "1dde05a8-3162-4898-a414-788ebdfc43d2",
+    "category": "데이터베이스",
+    "title": "서브쿼리 언네스팅과 뷰 병합의 차이는?",
+    "url": "https://cs-pathfinder.vercel.app/q/1dde05a8-3162-4898-a414-788ebdfc43d2"
+  },
+  {
+    "id": "315e58a3-98fc-4c9c-967a-5dcd922ce577",
+    "category": "데이터베이스",
+    "title": "EXISTS와 IN을 조인으로 바꾸면 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/315e58a3-98fc-4c9c-967a-5dcd922ce577"
+  },
+  {
+    "id": "2bf30701-ae88-414e-855f-d97ddf9bbe04",
+    "category": "데이터베이스",
+    "title": "ANTI JOIN과 SEMI JOIN의 차이는?",
+    "url": "https://cs-pathfinder.vercel.app/q/2bf30701-ae88-414e-855f-d97ddf9bbe04"
+  },
+  {
+    "id": "f7d0d9d2-d2bf-479e-b436-e2f9026af25e",
+    "category": "데이터베이스",
+    "title": "Hash Anti Join은 내부에서 어떻게 동작하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f7d0d9d2-d2bf-479e-b436-e2f9026af25e"
+  },
+  {
+    "id": "da8cf994-cce1-476c-b9a2-8e2ebd233baf",
+    "category": "데이터베이스",
+    "title": "뷰 쿼리의 성능 저하는 무엇을 확인해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/da8cf994-cce1-476c-b9a2-8e2ebd233baf"
+  },
+  {
+    "id": "a6976146-8c02-4d06-97c5-d83ad17a52d9",
+    "category": "데이터베이스",
+    "title": "고차원 데이터에서 거리 계산 시 발생하는 문제는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a6976146-8c02-4d06-97c5-d83ad17a52d9"
+  },
+  {
+    "id": "db4b5826-47d3-45cb-b5bb-1282d34bfb36",
+    "category": "데이터베이스",
+    "title": "옵티마이저는 왜 서브쿼리를 조인으로 풀어서 실행하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/db4b5826-47d3-45cb-b5bb-1282d34bfb36"
+  },
+  {
+    "id": "1e916f3d-7071-456a-ae76-e5d625db83e1",
+    "category": "데이터베이스",
+    "title": "느린 쿼리를 튜닝할 때 실행 계획에서 무엇을 먼저 보는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/1e916f3d-7071-456a-ae76-e5d625db83e1"
+  },
+  {
+    "id": "3d0f7bca-42b6-4d15-9dae-779bfd0814ad",
+    "category": "데이터베이스",
+    "title": "ORM이 생성하는 SQL을 직접 확인해야 하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3d0f7bca-42b6-4d15-9dae-779bfd0814ad"
+  },
+  {
+    "id": "24226c19-c5e2-436b-b661-35c9d046637d",
+    "category": "데이터베이스",
+    "title": "느린 쿼리를 발견하면 실행 계획에서 무엇을 먼저 보는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/24226c19-c5e2-436b-b661-35c9d046637d"
+  },
+  {
+    "id": "2ebbb39a-8e17-4638-9aba-1f4b3ac04639",
+    "category": "데이터베이스",
+    "title": "외래키 제약은 데이터 쓰기 성능에 어떤 부담을 주는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2ebbb39a-8e17-4638-9aba-1f4b3ac04639"
+  },
+  {
+    "id": "4dd2be8b-b022-4d89-814d-557107feca12",
+    "category": "데이터베이스",
+    "title": "보조 인덱스로 조회하면 왜 두 번 검색하게 되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4dd2be8b-b022-4d89-814d-557107feca12"
+  },
+  {
+    "id": "e386df76-aaec-4225-acb2-8d049b5c6bc8",
+    "category": "데이터베이스",
+    "title": "연관 엔티티 조회 시 N+1 문제는 언제 발생하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e386df76-aaec-4225-acb2-8d049b5c6bc8"
+  },
+  {
+    "id": "097d8a5d-a365-4aae-8664-2fe926869566",
+    "category": "데이터베이스",
+    "title": "CAP 정리 관점에서 CP와 AP는 어떤 상황에 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/097d8a5d-a365-4aae-8664-2fe926869566"
+  },
+  {
+    "id": "6928bfd0-7ad2-4316-8122-c9b62c8edce3",
+    "category": "네트워크",
+    "title": "TCP 연결을 끊을 때 TIME_WAIT 상태가 필요한 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/6928bfd0-7ad2-4316-8122-c9b62c8edce3"
+  },
+  {
+    "id": "d29e123e-1e44-4e8b-8c97-98b8ee7f7604",
+    "category": "네트워크",
+    "title": "HTTP/2는 HTTP/1.1의 무엇을 고쳤는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/d29e123e-1e44-4e8b-8c97-98b8ee7f7604"
+  },
+  {
+    "id": "e701e42e-a3dc-44b7-baa1-332f197e90b1",
+    "category": "네트워크",
+    "title": "DNS 조회는 어떤 순서로 도는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e701e42e-a3dc-44b7-baa1-332f197e90b1"
+  },
+  {
+    "id": "944b54e3-4faf-4a40-82e7-80286f3e9109",
+    "category": "네트워크",
+    "title": "수신자는 여유 있는데 전송이 느린 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/944b54e3-4faf-4a40-82e7-80286f3e9109"
+  },
+  {
+    "id": "af9fd00b-4fa7-4b8c-8f3f-ea6b0470bdbe",
+    "category": "네트워크",
+    "title": "연결 설정 왕복을 언제 줄일 수 있는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/af9fd00b-4fa7-4b8c-8f3f-ea6b0470bdbe"
+  },
+  {
+    "id": "d8359e86-e42c-491b-b0f7-c7e426833cd2",
+    "category": "네트워크",
+    "title": "신뢰성보다 지연을 우선할 기준은?",
+    "url": "https://cs-pathfinder.vercel.app/q/d8359e86-e42c-491b-b0f7-c7e426833cd2"
+  },
+  {
+    "id": "13c66225-df91-4464-95a5-288b44940b36",
+    "category": "네트워크",
+    "title": "재검증 없이 응답을 써도 되는 기준은?",
+    "url": "https://cs-pathfinder.vercel.app/q/13c66225-df91-4464-95a5-288b44940b36"
+  },
+  {
+    "id": "58aa7465-a1c0-4167-bb9a-720b8b1800fe",
+    "category": "네트워크",
+    "title": "실패 응답 코드는 무엇을 기준으로 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/58aa7465-a1c0-4167-bb9a-720b8b1800fe"
+  },
+  {
+    "id": "1490ff42-5028-42e8-abb7-d33c132ca451",
+    "category": "네트워크",
+    "title": "자물쇠 표시는 무엇을 검증한 결과인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/1490ff42-5028-42e8-abb7-d33c132ca451"
+  },
+  {
+    "id": "b97817a2-f658-4ac6-98ea-c320020aeef9",
+    "category": "네트워크",
+    "title": "첫 보안 연결에는 왜 왕복이 필요한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b97817a2-f658-4ac6-98ea-c320020aeef9"
+  },
+  {
+    "id": "4a15b794-4740-4439-9817-a69876de0f47",
+    "category": "네트워크",
+    "title": "중계 서버의 주체는 어떻게 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4a15b794-4740-4439-9817-a69876de0f47"
+  },
+  {
+    "id": "b7c21e3c-a46d-4d82-93c7-3cfe43f179b8",
+    "category": "네트워크",
+    "title": "요청을 어떤 서버로 보낼지 어떻게 정하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b7c21e3c-a46d-4d82-93c7-3cfe43f179b8"
+  },
+  {
+    "id": "a87aa52b-2134-4ee0-980a-58cd084ccd0d",
+    "category": "네트워크",
+    "title": "실시간 갱신에 연결을 계속 열어야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a87aa52b-2134-4ee0-980a-58cd084ccd0d"
+  },
+  {
+    "id": "ff906a57-aafa-47f7-8526-ef90423e5d62",
+    "category": "네트워크",
+    "title": "내부 API에 바이너리 RPC가 유리한 때는?",
+    "url": "https://cs-pathfinder.vercel.app/q/ff906a57-aafa-47f7-8526-ef90423e5d62"
+  },
+  {
+    "id": "671c2c30-bb53-4dd1-b7a4-df8479dd995f",
+    "category": "네트워크",
+    "title": "리소스 API의 성숙도를 무엇으로 판단하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/671c2c30-bb53-4dd1-b7a4-df8479dd995f"
+  },
+  {
+    "id": "12c96b42-ede3-42d3-9a36-f715f50f30a9",
+    "category": "네트워크",
+    "title": "HTTP 메서드 선택의 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/12c96b42-ede3-42d3-9a36-f715f50f30a9"
+  },
+  {
+    "id": "ce9dc1e2-688b-4a88-8f28-efb66f892224",
+    "category": "네트워크",
+    "title": "전송 계층에서 멀티플렉싱과 디멀티플렉싱은 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ce9dc1e2-688b-4a88-8f28-efb66f892224"
+  },
+  {
+    "id": "a9f6be16-909e-4878-a933-203dd568dbd1",
+    "category": "네트워크",
+    "title": "HTTP 상태 코드는 어떤 기준으로 분류하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a9f6be16-909e-4878-a933-203dd568dbd1"
+  },
+  {
+    "id": "9dfe7042-36f0-4054-ac7c-b9310f7b926b",
+    "category": "네트워크",
+    "title": "Git 협업 시 충돌 해결을 위해 무엇을 우선하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9dfe7042-36f0-4054-ac7c-b9310f7b926b"
+  },
+  {
+    "id": "e1bbcc1c-686f-4845-bc0d-485d37ee8898",
+    "category": "네트워크",
+    "title": "웹소켓과 일반 소켓 통신은 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e1bbcc1c-686f-4845-bc0d-485d37ee8898"
+  },
+  {
+    "id": "a6cc9679-ec7b-4f81-88d2-cfa10da977a5",
+    "category": "네트워크",
+    "title": "IP 주소의 핵심 역할은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a6cc9679-ec7b-4f81-88d2-cfa10da977a5"
+  },
+  {
+    "id": "8d8da053-5beb-4fcd-bbad-f88fcf19cff8",
+    "category": "네트워크",
+    "title": "쿠키와 세션은 데이터 저장 위치로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/8d8da053-5beb-4fcd-bbad-f88fcf19cff8"
+  },
+  {
+    "id": "b1e8f5ab-4e72-4d9c-8bf8-e239b728463d",
+    "category": "네트워크",
+    "title": "브라우저에 URL을 입력하면 어떤 과정을 거치는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b1e8f5ab-4e72-4d9c-8bf8-e239b728463d"
+  },
+  {
+    "id": "10f835f1-f9b4-4bff-90ab-d398907b5bea",
+    "category": "네트워크",
+    "title": "HTTPS는 HTTP와 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/10f835f1-f9b4-4bff-90ab-d398907b5bea"
+  },
+  {
+    "id": "7b38d98d-9bd4-4db6-86b8-539718229686",
+    "category": "네트워크",
+    "title": "쿠키와 세션의 상태 유지 방식은 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7b38d98d-9bd4-4db6-86b8-539718229686"
+  },
+  {
+    "id": "e1382ce5-221d-40e3-b024-a440a3134b1b",
+    "category": "네트워크",
+    "title": "HTTP 메서드 선택 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e1382ce5-221d-40e3-b024-a440a3134b1b"
+  },
+  {
+    "id": "364e8e45-1a16-492f-a91d-c23d6a448d46",
+    "category": "네트워크",
+    "title": "브라우저에서 FTP 지원을 중단하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/364e8e45-1a16-492f-a91d-c23d6a448d46"
+  },
+  {
+    "id": "61b75f93-9056-444d-8d0f-eabaddd9e1c7",
+    "category": "네트워크",
+    "title": "죽은 서버로 요청이 안 가는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/61b75f93-9056-444d-8d0f-eabaddd9e1c7"
+  },
+  {
+    "id": "2185c7f3-ba1e-41cf-a089-5eed1f80f909",
+    "category": "네트워크",
+    "title": "먼 나라 사용자도 빠르게 받는 방법은?",
+    "url": "https://cs-pathfinder.vercel.app/q/2185c7f3-ba1e-41cf-a089-5eed1f80f909"
+  },
+  {
+    "id": "7c5ede7c-2875-4659-9e41-08391627cd6b",
+    "category": "네트워크",
+    "title": "서버 앞에 하나를 더 두는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/7c5ede7c-2875-4659-9e41-08391627cd6b"
+  },
+  {
+    "id": "0375925c-d6bf-439a-8c94-7ccb2f3c63ed",
+    "category": "네트워크",
+    "title": "TCP 연결은 어떤 상태를 지나 닫히는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0375925c-d6bf-439a-8c94-7ccb2f3c63ed"
+  },
+  {
+    "id": "a2d37d71-e268-4c99-897b-1c012244ee50",
+    "category": "네트워크",
+    "title": "TCP는 보낼 양을 어떻게 늘렸다 줄이는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a2d37d71-e268-4c99-897b-1c012244ee50"
+  },
+  {
+    "id": "61d99555-d500-4a54-907b-af8d321993e8",
+    "category": "네트워크",
+    "title": "보낼 데이터가 길에서 감당할 크기보다 크면 어떻게 되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/61d99555-d500-4a54-907b-af8d321993e8"
+  },
+  {
+    "id": "6d298223-6d57-4502-8608-4b5f72d101b5",
+    "category": "네트워크",
+    "title": "같은 망 안에서 상대를 어떻게 찾아가는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6d298223-6d57-4502-8608-4b5f72d101b5"
+  },
+  {
+    "id": "2b791b01-ac8a-4437-a509-84cf84aee58b",
+    "category": "네트워크",
+    "title": "집 안의 여러 기기가 IP 하나로 어떻게 나가는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2b791b01-ac8a-4437-a509-84cf84aee58b"
+  },
+  {
+    "id": "f77e5584-6af6-44d2-95ef-315de61dd583",
+    "category": "네트워크",
+    "title": "브라우저가 캐시를 쓸지 말지 어떻게 정하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f77e5584-6af6-44d2-95ef-315de61dd583"
+  },
+  {
+    "id": "86cee3be-7152-48a1-a1c1-b2b8988f1888",
+    "category": "네트워크",
+    "title": "응답을 압축하면 무엇을 치르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/86cee3be-7152-48a1-a1c1-b2b8988f1888"
+  },
+  {
+    "id": "5be2a23f-4fea-4211-b496-566cfdb54c36",
+    "category": "네트워크",
+    "title": "TCP 연결 종료는 왜 대개 네 번 주고받는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/5be2a23f-4fea-4211-b496-566cfdb54c36"
+  },
+  {
+    "id": "447faec2-390c-4e78-9b06-370cb6e79e87",
+    "category": "네트워크",
+    "title": "DNS 질의 시 재귀적 질의와 반복적 질의의 차이는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/447faec2-390c-4e78-9b06-370cb6e79e87"
+  },
+  {
+    "id": "c3f2f48e-af63-4a75-8a29-7c4cb1d713ee",
+    "category": "네트워크",
+    "title": "TIME_WAIT 포트 고갈은 어떻게 진단하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c3f2f48e-af63-4a75-8a29-7c4cb1d713ee"
+  },
+  {
+    "id": "ffd7ef43-ace6-4abf-80e4-a68a4e207647",
+    "category": "네트워크",
+    "title": "헬스 체크는 어떤 조건을 검사하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ffd7ef43-ace6-4abf-80e4-a68a4e207647"
+  },
+  {
+    "id": "68ceebf1-7e7f-4175-8fb4-6ac135c0e4f0",
+    "category": "네트워크",
+    "title": "TCP 연결에서 RST 패킷은 어떤 상황에 전송되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/68ceebf1-7e7f-4175-8fb4-6ac135c0e4f0"
+  },
+  {
+    "id": "74b97641-613e-49ca-94c2-e36f90c38f57",
+    "category": "네트워크",
+    "title": "DNS 레코드 종류와 TTL은 어떤 기준으로 설정하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/74b97641-613e-49ca-94c2-e36f90c38f57"
+  },
+  {
+    "id": "893990fe-e32a-4452-bbbd-4a052bda5991",
+    "category": "네트워크",
+    "title": "HTTP/2는 단일 연결에서 여러 요청을 어떻게 동시에 처리하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/893990fe-e32a-4452-bbbd-4a052bda5991"
+  },
+  {
+    "id": "e3834ced-48aa-48e5-a386-a95b11155b26",
+    "category": "네트워크",
+    "title": "클라이언트 요청 결과에 따른 HTTP 상태 코드는 어떻게 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e3834ced-48aa-48e5-a386-a95b11155b26"
+  },
+  {
+    "id": "d1a99773-e4f7-450a-abd9-c123b7aae0fd",
+    "category": "네트워크",
+    "title": "IPv6 전면 전환 대신 NAT 기술을 먼저 도입한 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/d1a99773-e4f7-450a-abd9-c123b7aae0fd"
+  },
+  {
+    "id": "0079dc90-e66e-44d2-98bd-369ad3a06135",
+    "category": "네트워크",
+    "title": "단방향 실시간 알림에 웹소켓 대신 SSE를 쓰는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0079dc90-e66e-44d2-98bd-369ad3a06135"
+  },
+  {
+    "id": "371811ec-eba9-4df8-8082-e554743b15c5",
+    "category": "네트워크",
+    "title": "엣지와 오리진 서버를 분리하면 무엇을 얻는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/371811ec-eba9-4df8-8082-e554743b15c5"
+  },
+  {
+    "id": "3453518c-3a3b-4ea5-8928-54b971edd262",
+    "category": "네트워크",
+    "title": "HTTPS 접속 시 클라이언트는 서버 인증서를 어떻게 검증하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3453518c-3a3b-4ea5-8928-54b971edd262"
+  },
+  {
+    "id": "c086e051-8695-4cae-95eb-efdef5458893",
+    "category": "네트워크",
+    "title": "MTU를 초과하는 데이터는 어떻게 처리되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c086e051-8695-4cae-95eb-efdef5458893"
+  },
+  {
+    "id": "dba73aa6-a5dc-444e-987b-472f87e76c8f",
+    "category": "언어 · 런타임",
+    "title": "equals 재정의 시 hashCode도 바꿔야 하는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/dba73aa6-a5dc-444e-987b-472f87e76c8f"
+  },
+  {
+    "id": "55230228-e25f-440d-ab7a-f6da114dbb65",
+    "category": "언어 · 런타임",
+    "title": "setTimeout(0)이 즉시 실행되지 않는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/55230228-e25f-440d-ab7a-f6da114dbb65"
+  },
+  {
+    "id": "acd8d116-38e7-4e74-82ae-3075e2ff9956",
+    "category": "언어 · 런타임",
+    "title": "가비지 컬렉션이 멈춤을 만드는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/acd8d116-38e7-4e74-82ae-3075e2ff9956"
+  },
+  {
+    "id": "311895c6-7c6c-4d1d-8961-691de7f6f96d",
+    "category": "언어 · 런타임",
+    "title": "객체와 호출 프레임은 왜 따로 저장하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/311895c6-7c6c-4d1d-8961-691de7f6f96d"
+  },
+  {
+    "id": "25d4b8af-8c78-490a-ad1e-471800e6255d",
+    "category": "언어 · 런타임",
+    "title": "순환 참조 객체도 회수할 수 있는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/25d4b8af-8c78-490a-ad1e-471800e6255d"
+  },
+  {
+    "id": "15d2f624-5763-4105-8dfe-58dd08145d18",
+    "category": "언어 · 런타임",
+    "title": "수집기는 처리량과 지연 중 무엇으로 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/15d2f624-5763-4105-8dfe-58dd08145d18"
+  },
+  {
+    "id": "bc007580-c5a3-4146-8970-f36138830ab4",
+    "category": "언어 · 런타임",
+    "title": "왜 모든 바이트코드를 바로 최적화하지 않는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/bc007580-c5a3-4146-8970-f36138830ab4"
+  },
+  {
+    "id": "a9d85699-91db-42d7-8cf2-0a2dc163566c",
+    "category": "언어 · 런타임",
+    "title": "이름이 같은 클래스가 다른 타입이 되는 조건은?",
+    "url": "https://cs-pathfinder.vercel.app/q/a9d85699-91db-42d7-8cf2-0a2dc163566c"
+  },
+  {
+    "id": "0beab0b2-a792-41a1-9163-b90f9c773534",
+    "category": "언어 · 런타임",
+    "title": "서로 다른 List 타입 인자는 런타임에 남는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0beab0b2-a792-41a1-9163-b90f9c773534"
+  },
+  {
+    "id": "6b1a37d0-9b64-4af8-af52-d96041ef3f8b",
+    "category": "언어 · 런타임",
+    "title": "상태 변경을 막으면 동시성에서 무엇을 얻는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6b1a37d0-9b64-4af8-af52-d96041ef3f8b"
+  },
+  {
+    "id": "ab3d9d1b-7e1f-4db1-a601-16c886ab301e",
+    "category": "언어 · 런타임",
+    "title": "동등한 객체의 해시값도 같아야 하는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/ab3d9d1b-7e1f-4db1-a601-16c886ab301e"
+  },
+  {
+    "id": "763cc8c4-af6d-4a14-9976-ed90e0ead99f",
+    "category": "언어 · 런타임",
+    "title": "체크 예외는 언제 API 계약에 넣는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/763cc8c4-af6d-4a14-9976-ed90e0ead99f"
+  },
+  {
+    "id": "338f9ca9-2ee5-4bc2-b6ba-dd0894f6ae34",
+    "category": "언어 · 런타임",
+    "title": "중간 연산을 바로 실행하지 않는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/338f9ca9-2ee5-4bc2-b6ba-dd0894f6ae34"
+  },
+  {
+    "id": "5f7819ce-b262-4703-9c0b-d52e5d5bbe85",
+    "category": "언어 · 런타임",
+    "title": "락보다 높은 수준의 도구를 먼저 고르는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/5f7819ce-b262-4703-9c0b-d52e5d5bbe85"
+  },
+  {
+    "id": "b1a3b244-6da2-4a91-a161-29177c46bf91",
+    "category": "언어 · 런타임",
+    "title": "volatile은 무엇을 보장하고 놓치는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b1a3b244-6da2-4a91-a161-29177c46bf91"
+  },
+  {
+    "id": "9ee2f88e-3ca4-444c-8db0-5892032a3e4b",
+    "category": "언어 · 런타임",
+    "title": "스레드를 늘려도 CPU 병렬성이 없는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/9ee2f88e-3ca4-444c-8db0-5892032a3e4b"
+  },
+  {
+    "id": "7e2716c9-fed0-41b1-9382-787ba6b17fa9",
+    "category": "언어 · 런타임",
+    "title": "참조 횟수가 0이 아닌 객체도 왜 수거되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7e2716c9-fed0-41b1-9382-787ba6b17fa9"
+  },
+  {
+    "id": "644d9fc3-3ebe-4ca3-9558-e0e46a242178",
+    "category": "언어 · 런타임",
+    "title": "Promise와 타이머 중 무엇이 먼저 실행되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/644d9fc3-3ebe-4ca3-9558-e0e46a242178"
+  },
+  {
+    "id": "b3861af4-3f2c-4e94-8dc3-f9aa118c14d4",
+    "category": "언어 · 런타임",
+    "title": "함수가 끝난 뒤 지역 변수가 남는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/b3861af4-3f2c-4e94-8dc3-f9aa118c14d4"
+  },
+  {
+    "id": "9634fa27-4cb7-4015-8d18-3b8fbf888de2",
+    "category": "언어 · 런타임",
+    "title": "속성이 없을 때 엔진은 어디까지 찾는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9634fa27-4cb7-4015-8d18-3b8fbf888de2"
+  },
+  {
+    "id": "222e3328-335e-4cce-a997-78a039ea35c7",
+    "category": "언어 · 런타임",
+    "title": "let도 끌어올려지는데 왜 바로 읽지 못하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/222e3328-335e-4cce-a997-78a039ea35c7"
+  },
+  {
+    "id": "9d4bf821-5e6d-4985-a3dc-f71c5b778a6e",
+    "category": "언어 · 런타임",
+    "title": "같은 함수를 불렀는데 this가 달라지는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/9d4bf821-5e6d-4985-a3dc-f71c5b778a6e"
+  },
+  {
+    "id": "3cf01acf-556e-404c-aacb-ae4c2122900d",
+    "category": "언어 · 런타임",
+    "title": "이름이 다른 두 타입이 호환되는 기준은?",
+    "url": "https://cs-pathfinder.vercel.app/q/3cf01acf-556e-404c-aacb-ae4c2122900d"
+  },
+  {
+    "id": "783f9771-705e-4e0e-99d3-e6a3cd0555e8",
+    "category": "언어 · 런타임",
+    "title": "널 검사를 했는데도 안전 호출이 필요한 때는?",
+    "url": "https://cs-pathfinder.vercel.app/q/783f9771-705e-4e0e-99d3-e6a3cd0555e8"
+  },
+  {
+    "id": "41f73f6c-d815-4ca8-9a8d-071e5b6bb635",
+    "category": "언어 · 런타임",
+    "title": "대입 뒤 한쪽을 바꿀 때 결과가 갈리는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/41f73f6c-d815-4ca8-9a8d-071e5b6bb635"
+  },
+  {
+    "id": "0211b774-3323-4b37-b52c-4c2db13bf42e",
+    "category": "언어 · 런타임",
+    "title": "정적 클래스 내부에 정적 메서드를 정의하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0211b774-3323-4b37-b52c-4c2db13bf42e"
+  },
+  {
+    "id": "503859af-cf26-4668-83d6-93711d6f96eb",
+    "category": "언어 · 런타임",
+    "title": "JVM GC의 효율을 높이는 튜닝 포인트는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/503859af-cf26-4668-83d6-93711d6f96eb"
+  },
+  {
+    "id": "0d67cdac-b12a-4508-a843-bf5fc3240f73",
+    "category": "언어 · 런타임",
+    "title": "고정 소수점과 부동 소수점은 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0d67cdac-b12a-4508-a843-bf5fc3240f73"
+  },
+  {
+    "id": "64aa7712-1181-48f7-9dec-84df722e1d63",
+    "category": "언어 · 런타임",
+    "title": "volatile 키워드는 가시성 문제를 어떻게 해결하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/64aa7712-1181-48f7-9dec-84df722e1d63"
+  },
+  {
+    "id": "52a45cde-c872-41e5-bb31-0733d3c660c6",
+    "category": "언어 · 런타임",
+    "title": "클로저를 사용해 상태를 은닉하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/52a45cde-c872-41e5-bb31-0733d3c660c6"
+  },
+  {
+    "id": "db936a6a-fcce-47f1-a5af-2368b6024604",
+    "category": "언어 · 런타임",
+    "title": "타입스크립트의 구조적 타이핑은 무엇을 기준으로 판별하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/db936a6a-fcce-47f1-a5af-2368b6024604"
+  },
+  {
+    "id": "4df60c8d-051a-4eca-9bec-2c43c5162841",
+    "category": "언어 · 런타임",
+    "title": "소스 코드가 실행 파일로 변하는 과정은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4df60c8d-051a-4eca-9bec-2c43c5162841"
+  },
+  {
+    "id": "a1497084-ec66-4667-a481-be82e6438792",
+    "category": "언어 · 런타임",
+    "title": "JVM의 핵심 역할은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a1497084-ec66-4667-a481-be82e6438792"
+  },
+  {
+    "id": "080aa4a6-9daf-4a63-9a2c-09a8d243bd85",
+    "category": "언어 · 런타임",
+    "title": "체크 예외와 언체크 예외의 선택 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/080aa4a6-9daf-4a63-9a2c-09a8d243bd85"
+  },
+  {
+    "id": "edc30f9f-9306-4469-9138-9b49efd609b8",
+    "category": "언어 · 런타임",
+    "title": "JVM 메모리 영역은 어떻게 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/edc30f9f-9306-4469-9138-9b49efd609b8"
+  },
+  {
+    "id": "195d1e9d-b104-40d8-9948-406614f30576",
+    "category": "언어 · 런타임",
+    "title": "파이썬의 가비지 컬렉션은 무엇으로 동작하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/195d1e9d-b104-40d8-9948-406614f30576"
+  },
+  {
+    "id": "6b76ee3c-f879-4719-b1aa-e8fac2c9228d",
+    "category": "언어 · 런타임",
+    "title": "호이스팅으로 인한 부작용을 어떻게 막는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6b76ee3c-f879-4719-b1aa-e8fac2c9228d"
+  },
+  {
+    "id": "6f6b9e44-b4f0-4aaf-a5f1-cc8f05ca02b1",
+    "category": "언어 · 런타임",
+    "title": "값 타입과 참조 타입은 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6f6b9e44-b4f0-4aaf-a5f1-cc8f05ca02b1"
+  },
+  {
+    "id": "bbd92984-377a-4412-8c70-4d7a73812fe2",
+    "category": "언어 · 런타임",
+    "title": "인터페이스와 추상 클래스는 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/bbd92984-377a-4412-8c70-4d7a73812fe2"
+  },
+  {
+    "id": "808ae487-ceed-42e8-8eb2-7de7dc8b7497",
+    "category": "언어 · 런타임",
+    "title": "스트림의 지연 연산은 왜 필요한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/808ae487-ceed-42e8-8eb2-7de7dc8b7497"
+  },
+  {
+    "id": "248eb887-bf2c-4f81-ae85-54fa864c0ca4",
+    "category": "언어 · 런타임",
+    "title": "함수형 프로그래밍을 적용하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/248eb887-bf2c-4f81-ae85-54fa864c0ca4"
+  },
+  {
+    "id": "e2d1f494-78aa-45b5-88df-a9b300d31862",
+    "category": "언어 · 런타임",
+    "title": "GC 알고리즘 선택 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e2d1f494-78aa-45b5-88df-a9b300d31862"
+  },
+  {
+    "id": "7fd1672b-21d7-4cea-b50f-3bcf6069088d",
+    "category": "언어 · 런타임",
+    "title": "같은 문자열 리터럴이 같은 객체인 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/7fd1672b-21d7-4cea-b50f-3bcf6069088d"
+  },
+  {
+    "id": "c5737225-78af-4ed8-b661-ff2adb2ff5e5",
+    "category": "언어 · 런타임",
+    "title": "한 줄짜리 코드가 화면을 멈추게 하는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/c5737225-78af-4ed8-b661-ff2adb2ff5e5"
+  },
+  {
+    "id": "8be3f11b-baa4-4f08-9684-87440551b4a3",
+    "category": "언어 · 런타임",
+    "title": "한글이 깨져 보이는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/8be3f11b-baa4-4f08-9684-87440551b4a3"
+  },
+  {
+    "id": "31dc816a-bae1-4aa0-9b1b-b4c0bf587aea",
+    "category": "언어 · 런타임",
+    "title": "0.1을 더했는데 왜 딱 안 떨어지는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/31dc816a-bae1-4aa0-9b1b-b4c0bf587aea"
+  },
+  {
+    "id": "5487a800-f726-4b85-ab6d-9369eaf24d83",
+    "category": "언어 · 런타임",
+    "title": "정규식 하나가 서버를 멈추게 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/5487a800-f726-4b85-ab6d-9369eaf24d83"
+  },
+  {
+    "id": "cd6900b0-8f32-4bcb-8138-96d6da301718",
+    "category": "언어 · 런타임",
+    "title": "메모리 관점에서 값 타입과 참조 타입의 선택 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/cd6900b0-8f32-4bcb-8138-96d6da301718"
+  },
+  {
+    "id": "2c65743f-9ed0-4761-bf11-5f73223f4a50",
+    "category": "언어 · 런타임",
+    "title": "자바의 원시 타입과 래퍼 클래스는 메모리 구조상 어떤 차이가 있는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2c65743f-9ed0-4761-bf11-5f73223f4a50"
+  },
+  {
+    "id": "68ac8ec0-c809-489c-a04e-00c5c55165f7",
+    "category": "언어 · 런타임",
+    "title": "람다식 내부에서 외부 지역변수를 바꿀 수 없는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/68ac8ec0-c809-489c-a04e-00c5c55165f7"
+  },
+  {
+    "id": "96f61ea5-6b05-4671-b63a-757052d68a87",
+    "category": "언어 · 런타임",
+    "title": "이벤트 루프는 두 태스크 큐를 어떤 기준으로 처리하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/96f61ea5-6b05-4671-b63a-757052d68a87"
+  },
+  {
+    "id": "a4659d2f-3399-44e5-b662-2860a3f54b36",
+    "category": "언어 · 런타임",
+    "title": "제네릭에 extends 키워드는 왜 사용하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a4659d2f-3399-44e5-b662-2860a3f54b36"
+  },
+  {
+    "id": "80036636-1385-4d0e-984d-84bd1e54c794",
+    "category": "언어 · 런타임",
+    "title": "final 키워드만으로 불변 객체가 완성되지 않는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/80036636-1385-4d0e-984d-84bd1e54c794"
+  },
+  {
+    "id": "3cb9326b-b5c1-464f-926c-594f9411eb8a",
+    "category": "언어 · 런타임",
+    "title": "가상 스레드는 왜 플랫폼 스레드보다 스루풋이 높은가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3cb9326b-b5c1-464f-926c-594f9411eb8a"
+  },
+  {
+    "id": "b0eba5b9-b409-4e3f-be09-397221fd7f88",
+    "category": "언어 · 런타임",
+    "title": "async await는 Promise보다 왜 가독성이 높은가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b0eba5b9-b409-4e3f-be09-397221fd7f88"
+  },
+  {
+    "id": "2e53781a-0a7c-43d5-8ac4-fcb31eec78df",
+    "category": "언어 · 런타임",
+    "title": "객체를 복사할 때 얕은 복사와 깊은 복사는 언제 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2e53781a-0a7c-43d5-8ac4-fcb31eec78df"
+  },
+  {
+    "id": "d4db20ce-4fd7-40d4-b7ea-f4d4ccc0e1ee",
+    "category": "언어 · 런타임",
+    "title": "스트림 API에서 지연 평가를 쓰면 무엇을 얻는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/d4db20ce-4fd7-40d4-b7ea-f4d4ccc0e1ee"
+  },
+  {
+    "id": "9822adc5-13cf-4641-80a0-147c82605eee",
+    "category": "운영체제",
+    "title": "컨텍스트 스위칭 비용은 구체적으로 어디서 발생하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9822adc5-13cf-4641-80a0-147c82605eee"
+  },
+  {
+    "id": "29992d13-ec8a-450e-a643-195dfb8ec48e",
+    "category": "운영체제",
+    "title": "데드락은 어떤 조건이 모두 모여야 생기는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/29992d13-ec8a-450e-a643-195dfb8ec48e"
+  },
+  {
+    "id": "4b85da13-1505-4313-b640-1dd708d1fbb5",
+    "category": "운영체제",
+    "title": "가상 메모리는 무엇을 해결하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4b85da13-1505-4313-b640-1dd708d1fbb5"
+  },
+  {
+    "id": "dd899ffd-3cf6-4877-9508-eb6e7238bae4",
+    "category": "운영체제",
+    "title": "사용자 모드에서 커널 모드로 진입하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/dd899ffd-3cf6-4877-9508-eb6e7238bae4"
+  },
+  {
+    "id": "93a1ba7f-a849-441e-8656-ba9035bc362e",
+    "category": "운영체제",
+    "title": "프로세스 주소공간을 나누어 사용하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/93a1ba7f-a849-441e-8656-ba9035bc362e"
+  },
+  {
+    "id": "2041ab82-86f9-4745-8521-74b91db6afea",
+    "category": "운영체제",
+    "title": "스레드 풀을 사용하는 주된 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2041ab82-86f9-4745-8521-74b91db6afea"
+  },
+  {
+    "id": "4e0e34f9-8cea-49e2-8bb5-501d34b74e6a",
+    "category": "운영체제",
+    "title": "프로세스 주소 공간을 나누는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4e0e34f9-8cea-49e2-8bb5-501d34b74e6a"
+  },
+  {
+    "id": "65a36957-f003-4389-9f1d-92bdba32cb78",
+    "category": "운영체제",
+    "title": "데드락을 해결하기 위한 회피 전략은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/65a36957-f003-4389-9f1d-92bdba32cb78"
+  },
+  {
+    "id": "ea98d35f-0f7b-4508-b7d8-743175283515",
+    "category": "운영체제",
+    "title": "가상 메모리를 사용하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ea98d35f-0f7b-4508-b7d8-743175283515"
+  },
+  {
+    "id": "b702a8a3-b7b2-460d-9dd1-df95688272d5",
+    "category": "운영체제",
+    "title": "공유 자료구조를 Thread-Safe하게 만드는 방법은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b702a8a3-b7b2-460d-9dd1-df95688272d5"
+  },
+  {
+    "id": "04ed8550-4c49-4cfc-8a8b-151aae35920e",
+    "category": "운영체제",
+    "title": "사용자 모드와 커널 모드 전환의 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/04ed8550-4c49-4cfc-8a8b-151aae35920e"
+  },
+  {
+    "id": "5276a513-ff3e-48aa-b584-0cb7fb62e121",
+    "category": "운영체제",
+    "title": "CPU 스케줄러의 단계별 역할은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/5276a513-ff3e-48aa-b584-0cb7fb62e121"
+  },
+  {
+    "id": "fc40f6e8-ff5e-4fdd-b195-93eef3e58e06",
+    "category": "운영체제",
+    "title": "가상 메모리 관리 시 페이징과 세그멘테이션은 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/fc40f6e8-ff5e-4fdd-b195-93eef3e58e06"
+  },
+  {
+    "id": "ebde4f31-83c4-4078-9812-1262400b24ce",
+    "category": "운영체제",
+    "title": "동기/비동기 및 블로킹/논블로킹의 차이는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ebde4f31-83c4-4078-9812-1262400b24ce"
+  },
+  {
+    "id": "f8062f83-5259-4475-873e-5bc64057ca97",
+    "category": "운영체제",
+    "title": "데이터 오류로 인한 손실을 어떻게 방지하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f8062f83-5259-4475-873e-5bc64057ca97"
+  },
+  {
+    "id": "0c72906c-013c-4126-acbe-a8805e04c930",
+    "category": "운영체제",
+    "title": "블로킹과 논블로킹 I/O의 결정적 차이는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0c72906c-013c-4126-acbe-a8805e04c930"
+  },
+  {
+    "id": "2d3e822c-6061-4831-aa0f-640315da6da5",
+    "category": "운영체제",
+    "title": "경쟁 상태를 막으려면 무엇을 고려해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2d3e822c-6061-4831-aa0f-640315da6da5"
+  },
+  {
+    "id": "3d43d6fb-daf3-422c-ac82-56c0e74b4e55",
+    "category": "운영체제",
+    "title": "인터럽트와 폴링의 결정적인 차이는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3d43d6fb-daf3-422c-ac82-56c0e74b4e55"
+  },
+  {
+    "id": "2ecb28ba-31f6-43b5-9473-afb9c0a3ccb5",
+    "category": "운영체제",
+    "title": "컨텍스트 스위칭 시 CPU는 무엇을 저장하고 복원하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2ecb28ba-31f6-43b5-9473-afb9c0a3ccb5"
+  },
+  {
+    "id": "e45fe1f3-2927-4c97-99a3-e811627aab6c",
+    "category": "운영체제",
+    "title": "메모리 연속할당 방식 중 무엇을 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e45fe1f3-2927-4c97-99a3-e811627aab6c"
+  },
+  {
+    "id": "913ab3c8-2ccd-4c5d-9649-d018f9233f44",
+    "category": "운영체제",
+    "title": "TLB 미스가 발생했을 때 처리 과정은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/913ab3c8-2ccd-4c5d-9649-d018f9233f44"
+  },
+  {
+    "id": "0671d985-6096-44de-8d32-24f8669d880d",
+    "category": "운영체제",
+    "title": "컨텍스트 스위칭은 왜 비용이 발생하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0671d985-6096-44de-8d32-24f8669d880d"
+  },
+  {
+    "id": "0c27fab1-346a-48a0-a003-18dc26a01daf",
+    "category": "운영체제",
+    "title": "뮤텍스와 세마포어는 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0c27fab1-346a-48a0-a003-18dc26a01daf"
+  },
+  {
+    "id": "5994ff96-42af-4dd1-8735-0d260a1fe027",
+    "category": "운영체제",
+    "title": "프로세스 스케줄링 방식은 무엇으로 결정하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/5994ff96-42af-4dd1-8735-0d260a1fe027"
+  },
+  {
+    "id": "b79af82f-ae3a-4733-a2bb-0ba239328604",
+    "category": "운영체제",
+    "title": "멀티스레드 환경에서 스레드 세이프한 코드를 작성하는 방법은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b79af82f-ae3a-4733-a2bb-0ba239328604"
+  },
+  {
+    "id": "5c9cee42-893b-43b8-a767-a4baeff36913",
+    "category": "운영체제",
+    "title": "쓰레싱이 발생하는 원인과 해결책은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/5c9cee42-893b-43b8-a767-a4baeff36913"
+  },
+  {
+    "id": "3ddad76b-7308-4416-8d74-bbb8947b8e43",
+    "category": "운영체제",
+    "title": "동기화 문제를 하드웨어적으로 어떻게 해결하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3ddad76b-7308-4416-8d74-bbb8947b8e43"
+  },
+  {
+    "id": "f2d1093f-78ce-451d-a0f6-ba72371f013e",
+    "category": "운영체제",
+    "title": "CPU와 메모리 중 무엇이 데이터 처리 속도를 결정하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f2d1093f-78ce-451d-a0f6-ba72371f013e"
+  },
+  {
+    "id": "8add93e5-3894-4b90-95bb-b7fb8058e071",
+    "category": "운영체제",
+    "title": "프로세스와 스레드의 핵심 차이는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/8add93e5-3894-4b90-95bb-b7fb8058e071"
+  },
+  {
+    "id": "f872a4d2-b77b-424a-b900-2a72ed50075e",
+    "category": "운영체제",
+    "title": "가상 메모리 관리에서 페이징과 세그먼테이션은 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f872a4d2-b77b-424a-b900-2a72ed50075e"
+  },
+  {
+    "id": "d0adf6de-f255-44d5-90b8-da97ea2ce37c",
+    "category": "운영체제",
+    "title": "좀비 프로세스는 왜 남는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/d0adf6de-f255-44d5-90b8-da97ea2ce37c"
+  },
+  {
+    "id": "d6339dc7-996b-4fa4-8dbd-e38264db2d29",
+    "category": "운영체제",
+    "title": "코어마다 캐시가 따로인데 값이 어긋나지 않는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/d6339dc7-996b-4fa4-8dbd-e38264db2d29"
+  },
+  {
+    "id": "e02d2479-a036-4bfb-a824-9fd5666ac8b5",
+    "category": "운영체제",
+    "title": "급한 일이 안 급한 일에 밀리는 경우가 있는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e02d2479-a036-4bfb-a824-9fd5666ac8b5"
+  },
+  {
+    "id": "9e94da0d-7690-47ad-82f6-beb533f0aa5e",
+    "category": "운영체제",
+    "title": "파일 디스크립터 3은 무엇을 가리키는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9e94da0d-7690-47ad-82f6-beb533f0aa5e"
+  },
+  {
+    "id": "09f14dd1-9ffd-4f9e-9642-69b04f2df7c8",
+    "category": "운영체제",
+    "title": "조건문 하나가 성능을 좌우하는 경우가 있는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/09f14dd1-9ffd-4f9e-9642-69b04f2df7c8"
+  },
+  {
+    "id": "93b1c472-c606-4045-9b0d-b23e50531d81",
+    "category": "운영체제",
+    "title": "읽은 파일이 두 번째부터 빨라지는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/93b1c472-c606-4045-9b0d-b23e50531d81"
+  },
+  {
+    "id": "3fa7893e-1d02-41ba-9ec8-a8fefe1e6445",
+    "category": "운영체제",
+    "title": "큰 파일을 통째로 읽으면 무엇이 문제인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3fa7893e-1d02-41ba-9ec8-a8fefe1e6445"
+  },
+  {
+    "id": "6ecf2ded-2ca1-47bd-8dc3-e29c3fc198ec",
+    "category": "운영체제",
+    "title": "프로세스가 죽으면 무엇이 정리되고 무엇이 남는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6ecf2ded-2ca1-47bd-8dc3-e29c3fc198ec"
+  },
+  {
+    "id": "57831aa0-aa67-49ab-a83d-7d5d68b54344",
+    "category": "운영체제",
+    "title": "트랩과 인터럽트의 차이는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/57831aa0-aa67-49ab-a83d-7d5d68b54344"
+  },
+  {
+    "id": "8e1a4351-630e-4664-9788-1dcdc88ef03f",
+    "category": "운영체제",
+    "title": "데몬 프로세스는 왜 세션 리더로 지정되지 않는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/8e1a4351-630e-4664-9788-1dcdc88ef03f"
+  },
+  {
+    "id": "bc27db97-e9f9-44bf-83f9-ea5325815565",
+    "category": "운영체제",
+    "title": "컨텍스트 스위칭 비용은 구체적으로 어디서 발생하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/bc27db97-e9f9-44bf-83f9-ea5325815565"
+  },
+  {
+    "id": "75e66d05-8ac2-4aa1-b50d-1bf5c8dbd772",
+    "category": "운영체제",
+    "title": "OOM 킬러는 어떤 기준으로 프로세스를 종료하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/75e66d05-8ac2-4aa1-b50d-1bf5c8dbd772"
+  },
+  {
+    "id": "861a01e8-7287-45d5-aed8-daff98e2293d",
+    "category": "운영체제",
+    "title": "페이지 교체 시 LRU와 LFU는 무엇으로 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/861a01e8-7287-45d5-aed8-daff98e2293d"
+  },
+  {
+    "id": "c59a0306-9e49-4f4d-9f22-3f257d7f6f9f",
+    "category": "운영체제",
+    "title": "유닉스 파이프는 프로세스 간 데이터를 어떻게 전달하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c59a0306-9e49-4f4d-9f22-3f257d7f6f9f"
+  },
+  {
+    "id": "cf64fd31-5100-4090-919c-9a72e1c380e7",
+    "category": "운영체제",
+    "title": "프로세스와 스레드는 자원 공유 방식에서 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/cf64fd31-5100-4090-919c-9a72e1c380e7"
+  },
+  {
+    "id": "7ba6d901-452f-4e62-abbd-b2b814cbb27a",
+    "category": "운영체제",
+    "title": "CPU 스케줄링 알고리즘은 무엇을 기준으로 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7ba6d901-452f-4e62-abbd-b2b814cbb27a"
+  },
+  {
+    "id": "3779af75-2acd-4e9d-ad7e-c72df3ad47a8",
+    "category": "운영체제",
+    "title": "NUMA 환경에서 메모리 지역성이 떨어지면 왜 성능이 느려지는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3779af75-2acd-4e9d-ad7e-c72df3ad47a8"
+  },
+  {
+    "id": "89e68577-ebb0-4af7-8552-bc32bb739c2b",
+    "category": "운영체제",
+    "title": "페이지 테이블을 왜 다단계 구조로 설계하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/89e68577-ebb0-4af7-8552-bc32bb739c2b"
+  },
+  {
+    "id": "2b02b81f-fd8d-4c73-bea0-074def8764e6",
+    "category": "자료구조 · 알고리즘",
+    "title": "해시 테이블의 평균 O(1)이 무너지는 경우는?",
+    "url": "https://cs-pathfinder.vercel.app/q/2b02b81f-fd8d-4c73-bea0-074def8764e6"
+  },
+  {
+    "id": "b3ca72d9-b8c3-4d45-9a56-feefe91eb6a7",
+    "category": "자료구조 · 알고리즘",
+    "title": "정렬의 안정성이 실무에서 문제가 되는 때는?",
+    "url": "https://cs-pathfinder.vercel.app/q/b3ca72d9-b8c3-4d45-9a56-feefe91eb6a7"
+  },
+  {
+    "id": "f4143480-1029-4cdb-b5b5-aea957aad362",
+    "category": "자료구조 · 알고리즘",
+    "title": "이진 탐색 트리가 한쪽으로 치우치면 무엇이 문제인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f4143480-1029-4cdb-b5b5-aea957aad362"
+  },
+  {
+    "id": "ee10b43d-e2e3-4f5d-893d-1295abf9b96a",
+    "category": "자료구조 · 알고리즘",
+    "title": "연결 리스트가 배열보다 항상 삽입이 빠른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ee10b43d-e2e3-4f5d-893d-1295abf9b96a"
+  },
+  {
+    "id": "df71f7ad-ff91-4396-add5-4ebc09ba6352",
+    "category": "자료구조 · 알고리즘",
+    "title": "스택과 큐는 각각 어떤 상황에서 선택해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/df71f7ad-ff91-4396-add5-4ebc09ba6352"
+  },
+  {
+    "id": "475ef15c-b848-4b08-ac7f-781cc2e74844",
+    "category": "자료구조 · 알고리즘",
+    "title": "해시 충돌 발생 시 해결 방법은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/475ef15c-b848-4b08-ac7f-781cc2e74844"
+  },
+  {
+    "id": "0e2fdc1c-8df4-4c4b-86c7-86979b559ba7",
+    "category": "자료구조 · 알고리즘",
+    "title": "일반 이진트리 대신 이진탐색트리를 사용하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0e2fdc1c-8df4-4c4b-86c7-86979b559ba7"
+  },
+  {
+    "id": "9790ab29-7f64-4732-9a0f-f187c14796ce",
+    "category": "자료구조 · 알고리즘",
+    "title": "그래프를 인접 행렬과 인접 리스트 중 어떤 방식으로 구현해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9790ab29-7f64-4732-9a0f-f187c14796ce"
+  },
+  {
+    "id": "25db9782-2fdb-4e7e-b0db-7c99840758e5",
+    "category": "자료구조 · 알고리즘",
+    "title": "다익스트라와 벨만-포드 알고리즘은 언제 구분하여 쓰는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/25db9782-2fdb-4e7e-b0db-7c99840758e5"
+  },
+  {
+    "id": "436fc399-d963-4956-b653-e5c7c949e473",
+    "category": "자료구조 · 알고리즘",
+    "title": "재귀 호출 대신 반복문을 써야 하는 순간은 언제인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/436fc399-d963-4956-b653-e5c7c949e473"
+  },
+  {
+    "id": "929059df-0698-4f86-ac43-2a540fb31a54",
+    "category": "자료구조 · 알고리즘",
+    "title": "최소 신장 트리(MST)를 구성하는 알고리즘으로 무엇을 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/929059df-0698-4f86-ac43-2a540fb31a54"
+  },
+  {
+    "id": "a800d17a-9f99-4247-a5a5-e44f199a00b5",
+    "category": "자료구조 · 알고리즘",
+    "title": "문자열 검색 효율을 높이는 최적의 자료구조는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a800d17a-9f99-4247-a5a5-e44f199a00b5"
+  },
+  {
+    "id": "95ba245f-289f-4640-b244-f70a914fafe1",
+    "category": "자료구조 · 알고리즘",
+    "title": "그리디 알고리즘과 동적 계획법은 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/95ba245f-289f-4640-b244-f70a914fafe1"
+  },
+  {
+    "id": "9ec7cfb5-a4ef-47e4-b2db-9d3de3f5194e",
+    "category": "자료구조 · 알고리즘",
+    "title": "배열보다 연결 리스트를 사용하는 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9ec7cfb5-a4ef-47e4-b2db-9d3de3f5194e"
+  },
+  {
+    "id": "48921120-138d-4047-ade4-70261a9610f9",
+    "category": "자료구조 · 알고리즘",
+    "title": "스택과 큐의 가장 큰 차이는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/48921120-138d-4047-ade4-70261a9610f9"
+  },
+  {
+    "id": "95ba7ad5-7f4d-4509-b33a-d3996401875c",
+    "category": "자료구조 · 알고리즘",
+    "title": "그래프 구현 시 인접 행렬과 인접 리스트 중 무엇을 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/95ba7ad5-7f4d-4509-b33a-d3996401875c"
+  },
+  {
+    "id": "466eaf7e-6cae-4f48-a32f-5d1f58832ec2",
+    "category": "자료구조 · 알고리즘",
+    "title": "해시 충돌을 해결하는 두 방식의 차이는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/466eaf7e-6cae-4f48-a32f-5d1f58832ec2"
+  },
+  {
+    "id": "c19960bb-e1c0-43af-86cd-938bb4673c74",
+    "category": "자료구조 · 알고리즘",
+    "title": "해시 충돌이 생기면 어떤 방법으로 푸는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c19960bb-e1c0-43af-86cd-938bb4673c74"
+  },
+  {
+    "id": "53a5b06e-fae6-43c0-b488-00dfce172a75",
+    "category": "자료구조 · 알고리즘",
+    "title": "해시 충돌이 발생했을 때의 해결책은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/53a5b06e-fae6-43c0-b488-00dfce172a75"
+  },
+  {
+    "id": "8296435a-7e7f-4cf3-8f42-343e167d7983",
+    "category": "자료구조 · 알고리즘",
+    "title": "최단 경로 알고리즘의 선택 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/8296435a-7e7f-4cf3-8f42-343e167d7983"
+  },
+  {
+    "id": "588dc1c9-8c1b-417f-bbeb-c3932c61de1b",
+    "category": "자료구조 · 알고리즘",
+    "title": "문자열 검색 최적화 시 어떤 기준으로 알고리즘을 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/588dc1c9-8c1b-417f-bbeb-c3932c61de1b"
+  },
+  {
+    "id": "123ded34-49d4-439c-b50f-6b3267bca2d3",
+    "category": "자료구조 · 알고리즘",
+    "title": "스택과 큐는 어떤 상황에서 구분해 쓰는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/123ded34-49d4-439c-b50f-6b3267bca2d3"
+  },
+  {
+    "id": "0e62b699-6555-439e-9eea-cfc08b57b240",
+    "category": "자료구조 · 알고리즘",
+    "title": "트라이를 사용하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0e62b699-6555-439e-9eea-cfc08b57b240"
+  },
+  {
+    "id": "86f59092-177d-47db-90c0-c02bcdd29b86",
+    "category": "자료구조 · 알고리즘",
+    "title": "이진 탐색 트리를 사용하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/86f59092-177d-47db-90c0-c02bcdd29b86"
+  },
+  {
+    "id": "b7d2bf6d-44dc-4f87-b4b6-0a5badabbb01",
+    "category": "자료구조 · 알고리즘",
+    "title": "재귀 함수 사용 시 스택 오버플로가 발생하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b7d2bf6d-44dc-4f87-b4b6-0a5badabbb01"
+  },
+  {
+    "id": "9ac88a5c-11c3-4a52-b642-09a97936fdfa",
+    "category": "자료구조 · 알고리즘",
+    "title": "우선순위 큐를 힙으로 구현하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9ac88a5c-11c3-4a52-b642-09a97936fdfa"
+  },
+  {
+    "id": "212ffacb-9cca-4c8f-9cb5-906568c356b3",
+    "category": "자료구조 · 알고리즘",
+    "title": "B-tree는 왜 디스크에 유리한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/212ffacb-9cca-4c8f-9cb5-906568c356b3"
+  },
+  {
+    "id": "35514c0e-b8ee-4fd5-b3cb-420077bd0b3c",
+    "category": "자료구조 · 알고리즘",
+    "title": "B-Tree가 디스크에 맞는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/35514c0e-b8ee-4fd5-b3cb-420077bd0b3c"
+  },
+  {
+    "id": "4ec0907b-e7b4-41b6-9b8f-c55d641a9564",
+    "category": "자료구조 · 알고리즘",
+    "title": "CAS 연산의 ABA 문제는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4ec0907b-e7b4-41b6-9b8f-c55d641a9564"
+  },
+  {
+    "id": "813b7a26-f8aa-4b94-93be-b22fbdaf0452",
+    "category": "자료구조 · 알고리즘",
+    "title": "트라이의 공간 복잡도 한계는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/813b7a26-f8aa-4b94-93be-b22fbdaf0452"
+  },
+  {
+    "id": "9f25de17-33c6-4afa-ba52-2b343cba100e",
+    "category": "자료구조 · 알고리즘",
+    "title": "메모리보다 큰 데이터를 정렬할 때 무엇을 쓰는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9f25de17-33c6-4afa-ba52-2b343cba100e"
+  },
+  {
+    "id": "eac127ad-1537-4fea-b929-b21f74eee844",
+    "category": "자료구조 · 알고리즘",
+    "title": "크루스칼과 프림 알고리즘은 언제 구분하여 사용하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/eac127ad-1537-4fea-b929-b21f74eee844"
+  },
+  {
+    "id": "80b8b67b-e91d-415c-8f4f-b1c1ef80fd2c",
+    "category": "자료구조 · 알고리즘",
+    "title": "LRU 캐시를 O(1)로 구현하려면 어떤 자료구조들을 조합하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/80b8b67b-e91d-415c-8f4f-b1c1ef80fd2c"
+  },
+  {
+    "id": "632a9668-cae5-44ed-aff0-6c381f08c579",
+    "category": "자료구조 · 알고리즘",
+    "title": "체이닝과 개방 주소법은 어떤 상황에서 갈리는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/632a9668-cae5-44ed-aff0-6c381f08c579"
+  },
+  {
+    "id": "9224e7b6-0a89-4345-9b05-26286305abff",
+    "category": "자료구조 · 알고리즘",
+    "title": "파라메트릭 서치는 최적화 문제를 어떻게 바꾸어 푸는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9224e7b6-0a89-4345-9b05-26286305abff"
+  },
+  {
+    "id": "4d2d4f54-8b61-4477-86dd-b757ddad10fa",
+    "category": "자료구조 · 알고리즘",
+    "title": "조회와 삽입이 잦은 상황에서 배열과 연결 리스트 중 무엇을 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4d2d4f54-8b61-4477-86dd-b757ddad10fa"
+  },
+  {
+    "id": "dfd37462-4e8a-4116-8165-5e197e069eab",
+    "category": "자료구조 · 알고리즘",
+    "title": "DB 인덱스에서는 왜 B-Tree 대신 B+Tree를 많이 쓰는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/dfd37462-4e8a-4116-8165-5e197e069eab"
+  },
+  {
+    "id": "d8ebc903-61c4-4112-b915-71613bb9f9ea",
+    "category": "자료구조 · 알고리즘",
+    "title": "스킵 리스트는 왜 균형 트리 대신 사용하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/d8ebc903-61c4-4112-b915-71613bb9f9ea"
+  },
+  {
+    "id": "c968a03b-b551-404d-97e8-9ada796330a2",
+    "category": "자료구조 · 알고리즘",
+    "title": "그래프 탐색에서 BFS와 DFS는 무엇으로 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c968a03b-b551-404d-97e8-9ada796330a2"
+  },
+  {
+    "id": "7c4fc33e-3e7f-4204-b0ef-5376568ea8d6",
+    "category": "프레임워크",
+    "title": "@Transactional이 걸리지 않는 경우는?",
+    "url": "https://cs-pathfinder.vercel.app/q/7c4fc33e-3e7f-4204-b0ef-5376568ea8d6"
+  },
+  {
+    "id": "2ac697dd-fb59-4aff-b357-5f9d90a01b56",
+    "category": "프레임워크",
+    "title": "JPA에서 N+1 쿼리는 왜 생기고 무엇으로 막는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2ac697dd-fb59-4aff-b357-5f9d90a01b56"
+  },
+  {
+    "id": "3c2a28ea-207a-4401-9cca-3b7a272de960",
+    "category": "프레임워크",
+    "title": "스프링 빈이 싱글톤인 것이 언제 문제가 되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3c2a28ea-207a-4401-9cca-3b7a272de960"
+  },
+  {
+    "id": "153ee4b0-df68-400e-9a05-d10b23cf4fbe",
+    "category": "프레임워크",
+    "title": "생성자 주입이 기본 선택인 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/153ee4b0-df68-400e-9a05-d10b23cf4fbe"
+  },
+  {
+    "id": "412ece4d-926e-4e50-a424-d6938987089b",
+    "category": "프레임워크",
+    "title": "빈 초기화 로직은 어느 시점에 실행해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/412ece4d-926e-4e50-a424-d6938987089b"
+  },
+  {
+    "id": "c896600d-ad6d-426d-b790-22cc223e1543",
+    "category": "프레임워크",
+    "title": "내부 메서드 호출에 부가기능이 빠지는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/c896600d-ad6d-426d-b790-22cc223e1543"
+  },
+  {
+    "id": "4ff87e8e-5945-4e05-b622-26ca9a5d0dda",
+    "category": "프레임워크",
+    "title": "자동 구성은 어떤 조건에서 물러나는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4ff87e8e-5945-4e05-b622-26ca9a5d0dda"
+  },
+  {
+    "id": "73bef8e4-d8f4-4fa4-9814-a6a1f5ee6284",
+    "category": "프레임워크",
+    "title": "요청 공통 처리는 어느 지점에 두는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/73bef8e4-d8f4-4fa4-9814-a6a1f5ee6284"
+  },
+  {
+    "id": "29eaf779-ed8f-43f9-8bd8-f2640fb211bf",
+    "category": "프레임워크",
+    "title": "예외를 어디서 HTTP 응답으로 바꾸는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/29eaf779-ed8f-43f9-8bd8-f2640fb211bf"
+  },
+  {
+    "id": "46cd1316-9f2a-4c04-861f-d1df114147e6",
+    "category": "프레임워크",
+    "title": "인증 정보는 어떻게 보안 문맥에 들어가는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/46cd1316-9f2a-4c04-861f-d1df114147e6"
+  },
+  {
+    "id": "56876c5e-00ef-42d8-bba7-e87959dfd6ae",
+    "category": "프레임워크",
+    "title": "같은 엔티티를 두 번 조회하면 왜 같은 객체인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/56876c5e-00ef-42d8-bba7-e87959dfd6ae"
+  },
+  {
+    "id": "ac066d0e-33e2-4e3e-ac1c-0bd053e68b64",
+    "category": "프레임워크",
+    "title": "수정 메서드 없이 UPDATE가 나가는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/ac066d0e-33e2-4e3e-ac1c-0bd053e68b64"
+  },
+  {
+    "id": "ab857d18-1f28-4fe6-80d9-97554262d0f8",
+    "category": "프레임워크",
+    "title": "외래 키 변경은 어느 쪽에서 반영해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ab857d18-1f28-4fe6-80d9-97554262d0f8"
+  },
+  {
+    "id": "e6c723af-f354-409e-a4eb-73e9064d4a32",
+    "category": "프레임워크",
+    "title": "즉시 로딩을 기본값처럼 쓰면 왜 위험한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e6c723af-f354-409e-a4eb-73e9064d4a32"
+  },
+  {
+    "id": "18722143-365e-43c6-bff8-2a1e1a0bf804",
+    "category": "프레임워크",
+    "title": "동적 조건이 많을 때 문자열 쿼리는 왜 약한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/18722143-365e-43c6-bff8-2a1e1a0bf804"
+  },
+  {
+    "id": "ac244c68-6b8c-4c76-a760-b128dad66f52",
+    "category": "프레임워크",
+    "title": "외부 롤백과 무관한 기록은 어떻게 남기는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ac244c68-6b8c-4c76-a760-b128dad66f52"
+  },
+  {
+    "id": "40cade8a-b67a-4d4d-a480-604d64b188f3",
+    "category": "프레임워크",
+    "title": "엔티티를 API 응답에 바로 쓰면 무엇이 새는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/40cade8a-b67a-4d4d-a480-604d64b188f3"
+  },
+  {
+    "id": "57680d0a-3338-4a07-b711-1516a830ff1d",
+    "category": "프레임워크",
+    "title": "서비스 계층이 모든 일을 맡으면 무엇이 무너지는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/57680d0a-3338-4a07-b711-1516a830ff1d"
+  },
+  {
+    "id": "50f54019-9b25-4752-afe3-89edae2afcd4",
+    "category": "프레임워크",
+    "title": "톰캣은 서블릿 컨테이너로서 어떤 일을 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/50f54019-9b25-4752-afe3-89edae2afcd4"
+  },
+  {
+    "id": "6876f3f6-e938-491f-980c-739b5d094da5",
+    "category": "프레임워크",
+    "title": "ORM을 사용하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6876f3f6-e938-491f-980c-739b5d094da5"
+  },
+  {
+    "id": "2a1ae829-21b3-42da-8593-599384cd6ec3",
+    "category": "프레임워크",
+    "title": "단위 시험과 통합 시험은 무엇으로 가르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2a1ae829-21b3-42da-8593-599384cd6ec3"
+  },
+  {
+    "id": "374cf387-4019-4a55-82e4-63e3f0057085",
+    "category": "프레임워크",
+    "title": "목록 하나 읽었는데 쿼리가 백 번 나가는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/374cf387-4019-4a55-82e4-63e3f0057085"
+  },
+  {
+    "id": "8f957463-4d9f-4b08-9730-a3aa2ebf771b",
+    "category": "프레임워크",
+    "title": "수정 메서드를 안 불렀는데 UPDATE가 나가는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/8f957463-4d9f-4b08-9730-a3aa2ebf771b"
+  },
+  {
+    "id": "6b8a5d31-eac6-4932-af6e-beec7d8869fd",
+    "category": "프레임워크",
+    "title": "가짜 객체는 어디까지 써야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6b8a5d31-eac6-4932-af6e-beec7d8869fd"
+  },
+  {
+    "id": "89de43fd-9bd7-4d51-836c-bb987cc11a91",
+    "category": "프레임워크",
+    "title": "깨지기 쉬운 시험은 왜 생기는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/89de43fd-9bd7-4d51-836c-bb987cc11a91"
+  },
+  {
+    "id": "025f1213-2fd7-4bc0-bce9-21c73e7e931a",
+    "category": "프레임워크",
+    "title": "커버리지 숫자는 무엇을 못 말하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/025f1213-2fd7-4bc0-bce9-21c73e7e931a"
+  },
+  {
+    "id": "7ec29979-2755-400b-8008-606fa3b7668c",
+    "category": "프레임워크",
+    "title": "시험을 먼저 쓰면 무엇이 달라지는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7ec29979-2755-400b-8008-606fa3b7668c"
+  },
+  {
+    "id": "83f07431-9a8c-4c30-88f3-8add0a2199f3",
+    "category": "프레임워크",
+    "title": "시험이 느려지면 무엇부터 보는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/83f07431-9a8c-4c30-88f3-8add0a2199f3"
+  },
+  {
+    "id": "004d87a2-722a-4713-ba35-19e66695be26",
+    "category": "프레임워크",
+    "title": "스프링 AOP의 프록시 자기 호출 시 무엇이 문제인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/004d87a2-722a-4713-ba35-19e66695be26"
+  },
+  {
+    "id": "c3eeea9a-dec5-4bfe-9d2f-9a72077e0e10",
+    "category": "프레임워크",
+    "title": "Bean Validation은 직접 구현한 검증 로직과 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c3eeea9a-dec5-4bfe-9d2f-9a72077e0e10"
+  },
+  {
+    "id": "68729ecc-4f82-47c5-9aeb-3b56b741ef5a",
+    "category": "프레임워크",
+    "title": "@ControllerAdvice로 예외를 전역 처리하는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/68729ecc-4f82-47c5-9aeb-3b56b741ef5a"
+  },
+  {
+    "id": "ca0c9c24-9a19-4747-b262-0ef2d558e991",
+    "category": "프레임워크",
+    "title": "같은 클래스 내부에서 메서드를 호출하면 왜 AOP가 동작하지 않는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ca0c9c24-9a19-4747-b262-0ef2d558e991"
+  },
+  {
+    "id": "3cfeea9e-64f7-4485-aa83-289c21847ed8",
+    "category": "프레임워크",
+    "title": "부모 트랜잭션과 무관하게 독립 커밋을 하려면 어떤 전파 속성을 쓰는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3cfeea9e-64f7-4485-aa83-289c21847ed8"
+  },
+  {
+    "id": "635d607e-3412-418c-a403-ee6b0822c218",
+    "category": "프레임워크",
+    "title": "MockMvc 기반 테스트와 실제 서버 테스트는 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/635d607e-3412-418c-a403-ee6b0822c218"
+  },
+  {
+    "id": "ab0f13d5-ae67-4aa3-87bd-2a55d050fd3b",
+    "category": "프레임워크",
+    "title": "스프링 통합 테스트 대신 슬라이스 테스트는 언제 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ab0f13d5-ae67-4aa3-87bd-2a55d050fd3b"
+  },
+  {
+    "id": "2be6e713-539e-4301-922f-691d11aa655a",
+    "category": "프레임워크",
+    "title": "스프링 부트는 어떻게 빈 자동 등록을 구성하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2be6e713-539e-4301-922f-691d11aa655a"
+  },
+  {
+    "id": "4676f43a-a21a-48d7-9d80-2bc6258051b0",
+    "category": "프레임워크",
+    "title": "엔티티를 컨트롤러 계층까지 직접 노출하면 무엇이 문제인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4676f43a-a21a-48d7-9d80-2bc6258051b0"
+  },
+  {
+    "id": "d06deb06-5f59-458b-844b-50e9d8800547",
+    "category": "아키텍처 · 분산시스템",
+    "title": "분산 트랜잭션에서 Saga 패턴이 필요한 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/d06deb06-5f59-458b-844b-50e9d8800547"
+  },
+  {
+    "id": "76123298-3456-4517-a4a6-5455a6626ded",
+    "category": "아키텍처 · 분산시스템",
+    "title": "메시지 큐를 두면 무엇을 얻고 무엇을 잃는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/76123298-3456-4517-a4a6-5455a6626ded"
+  },
+  {
+    "id": "9106cc19-bdbc-4862-a28c-83d6573741a3",
+    "category": "아키텍처 · 분산시스템",
+    "title": "캐시를 지우는 일이 어려운 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/9106cc19-bdbc-4862-a28c-83d6573741a3"
+  },
+  {
+    "id": "c477cda6-0fed-4650-86da-ba77f94f9eeb",
+    "category": "아키텍처 · 분산시스템",
+    "title": "분산 시스템에서 CAP 중 무엇을 포기하게 되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c477cda6-0fed-4650-86da-ba77f94f9eeb"
+  },
+  {
+    "id": "73c2faaf-ae74-41c1-910a-748c98db7caf",
+    "category": "아키텍처 · 분산시스템",
+    "title": "재시도가 있는 시스템에서 멱등성이 필요한 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/73c2faaf-ae74-41c1-910a-748c98db7caf"
+  },
+  {
+    "id": "97fb467a-7f0b-4375-9bb4-416678702c4b",
+    "category": "아키텍처 · 분산시스템",
+    "title": "서킷 브레이커는 무엇을 막아주는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/97fb467a-7f0b-4375-9bb4-416678702c4b"
+  },
+  {
+    "id": "eec3255b-7173-4982-881a-0097afcf2bc5",
+    "category": "아키텍처 · 분산시스템",
+    "title": "노드를 늘릴 때 일관된 해싱이 필요한 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/eec3255b-7173-4982-881a-0097afcf2bc5"
+  },
+  {
+    "id": "f5ab8dca-5942-4742-bafc-9483aaa42082",
+    "category": "아키텍처 · 분산시스템",
+    "title": "메시지 순서는 어디까지 보장되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f5ab8dca-5942-4742-bafc-9483aaa42082"
+  },
+  {
+    "id": "1a9edae2-63e5-4f36-b29d-c13d0ae22394",
+    "category": "아키텍처 · 분산시스템",
+    "title": "읽기와 쓰기 모델을 나누면 무엇을 얻고 잃는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/1a9edae2-63e5-4f36-b29d-c13d0ae22394"
+  },
+  {
+    "id": "b07fa4f7-c471-42cf-b486-a187471ed1cf",
+    "category": "아키텍처 · 분산시스템",
+    "title": "여러 서비스를 거친 요청은 어떻게 따라가는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b07fa4f7-c471-42cf-b486-a187471ed1cf"
+  },
+  {
+    "id": "f612b074-b3f1-43ad-b45e-d2c6d3d17c2e",
+    "category": "아키텍처 · 분산시스템",
+    "title": "배포 방식은 무엇을 기준으로 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f612b074-b3f1-43ad-b45e-d2c6d3d17c2e"
+  },
+  {
+    "id": "c69036ba-5f3d-4dc6-9626-590a8b9715d6",
+    "category": "아키텍처 · 분산시스템",
+    "title": "호출 시간 제한은 무엇을 기준으로 정하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c69036ba-5f3d-4dc6-9626-590a8b9715d6"
+  },
+  {
+    "id": "f4719fe6-91a3-4923-b23c-ccf4bfd5bb10",
+    "category": "아키텍처 · 분산시스템",
+    "title": "게이트웨이를 두면 무엇을 얻고 무엇을 걱정해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f4719fe6-91a3-4923-b23c-ccf4bfd5bb10"
+  },
+  {
+    "id": "3995c1a9-b327-4385-8db4-5263829ca013",
+    "category": "아키텍처 · 분산시스템",
+    "title": "리팩토링과 기능 추가를 나눠서 하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3995c1a9-b327-4385-8db4-5263829ca013"
+  },
+  {
+    "id": "c455ab5e-f217-4cee-bb5c-bd9486e9ed5b",
+    "category": "아키텍처 · 분산시스템",
+    "title": "팩토리 메소드 패턴을 언제 사용하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c455ab5e-f217-4cee-bb5c-bd9486e9ed5b"
+  },
+  {
+    "id": "db59a9c4-013c-4ed4-8291-d83e4a10fff3",
+    "category": "아키텍처 · 분산시스템",
+    "title": "객체 지향의 5대 원칙을 지키는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/db59a9c4-013c-4ed4-8291-d83e4a10fff3"
+  },
+  {
+    "id": "97035d84-ac30-45eb-8af1-758190d3769d",
+    "category": "아키텍처 · 분산시스템",
+    "title": "스트레티지 패턴을 사용하는 판단 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/97035d84-ac30-45eb-8af1-758190d3769d"
+  },
+  {
+    "id": "6c67c76c-45ce-4c5e-9bec-b86322a0d2cb",
+    "category": "아키텍처 · 분산시스템",
+    "title": "컴포지트 패턴을 어떤 상황에서 사용하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6c67c76c-45ce-4c5e-9bec-b86322a0d2cb"
+  },
+  {
+    "id": "d514a598-a059-44d7-8d12-acf74d54d585",
+    "category": "아키텍처 · 분산시스템",
+    "title": "Raft는 왜 과반수를 요구하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/d514a598-a059-44d7-8d12-acf74d54d585"
+  },
+  {
+    "id": "7356700d-8f51-474a-aca2-8ad007a02f2f",
+    "category": "아키텍처 · 분산시스템",
+    "title": "처리에 실패한 메시지는 어디로 가는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7356700d-8f51-474a-aca2-8ad007a02f2f"
+  },
+  {
+    "id": "aa7b88a8-0a20-4493-9cdd-c7560b4a9929",
+    "category": "아키텍처 · 분산시스템",
+    "title": "부하가 늘면 서버를 어떻게 늘리는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/aa7b88a8-0a20-4493-9cdd-c7560b4a9929"
+  },
+  {
+    "id": "6a012a74-5bb6-47f2-880f-e8d75576dc28",
+    "category": "아키텍처 · 분산시스템",
+    "title": "보내는 쪽이 받는 쪽보다 빠르면 무엇이 터지는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6a012a74-5bb6-47f2-880f-e8d75576dc28"
+  },
+  {
+    "id": "01adb8f9-173d-458d-b58c-40a69553aa92",
+    "category": "아키텍처 · 분산시스템",
+    "title": "단계마다 타임아웃을 5초씩 주면 무엇이 잘못되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/01adb8f9-173d-458d-b58c-40a69553aa92"
+  },
+  {
+    "id": "81f81144-b784-453c-99a2-b0ffd6ee95cf",
+    "category": "아키텍처 · 분산시스템",
+    "title": "남의 서버에 일이 생긴 것을 어떻게 아는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/81f81144-b784-453c-99a2-b0ffd6ee95cf"
+  },
+  {
+    "id": "c08c3c2d-6035-4b02-bec3-560c5e4ce85b",
+    "category": "아키텍처 · 분산시스템",
+    "title": "서버마다 시계가 다르면 무엇이 깨지는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c08c3c2d-6035-4b02-bec3-560c5e4ce85b"
+  },
+  {
+    "id": "37c38eb6-ab27-41f9-8827-70edbf2c741a",
+    "category": "아키텍처 · 분산시스템",
+    "title": "메시지 형식을 바꾸면 옛 소비자는 어떻게 되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/37c38eb6-ab27-41f9-8827-70edbf2c741a"
+  },
+  {
+    "id": "26b86861-89fe-4d87-80b7-f53990d7f677",
+    "category": "아키텍처 · 분산시스템",
+    "title": "파티션 키는 무엇으로 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/26b86861-89fe-4d87-80b7-f53990d7f677"
+  },
+  {
+    "id": "5bfcbb35-8180-42c7-bd42-c6661eb8a555",
+    "category": "아키텍처 · 분산시스템",
+    "title": "핫 파티션은 어떻게 알아채는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/5bfcbb35-8180-42c7-bd42-c6661eb8a555"
+  },
+  {
+    "id": "873b5688-3c89-4069-a456-f4c8e92c0c49",
+    "category": "아키텍처 · 분산시스템",
+    "title": "기능 플래그는 배포와 어떻게 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/873b5688-3c89-4069-a456-f4c8e92c0c49"
+  },
+  {
+    "id": "549e6644-95be-4d91-af09-c9811b5205b1",
+    "category": "아키텍처 · 분산시스템",
+    "title": "추적이 성능에 주는 부담은?",
+    "url": "https://cs-pathfinder.vercel.app/q/549e6644-95be-4d91-af09-c9811b5205b1"
+  },
+  {
+    "id": "314f00b8-ef27-403c-a9be-538a33e4cccc",
+    "category": "아키텍처 · 분산시스템",
+    "title": "상속보다 합성을 권장하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/314f00b8-ef27-403c-a9be-538a33e4cccc"
+  },
+  {
+    "id": "7d0c0314-d5a5-40ee-ba73-f2f57704cbba",
+    "category": "아키텍처 · 분산시스템",
+    "title": "이벤트 소싱을 도입할 때의 트레이드오프는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7d0c0314-d5a5-40ee-ba73-f2f57704cbba"
+  },
+  {
+    "id": "da0756f8-ae9a-4776-8088-0aa79802dc17",
+    "category": "아키텍처 · 분산시스템",
+    "title": "데드레터 큐에 쌓인 메시지는 어떻게 처리하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/da0756f8-ae9a-4776-8088-0aa79802dc17"
+  },
+  {
+    "id": "2337bd83-9b4d-418a-8d11-9b67beb70504",
+    "category": "아키텍처 · 분산시스템",
+    "title": "로그, 메트릭, 트레이스는 각각 언제 쓰는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2337bd83-9b4d-418a-8d11-9b67beb70504"
+  },
+  {
+    "id": "6b2d4546-3b21-46f7-848c-721a2278460a",
+    "category": "아키텍처 · 분산시스템",
+    "title": "재시도 간격을 지수로 늘려야 하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6b2d4546-3b21-46f7-848c-721a2278460a"
+  },
+  {
+    "id": "2c36b975-233b-422d-b1b9-b8790304277c",
+    "category": "아키텍처 · 분산시스템",
+    "title": "포트와 어댑터 아키텍처에서 인터페이스는 어느 쪽에 속하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2c36b975-233b-422d-b1b9-b8790304277c"
+  },
+  {
+    "id": "7c8402a6-0e59-4729-aadd-c158685d4be9",
+    "category": "아키텍처 · 분산시스템",
+    "title": "도메인 이벤트는 트랜잭션의 어느 시점에 발행해야 안전한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7c8402a6-0e59-4729-aadd-c158685d4be9"
+  },
+  {
+    "id": "23eba714-5289-4930-bee7-48dd56c1f081",
+    "category": "아키텍처 · 분산시스템",
+    "title": "동적으로 변하는 서비스 주소는 어떻게 찾아 연결하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/23eba714-5289-4930-bee7-48dd56c1f081"
+  },
+  {
+    "id": "c29fee06-7696-4916-8958-49072546f753",
+    "category": "아키텍처 · 분산시스템",
+    "title": "전략 패턴과 템플릿 메서드 패턴은 어느 상황에 구별해서 쓰는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c29fee06-7696-4916-8958-49072546f753"
+  },
+  {
+    "id": "f2827f51-5c63-45c8-980c-e0218dac0f2f",
+    "category": "아키텍처 · 분산시스템",
+    "title": "분산 시스템에서 스키마 변경 시 왜 하위 호환성을 먼저 고려하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f2827f51-5c63-45c8-980c-e0218dac0f2f"
+  },
+  {
+    "id": "f369d7e3-bdcc-4ff7-a0f9-9896e5f6e903",
+    "category": "프론트엔드",
+    "title": "useEffect 의존성 배열을 잘못 넣으면 어떤 문제가 생기는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f369d7e3-bdcc-4ff7-a0f9-9896e5f6e903"
+  },
+  {
+    "id": "1f9fed87-b3c9-492a-95f2-33709bcd174c",
+    "category": "프론트엔드",
+    "title": "브라우저가 화면을 그리기까지 무슨 일이 일어나는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/1f9fed87-b3c9-492a-95f2-33709bcd174c"
+  },
+  {
+    "id": "c40eac52-7aa5-4447-ad08-2595e5f80928",
+    "category": "프론트엔드",
+    "title": "리렌더링이 필요 이상으로 도는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/c40eac52-7aa5-4447-ad08-2595e5f80928"
+  },
+  {
+    "id": "5c284b0c-1288-4a01-92bf-46fd2599c71b",
+    "category": "프론트엔드",
+    "title": "변경점을 비교하면 언제 비용이 줄어드는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/5c284b0c-1288-4a01-92bf-46fd2599c71b"
+  },
+  {
+    "id": "39479b2f-fa91-4fa6-a268-0cce74ae001f",
+    "category": "프론트엔드",
+    "title": "계산 단계와 반영 단계를 왜 나누는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/39479b2f-fa91-4fa6-a268-0cce74ae001f"
+  },
+  {
+    "id": "b281594f-2119-46c2-91b5-442eb478aade",
+    "category": "프론트엔드",
+    "title": "공유 상태는 어느 컴포넌트에 두는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b281594f-2119-46c2-91b5-442eb478aade"
+  },
+  {
+    "id": "ec7b6bcd-d9e9-46ee-907d-94e3620548a2",
+    "category": "프론트엔드",
+    "title": "목록 항목의 정체성을 어떻게 보존하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ec7b6bcd-d9e9-46ee-907d-94e3620548a2"
+  },
+  {
+    "id": "24e259d2-5196-4784-aa40-3ffeee416f6e",
+    "category": "프론트엔드",
+    "title": "계산 결과와 함수 참조는 언제 기억해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/24e259d2-5196-4784-aa40-3ffeee416f6e"
+  },
+  {
+    "id": "eced940e-fa73-4120-961f-c2b265e04e8e",
+    "category": "프론트엔드",
+    "title": "클라이언트 경계는 어디에 두는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/eced940e-fa73-4120-961f-c2b265e04e8e"
+  },
+  {
+    "id": "509b342c-e196-4739-b5e5-a98cb4179c68",
+    "category": "프론트엔드",
+    "title": "첫 화면을 막는 리소스는 어떻게 줄이는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/509b342c-e196-4739-b5e5-a98cb4179c68"
+  },
+  {
+    "id": "9f87d916-34b6-4ff7-ace2-c74e0dd591f9",
+    "category": "프론트엔드",
+    "title": "레이아웃 계산과 픽셀 갱신은 언제 생기는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9f87d916-34b6-4ff7-ace2-c74e0dd591f9"
+  },
+  {
+    "id": "7edccdbf-9ac7-4b66-867a-ea0fe76df780",
+    "category": "프론트엔드",
+    "title": "선택자 최적화는 실제로 언제 필요한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7edccdbf-9ac7-4b66-867a-ea0fe76df780"
+  },
+  {
+    "id": "d680678d-e67b-42d5-8352-54f4b471be1a",
+    "category": "프론트엔드",
+    "title": "선언한 너비와 실제 크기가 왜 달라지는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/d680678d-e67b-42d5-8352-54f4b471be1a"
+  },
+  {
+    "id": "b827236c-a773-47a2-9b7c-7709be8244cd",
+    "category": "프론트엔드",
+    "title": "한 축 배치와 두 축 배치는 어떻게 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b827236c-a773-47a2-9b7c-7709be8244cd"
+  },
+  {
+    "id": "1764f25e-e92e-4c2e-b9a8-afad055332bf",
+    "category": "프론트엔드",
+    "title": "화면 밖 이미지는 언제 불러와야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/1764f25e-e92e-4c2e-b9a8-afad055332bf"
+  },
+  {
+    "id": "8b7774d5-834c-4620-acc9-43ab17bf2d5f",
+    "category": "프론트엔드",
+    "title": "번들은 어떤 경계로 나눠 불러오는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/8b7774d5-834c-4620-acc9-43ab17bf2d5f"
+  },
+  {
+    "id": "5bc8a097-71de-4105-8f40-492b3ad03029",
+    "category": "프론트엔드",
+    "title": "번들 최적화는 어디서 시작하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/5bc8a097-71de-4105-8f40-492b3ad03029"
+  },
+  {
+    "id": "de10e9e1-d911-4cb5-ab51-0c1ab3487fe0",
+    "category": "프론트엔드",
+    "title": "폰트 표시 지연과 깜빡임을 어떻게 줄이는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/de10e9e1-d911-4cb5-ab51-0c1ab3487fe0"
+  },
+  {
+    "id": "6f9ce9df-774f-495d-bbe9-c14986056df8",
+    "category": "프론트엔드",
+    "title": "화면이 바뀐 뒤 포커스는 어디로 보내는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6f9ce9df-774f-495d-bbe9-c14986056df8"
+  },
+  {
+    "id": "6e93f902-1ad0-4373-939a-e3b0658f0120",
+    "category": "프론트엔드",
+    "title": "div만 쓰면 어떤 비용이 드는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6e93f902-1ad0-4373-939a-e3b0658f0120"
+  },
+  {
+    "id": "c87653b7-3510-4fea-9cb4-7c63b6726086",
+    "category": "프론트엔드",
+    "title": "체감 성능은 어떤 세 지표로 판단하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c87653b7-3510-4fea-9cb4-7c63b6726086"
+  },
+  {
+    "id": "7abdb31d-9eb8-484c-8c2d-39a34c013c7d",
+    "category": "프론트엔드",
+    "title": "클라이언트 데이터는 어디에 보관해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7abdb31d-9eb8-484c-8c2d-39a34c013c7d"
+  },
+  {
+    "id": "138c022d-4017-48c1-addb-24a5908596a7",
+    "category": "프론트엔드",
+    "title": "응답 특성에 따라 캐시 방식을 어떻게 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/138c022d-4017-48c1-addb-24a5908596a7"
+  },
+  {
+    "id": "56fa1f6f-eb91-4b02-a5e8-e605d731a066",
+    "category": "프론트엔드",
+    "title": "렌더링 방식은 어떤 요구로 결정하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/56fa1f6f-eb91-4b02-a5e8-e605d731a066"
+  },
+  {
+    "id": "ca19498f-84e7-46e6-a79f-1e1461fe3dea",
+    "category": "프론트엔드",
+    "title": "서버 HTML과 첫 렌더가 다르면 왜 문제인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ca19498f-84e7-46e6-a79f-1e1461fe3dea"
+  },
+  {
+    "id": "acc5be7a-f9e9-419c-88aa-3d0bf7192558",
+    "category": "프론트엔드",
+    "title": "프론트엔드 성능 최적화 시 번들 크기를 무엇으로 판단하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/acc5be7a-f9e9-419c-88aa-3d0bf7192558"
+  },
+  {
+    "id": "bf82e0fb-89e4-44fe-b91f-a096579ddb48",
+    "category": "프론트엔드",
+    "title": "웹 서버와 WAS의 역할 분담은 왜 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/bf82e0fb-89e4-44fe-b91f-a096579ddb48"
+  },
+  {
+    "id": "d2c66d5d-e803-4db2-a174-9a966c16328f",
+    "category": "프론트엔드",
+    "title": "React Hook을 사용하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/d2c66d5d-e803-4db2-a174-9a966c16328f"
+  },
+  {
+    "id": "967090c2-5cca-4237-9c42-bf522d7f530e",
+    "category": "프론트엔드",
+    "title": "브라우저가 요청을 미리 한 번 더 보내는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/967090c2-5cca-4237-9c42-bf522d7f530e"
+  },
+  {
+    "id": "d32cc10b-eadc-4b30-9939-57447d055fff",
+    "category": "프론트엔드",
+    "title": "스타일을 바꿨을 뿐인데 왜 느려지는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/d32cc10b-eadc-4b30-9939-57447d055fff"
+  },
+  {
+    "id": "11d2c118-26e3-4110-ba9a-85c30187173f",
+    "category": "프론트엔드",
+    "title": "화면이 안 바뀌는데 값은 바뀌어 있는 경우가 있는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/11d2c118-26e3-4110-ba9a-85c30187173f"
+  },
+  {
+    "id": "6ed147a1-b131-4dd2-aef1-2563cbef66ca",
+    "category": "프론트엔드",
+    "title": "useEffect 의존성 배열을 비워두면 언제 실행되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6ed147a1-b131-4dd2-aef1-2563cbef66ca"
+  },
+  {
+    "id": "a0412141-d7da-46b4-8ea5-395864a4edca",
+    "category": "프론트엔드",
+    "title": "CSR, SSR, SSG는 어떤 기준으로 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a0412141-d7da-46b4-8ea5-395864a4edca"
+  },
+  {
+    "id": "8ba39b6c-f735-4261-9cc6-8381125d09e1",
+    "category": "프론트엔드",
+    "title": "Flexbox와 Grid는 어떤 기준으로 구분해서 쓰는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/8ba39b6c-f735-4261-9cc6-8381125d09e1"
+  },
+  {
+    "id": "6c2292a2-bf60-4918-9df4-caf33dde2db6",
+    "category": "프론트엔드",
+    "title": "React에서 값과 함수의 메모이제이션은 어떻게 구분해서 적용하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6c2292a2-bf60-4918-9df4-caf33dde2db6"
+  },
+  {
+    "id": "7bfcb0c5-86a5-44a6-b76a-257246bec99a",
+    "category": "프론트엔드",
+    "title": "웹폰트 렌더링 시 FOUT과 FOIT는 무엇으로 결정하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7bfcb0c5-86a5-44a6-b76a-257246bec99a"
+  },
+  {
+    "id": "fe664463-cbaf-4003-abe9-9be3ca08f67d",
+    "category": "프론트엔드",
+    "title": "새 JS API를 도입할 때 브라우저 호환성은 어떻게 판단하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/fe664463-cbaf-4003-abe9-9be3ca08f67d"
+  },
+  {
+    "id": "5a3cc787-1f3d-44c3-bda7-6692281ea35c",
+    "category": "프론트엔드",
+    "title": "성능 개선 시 Core Web Vitals를 기준으로 쓰는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/5a3cc787-1f3d-44c3-bda7-6692281ea35c"
+  },
+  {
+    "id": "4a431ed8-a7b6-40bc-9076-623ca8540f65",
+    "category": "프론트엔드",
+    "title": "서버 사이드 렌더링에서 스트리밍은 어떤 이점을 주는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4a431ed8-a7b6-40bc-9076-623ca8540f65"
+  },
+  {
+    "id": "45d1365b-23d9-48e2-8e92-6c1e964f5709",
+    "category": "인프라 · 보안",
+    "title": "JWT를 세션 대신 쓸 때 무엇을 잃는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/45d1365b-23d9-48e2-8e92-6c1e964f5709"
+  },
+  {
+    "id": "7ff301ef-5a43-4119-a1f6-6e36a31c4542",
+    "category": "인프라 · 보안",
+    "title": "HTTPS는 무엇을 보장하고 무엇을 못 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7ff301ef-5a43-4119-a1f6-6e36a31c4542"
+  },
+  {
+    "id": "4ce26567-b0b6-4d5e-a6cd-962d3923f5c2",
+    "category": "인프라 · 보안",
+    "title": "CORS는 무엇을 막는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4ce26567-b0b6-4d5e-a6cd-962d3923f5c2"
+  },
+  {
+    "id": "417f12a2-6daa-40e2-8a1c-8cc17a30b82a",
+    "category": "인프라 · 보안",
+    "title": "공개키와 비밀키는 무엇으로 구분하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/417f12a2-6daa-40e2-8a1c-8cc17a30b82a"
+  },
+  {
+    "id": "a9654cdf-ca36-43a9-81de-d5deccd7f05f",
+    "category": "인프라 · 보안",
+    "title": "로그 레벨을 구분하여 설정하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a9654cdf-ca36-43a9-81de-d5deccd7f05f"
+  },
+  {
+    "id": "efa22c16-6d9e-41f2-b652-e59e15834eab",
+    "category": "인프라 · 보안",
+    "title": "CSRF와 XSS의 결정적인 차이는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/efa22c16-6d9e-41f2-b652-e59e15834eab"
+  },
+  {
+    "id": "01c1e4d2-0628-4e29-91fe-3efa911fe82b",
+    "category": "인프라 · 보안",
+    "title": "XSS 공격으로 훔칠 수 있는 데이터는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/01c1e4d2-0628-4e29-91fe-3efa911fe82b"
+  },
+  {
+    "id": "61e43b03-57ea-4211-a981-189bd2295061",
+    "category": "인프라 · 보안",
+    "title": "대칭키와 공개키 중 무엇을 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/61e43b03-57ea-4211-a981-189bd2295061"
+  },
+  {
+    "id": "a4ec9e80-ba7e-409b-91c8-68118a65141f",
+    "category": "인프라 · 보안",
+    "title": "TLS 핸드셰이크의 핵심 목적은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a4ec9e80-ba7e-409b-91c8-68118a65141f"
+  },
+  {
+    "id": "2f29dc53-83aa-497d-979d-62e5ef2a8f98",
+    "category": "인프라 · 보안",
+    "title": "세션 하이재킹은 왜 성립하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/2f29dc53-83aa-497d-979d-62e5ef2a8f98"
+  },
+  {
+    "id": "470bff7f-f9ad-41ef-b986-9a3e8a710b1a",
+    "category": "인프라 · 보안",
+    "title": "권한은 왜 최소로 주는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/470bff7f-f9ad-41ef-b986-9a3e8a710b1a"
+  },
+  {
+    "id": "a08ab318-ae69-498f-9d0e-1b954866a259",
+    "category": "인프라 · 보안",
+    "title": "비밀키를 코드에 넣으면 왜 안 되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a08ab318-ae69-498f-9d0e-1b954866a259"
+  },
+  {
+    "id": "0ad35cb0-8445-4a8e-96e7-6d306bcd8daf",
+    "category": "인프라 · 보안",
+    "title": "HSTS는 무엇을 막는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0ad35cb0-8445-4a8e-96e7-6d306bcd8daf"
+  },
+  {
+    "id": "1728103c-348b-49d7-a413-01febbae2993",
+    "category": "인프라 · 보안",
+    "title": "컨테이너는 가상 머신과 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/1728103c-348b-49d7-a413-01febbae2993"
+  },
+  {
+    "id": "575ab839-a535-4bd7-a57e-f852164914ad",
+    "category": "인프라 · 보안",
+    "title": "SQL 인젝션은 무엇으로 막는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/575ab839-a535-4bd7-a57e-f852164914ad"
+  },
+  {
+    "id": "f62dfeb1-abd5-4c51-bdd0-fd526bcfd563",
+    "category": "인프라 · 보안",
+    "title": "죽은 파드는 누가 다시 만드는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f62dfeb1-abd5-4c51-bdd0-fd526bcfd563"
+  },
+  {
+    "id": "985233cb-840c-413a-9aca-563eedd7d5e2",
+    "category": "인프라 · 보안",
+    "title": "이미지를 고쳐도 조금만 받는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/985233cb-840c-413a-9aca-563eedd7d5e2"
+  },
+  {
+    "id": "269007b2-92b6-4122-9f48-91e353cb2d64",
+    "category": "인프라 · 보안",
+    "title": "빌드는 통과했는데 배포에서 깨지는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/269007b2-92b6-4122-9f48-91e353cb2d64"
+  },
+  {
+    "id": "5534d33e-6c20-4e38-ad1b-7c9a09f9d2a8",
+    "category": "인프라 · 보안",
+    "title": "비밀번호를 앱에 안 주고 로그인하는 방법은?",
+    "url": "https://cs-pathfinder.vercel.app/q/5534d33e-6c20-4e38-ad1b-7c9a09f9d2a8"
+  },
+  {
+    "id": "e4e31881-dd78-43ab-8baf-d785600300b1",
+    "category": "인프라 · 보안",
+    "title": "이미지와 컨테이너는 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e4e31881-dd78-43ab-8baf-d785600300b1"
+  },
+  {
+    "id": "4587345b-135b-4d03-9822-76bd10f77f5d",
+    "category": "인프라 · 보안",
+    "title": "비밀번호를 그냥 해시하면 왜 안 되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4587345b-135b-4d03-9822-76bd10f77f5d"
+  },
+  {
+    "id": "70ea23df-4924-4166-a53f-aefa26ce25a0",
+    "category": "인프라 · 보안",
+    "title": "되돌리기와 지우기는 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/70ea23df-4924-4166-a53f-aefa26ce25a0"
+  },
+  {
+    "id": "4d3effbf-1bab-453e-8652-8adb87157d28",
+    "category": "인프라 · 보안",
+    "title": "요청이 한꺼번에 몰릴 때 어떻게 막는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4d3effbf-1bab-453e-8652-8adb87157d28"
+  },
+  {
+    "id": "36dc8d14-256a-4574-9ec2-562d38cd243e",
+    "category": "인프라 · 보안",
+    "title": "누가 무엇을 할 수 있는지 어떻게 정하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/36dc8d14-256a-4574-9ec2-562d38cd243e"
+  },
+  {
+    "id": "179b5c31-2873-4831-b21a-b30c7bfbed07",
+    "category": "인프라 · 보안",
+    "title": "인코딩과 암호화와 해싱은 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/179b5c31-2873-4831-b21a-b30c7bfbed07"
+  },
+  {
+    "id": "bdc03c03-fa02-46ae-aaa3-c35f96281650",
+    "category": "인프라 · 보안",
+    "title": "무작위 값은 어디서 만들어야 안전한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/bdc03c03-fa02-46ae-aaa3-c35f96281650"
+  },
+  {
+    "id": "a0783c56-8cdc-49e2-a270-707fc6e540a4",
+    "category": "인프라 · 보안",
+    "title": "사용자 입력을 왜 전부 의심해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a0783c56-8cdc-49e2-a270-707fc6e540a4"
+  },
+  {
+    "id": "59563e0e-9bc1-4ec4-8863-0381136c0f46",
+    "category": "인프라 · 보안",
+    "title": "컨테이너 안 데이터는 어디에 두는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/59563e0e-9bc1-4ec4-8863-0381136c0f46"
+  },
+  {
+    "id": "6b20c99b-4918-469d-b764-f4c4d9dd2d58",
+    "category": "인프라 · 보안",
+    "title": "파드와 컨테이너는 무엇이 다른가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6b20c99b-4918-469d-b764-f4c4d9dd2d58"
+  },
+  {
+    "id": "6a0a42ac-b4fc-4fac-ab5a-b9c88acdd9e3",
+    "category": "인프라 · 보안",
+    "title": "루트 권한 컨테이너는 왜 위험한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6a0a42ac-b4fc-4fac-ab5a-b9c88acdd9e3"
+  },
+  {
+    "id": "ccfbe5f5-e11c-44a7-a2db-4fba4f583e96",
+    "category": "인프라 · 보안",
+    "title": "컨테이너의 1번 프로세스는 무엇을 해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ccfbe5f5-e11c-44a7-a2db-4fba4f583e96"
+  },
+  {
+    "id": "36610323-5ea5-4ea3-9072-07a48c94fb34",
+    "category": "인프라 · 보안",
+    "title": "배포를 되돌리려면 무엇이 필요한가?",
+    "url": "https://cs-pathfinder.vercel.app/q/36610323-5ea5-4ea3-9072-07a48c94fb34"
+  },
+  {
+    "id": "eecaafa1-f355-4987-866d-ce5a3ea832aa",
+    "category": "인프라 · 보안",
+    "title": "컨테이너 이미지를 최소화해야 하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/eecaafa1-f355-4987-866d-ce5a3ea832aa"
+  },
+  {
+    "id": "d638c07e-e751-4321-9039-f33232a436ff",
+    "category": "인프라 · 보안",
+    "title": "오토스케일링 지표는 서비스 병목에 따라 어떻게 선택하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/d638c07e-e751-4321-9039-f33232a436ff"
+  },
+  {
+    "id": "7ba6d348-602e-4d41-af93-c4de7139daa8",
+    "category": "인프라 · 보안",
+    "title": "XSS 공격은 사용자 입력을 어떻게 처리하여 방어하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/7ba6d348-602e-4d41-af93-c4de7139daa8"
+  },
+  {
+    "id": "6249eb3e-08bf-409d-bd18-32db4beca533",
+    "category": "인프라 · 보안",
+    "title": "IaC 도구는 왜 인프라 상태를 별도 파일로 관리하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/6249eb3e-08bf-409d-bd18-32db4beca533"
+  },
+  {
+    "id": "db7e48a1-4acd-4194-bc22-dc851d87c870",
+    "category": "인프라 · 보안",
+    "title": "멀티 스테이지 빌드로 이미지 용량을 줄이는 원리는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/db7e48a1-4acd-4194-bc22-dc851d87c870"
+  },
+  {
+    "id": "45494e2d-4726-4ae8-a948-00f35a5bd421",
+    "category": "인프라 · 보안",
+    "title": "컨테이너와 가상 머신은 무엇을 기준으로 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/45494e2d-4726-4ae8-a948-00f35a5bd421"
+  },
+  {
+    "id": "b70e4998-a023-4ad6-9cf1-7bd0bc5fbf65",
+    "category": "인프라 · 보안",
+    "title": "비구조화 로그보다 구조화 로그를 채택하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b70e4998-a023-4ad6-9cf1-7bd0bc5fbf65"
+  },
+  {
+    "id": "0acd45aa-d14d-40f9-8308-fa7c0e5be5a0",
+    "category": "인프라 · 보안",
+    "title": "Liveness와 Readiness 프로브는 어떻게 구분하여 설정하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0acd45aa-d14d-40f9-8308-fa7c0e5be5a0"
+  },
+  {
+    "id": "819818d4-8d33-4747-9cef-3bee60b0936d",
+    "category": "인프라 · 보안",
+    "title": "컨테이너에 Distroless 이미지를 적용하면 무엇을 얻는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/819818d4-8d33-4747-9cef-3bee60b0936d"
+  },
+  {
+    "id": "a984ce89-022d-4d6b-b3aa-42becfca2c17",
+    "category": "모바일",
+    "title": "화면을 돌리면 데이터가 사라지는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/a984ce89-022d-4d6b-b3aa-42becfca2c17"
+  },
+  {
+    "id": "ad1c8aaa-dd18-43ec-96c6-1bc2ffae28b6",
+    "category": "모바일",
+    "title": "푸시 알림이 안 오는 이유는 대개 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/ad1c8aaa-dd18-43ec-96c6-1bc2ffae28b6"
+  },
+  {
+    "id": "911ca3df-2237-4cb4-97ef-ca788cb85fee",
+    "category": "모바일",
+    "title": "앱이 백그라운드에서 죽는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/911ca3df-2237-4cb4-97ef-ca788cb85fee"
+  },
+  {
+    "id": "712231f1-3a1c-473c-be94-a040d32ce548",
+    "category": "모바일",
+    "title": "백그라운드 전환 때 어디서 자원을 해제하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/712231f1-3a1c-473c-be94-a040d32ce548"
+  },
+  {
+    "id": "f9cf5fce-d378-43f4-9fd6-bda108fa4dd8",
+    "category": "모바일",
+    "title": "뷰 바인딩은 왜 onDestroyView에서 비우는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/f9cf5fce-d378-43f4-9fd6-bda108fa4dd8"
+  },
+  {
+    "id": "0948a5a7-ba14-40a8-8f67-064d86dcf801",
+    "category": "모바일",
+    "title": "회전 뒤에도 남겨야 할 상태는 어디에 두는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0948a5a7-ba14-40a8-8f67-064d86dcf801"
+  },
+  {
+    "id": "eedcf90a-a00a-4cc9-97d4-56138e002a51",
+    "category": "모바일",
+    "title": "화면 상태를 둘 때 두 수단을 어떻게 나누는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/eedcf90a-a00a-4cc9-97d4-56138e002a51"
+  },
+  {
+    "id": "9128bf1e-095a-45b0-bc3e-56d2281574ef",
+    "category": "모바일",
+    "title": "메모리 부족 시 어떤 프로세스부터 종료되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9128bf1e-095a-45b0-bc3e-56d2281574ef"
+  },
+  {
+    "id": "38371c67-d6a4-4aa9-b6a6-c9ac7de034b2",
+    "category": "모바일",
+    "title": "실행 시점과 사용자 인지 여부로 어떤 수단을 고르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/38371c67-d6a4-4aa9-b6a6-c9ac7de034b2"
+  },
+  {
+    "id": "8da4aa3c-b99b-4c3d-a0f7-937489a7a2a1",
+    "category": "모바일",
+    "title": "예약한 작업은 정말 한 번만 실행되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/8da4aa3c-b99b-4c3d-a0f7-937489a7a2a1"
+  },
+  {
+    "id": "9a4e70c3-5916-4be0-afd8-5d7820896dfa",
+    "category": "모바일",
+    "title": "비동기로 옮겼는데도 왜 응답 없음이 생기는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9a4e70c3-5916-4be0-afd8-5d7820896dfa"
+  },
+  {
+    "id": "21f3e89a-acb2-43f7-b879-67a7b0a88d26",
+    "category": "모바일",
+    "title": "화면이 닫혔는데 객체가 남는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/21f3e89a-acb2-43f7-b879-67a7b0a88d26"
+  },
+  {
+    "id": "37fe91c6-7947-45c4-b84c-4bbe5ca331d2",
+    "category": "모바일",
+    "title": "전송 성공은 단말 수신까지 뜻하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/37fe91c6-7947-45c4-b84c-4bbe5ca331d2"
+  },
+  {
+    "id": "4601d310-bb87-4dfc-9913-0faadb68158d",
+    "category": "모바일",
+    "title": "재사용 셀에 이전 데이터가 비치는 이유는?",
+    "url": "https://cs-pathfinder.vercel.app/q/4601d310-bb87-4dfc-9913-0faadb68158d"
+  },
+  {
+    "id": "01ecbaee-6d30-4c09-988b-6bfb96364bfd",
+    "category": "모바일",
+    "title": "상태 변경은 어디까지 다시 실행되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/01ecbaee-6d30-4c09-988b-6bfb96364bfd"
+  },
+  {
+    "id": "a51f25d6-19ac-47e0-9ac4-8a82b740ce3e",
+    "category": "모바일",
+    "title": "부모 작업이 취소되면 자식은 어떻게 되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a51f25d6-19ac-47e0-9ac4-8a82b740ce3e"
+  },
+  {
+    "id": "77169f66-d082-4bf7-9e18-759657a4cfaa",
+    "category": "모바일",
+    "title": "권한을 한 번 받으면 계속 쓸 수 있는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/77169f66-d082-4bf7-9e18-759657a4cfaa"
+  },
+  {
+    "id": "63ec5b1d-ab0a-4062-870e-188b3fe4133c",
+    "category": "모바일",
+    "title": "첫 화면을 빠르게 띄우려면 무엇을 미뤄야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/63ec5b1d-ab0a-4062-870e-188b3fe4133c"
+  },
+  {
+    "id": "e273a512-da9e-4b93-96b6-e8ff1b1f1654",
+    "category": "모바일",
+    "title": "앱이 백그라운드로 가면 무엇을 중단해야 하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/e273a512-da9e-4b93-96b6-e8ff1b1f1654"
+  },
+  {
+    "id": "053bb484-67b1-4627-b5f8-1313b4d7edaf",
+    "category": "모바일",
+    "title": "자동 참조 계산인데 왜 메모리가 남는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/053bb484-67b1-4627-b5f8-1313b4d7edaf"
+  },
+  {
+    "id": "3f06eab6-e006-438c-88ec-97153237b346",
+    "category": "모바일",
+    "title": "상태 소유자를 잘못 두면 어떤 버그가 생기는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3f06eab6-e006-438c-88ec-97153237b346"
+  },
+  {
+    "id": "4401ae8b-e4d2-4f68-a3dd-601e395baf35",
+    "category": "모바일",
+    "title": "오프라인 수정이 서버 값과 충돌하면 누가 이기는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/4401ae8b-e4d2-4f68-a3dd-601e395baf35"
+  },
+  {
+    "id": "9a3084e6-fb3c-4e86-b3fe-3740701dc144",
+    "category": "모바일",
+    "title": "외부 링크를 곧바로 화면에 열어도 되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/9a3084e6-fb3c-4e86-b3fe-3740701dc144"
+  },
+  {
+    "id": "27d1c571-7d47-4b7e-a366-aaaead8318b2",
+    "category": "모바일",
+    "title": "설치 크기를 줄이면 실행 시 무엇을 치르는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/27d1c571-7d47-4b7e-a366-aaaead8318b2"
+  },
+  {
+    "id": "8788eb07-49fa-40ec-bdc5-e7639981f653",
+    "category": "모바일",
+    "title": "모바일 요청은 실패할 때마다 다시 보내도 되는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/8788eb07-49fa-40ec-bdc5-e7639981f653"
+  },
+  {
+    "id": "c6f28d19-8a07-4f36-9659-ca576ec2685d",
+    "category": "모바일",
+    "title": "백그라운드 제약을 피하는 방법은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/c6f28d19-8a07-4f36-9659-ca576ec2685d"
+  },
+  {
+    "id": "deb6d06b-318a-4bc7-97be-05872d66f4d3",
+    "category": "모바일",
+    "title": "푸시 알림의 전달 보장을 위해 무엇을 설계하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/deb6d06b-318a-4bc7-97be-05872d66f4d3"
+  },
+  {
+    "id": "3ccdd4cf-917c-4b03-83e2-72432d2bc735",
+    "category": "모바일",
+    "title": "안드로이드 메인 스레드에서 무거운 작업을 하면 왜 ANR이 발생하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/3ccdd4cf-917c-4b03-83e2-72432d2bc735"
+  },
+  {
+    "id": "031700b2-742f-49a5-a571-e64f7034fda4",
+    "category": "모바일",
+    "title": "안드로이드에서 메모리 누수가 발생하는 주원인은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/031700b2-742f-49a5-a571-e64f7034fda4"
+  },
+  {
+    "id": "faa53301-ae3e-434d-9f2a-c08d4ec69c78",
+    "category": "모바일",
+    "title": "코루틴의 구조적 동시성은 무엇을 해결하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/faa53301-ae3e-434d-9f2a-c08d4ec69c78"
+  },
+  {
+    "id": "0b36b330-f006-4bec-bfb6-bba430487329",
+    "category": "모바일",
+    "title": "네비게이션 컴포넌트는 왜 단일 액티비티 구조를 권장하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/0b36b330-f006-4bec-bfb6-bba430487329"
+  },
+  {
+    "id": "a2f4422d-a725-4f2f-b668-5148824bebcf",
+    "category": "모바일",
+    "title": "R8이 ProGuard보다 유리한 점은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a2f4422d-a725-4f2f-b668-5148824bebcf"
+  },
+  {
+    "id": "b31a383c-9cce-4b8a-866b-9d5ea864dcd5",
+    "category": "모바일",
+    "title": "안드로이드 액티비티를 별도 태스크로 분리하는 기준은 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/b31a383c-9cce-4b8a-866b-9d5ea864dcd5"
+  },
+  {
+    "id": "11390e4e-bd04-49ed-ae98-3979a855a8fa",
+    "category": "모바일",
+    "title": "컴포저블의 상태를 상위로 올려야 하는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/11390e4e-bd04-49ed-ae98-3979a855a8fa"
+  },
+  {
+    "id": "89ff4efb-d24f-4950-99ff-5db8b19dee1b",
+    "category": "모바일",
+    "title": "안드로이드 Context는 어떤 기준으로 구분해 사용하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/89ff4efb-d24f-4950-99ff-5db8b19dee1b"
+  },
+  {
+    "id": "227e3fc2-2356-4fad-b870-603f1b8716fa",
+    "category": "모바일",
+    "title": "코루틴을 부모 자식 관계로 묶는 이유는 무엇인가?",
+    "url": "https://cs-pathfinder.vercel.app/q/227e3fc2-2356-4fad-b870-603f1b8716fa"
+  },
+  {
+    "id": "a0acc3ac-ade1-40d3-af14-7689ac7de536",
+    "category": "모바일",
+    "title": "화면이 회전될 때 액티비티 UI 상태는 어떻게 보존하는가?",
+    "url": "https://cs-pathfinder.vercel.app/q/a0acc3ac-ade1-40d3-af14-7689ac7de536"
+  }
+]

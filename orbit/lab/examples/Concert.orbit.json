@@ -1,0 +1,409 @@
+{
+  "format": "orbit-lab/1",
+  "input": {
+    "transit": 320,
+    "flows": [
+      {
+        "name": "공연 알림",
+        "count": 18,
+        "start": 0,
+        "interval": 75,
+        "deadline": 30000
+      },
+      {
+        "name": "인증번호",
+        "count": 4,
+        "start": 1950,
+        "interval": 640,
+        "deadline": 9000
+      }
+    ],
+    "A": {
+      "project": {
+        "version": 1,
+        "title": "공연 예매",
+        "nodes": [
+          {
+            "id": "web",
+            "type": "web",
+            "name": "예매 웹"
+          },
+          {
+            "id": "seats",
+            "type": "api",
+            "name": "좌석 API"
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "name": "좌석 DB"
+          },
+          {
+            "id": "queue",
+            "type": "queue",
+            "name": "공연 알림 큐"
+          },
+          {
+            "id": "login",
+            "type": "api",
+            "name": "로그인 API"
+          },
+          {
+            "id": "sms",
+            "type": "worker",
+            "name": "문자 발송소"
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "seats"
+          },
+          {
+            "from": "seats",
+            "to": "db"
+          },
+          {
+            "from": "seats",
+            "to": "queue"
+          },
+          {
+            "from": "queue",
+            "to": "sms"
+          },
+          {
+            "from": "web",
+            "to": "login"
+          },
+          {
+            "from": "login",
+            "to": "sms"
+          }
+        ]
+      },
+      "routes": [
+        {
+          "from": "web",
+          "via": "queue",
+          "to": "sms"
+        },
+        {
+          "from": "web",
+          "via": "login",
+          "to": "sms"
+        }
+      ],
+      "services": [
+        {
+          "id": "web",
+          "slots": 8,
+          "ms": 120,
+          "limit": 500
+        },
+        {
+          "id": "seats",
+          "slots": 8,
+          "ms": 120,
+          "limit": 500
+        },
+        {
+          "id": "db",
+          "slots": 8,
+          "ms": 120,
+          "limit": 500
+        },
+        {
+          "id": "queue",
+          "slots": 8,
+          "ms": 120,
+          "limit": 500
+        },
+        {
+          "id": "login",
+          "slots": 8,
+          "ms": 120,
+          "limit": 500
+        },
+        {
+          "id": "sms",
+          "slots": 2,
+          "ms": 900,
+          "limit": 500
+        }
+      ],
+      "pause": null,
+      "omit": null
+    },
+    "B": {
+      "project": {
+        "version": 1,
+        "title": "공연 예매 · 발송 분리",
+        "nodes": [
+          {
+            "id": "web",
+            "type": "web",
+            "name": "예매 웹"
+          },
+          {
+            "id": "seats",
+            "type": "api",
+            "name": "좌석 API"
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "name": "좌석 DB"
+          },
+          {
+            "id": "queue",
+            "type": "queue",
+            "name": "공연 알림 큐"
+          },
+          {
+            "id": "login",
+            "type": "api",
+            "name": "로그인 API"
+          },
+          {
+            "id": "sms",
+            "type": "worker",
+            "name": "공연 안내 발송"
+          },
+          {
+            "id": "otp",
+            "type": "worker",
+            "name": "인증번호 발송"
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "seats"
+          },
+          {
+            "from": "seats",
+            "to": "db"
+          },
+          {
+            "from": "seats",
+            "to": "queue"
+          },
+          {
+            "from": "queue",
+            "to": "sms"
+          },
+          {
+            "from": "web",
+            "to": "login"
+          },
+          {
+            "from": "login",
+            "to": "otp"
+          }
+        ]
+      },
+      "routes": [
+        {
+          "from": "web",
+          "via": "queue",
+          "to": "sms"
+        },
+        {
+          "from": "web",
+          "via": "login",
+          "to": "otp"
+        }
+      ],
+      "services": [
+        {
+          "id": "web",
+          "slots": 8,
+          "ms": 120,
+          "limit": 500
+        },
+        {
+          "id": "seats",
+          "slots": 8,
+          "ms": 120,
+          "limit": 500
+        },
+        {
+          "id": "db",
+          "slots": 8,
+          "ms": 120,
+          "limit": 500
+        },
+        {
+          "id": "queue",
+          "slots": 8,
+          "ms": 120,
+          "limit": 500
+        },
+        {
+          "id": "login",
+          "slots": 8,
+          "ms": 120,
+          "limit": 500
+        },
+        {
+          "id": "sms",
+          "slots": 1,
+          "ms": 900,
+          "limit": 500
+        },
+        {
+          "id": "otp",
+          "slots": 1,
+          "ms": 900,
+          "limit": 500
+        }
+      ],
+      "pause": null,
+      "omit": null
+    }
+  },
+  "arrivals": [
+    {
+      "id": "F1-0001",
+      "flow": 0,
+      "at": 0,
+      "due": 30000
+    },
+    {
+      "id": "F1-0002",
+      "flow": 0,
+      "at": 75,
+      "due": 30075
+    },
+    {
+      "id": "F1-0003",
+      "flow": 0,
+      "at": 150,
+      "due": 30150
+    },
+    {
+      "id": "F1-0004",
+      "flow": 0,
+      "at": 225,
+      "due": 30225
+    },
+    {
+      "id": "F1-0005",
+      "flow": 0,
+      "at": 300,
+      "due": 30300
+    },
+    {
+      "id": "F1-0006",
+      "flow": 0,
+      "at": 375,
+      "due": 30375
+    },
+    {
+      "id": "F1-0007",
+      "flow": 0,
+      "at": 450,
+      "due": 30450
+    },
+    {
+      "id": "F1-0008",
+      "flow": 0,
+      "at": 525,
+      "due": 30525
+    },
+    {
+      "id": "F1-0009",
+      "flow": 0,
+      "at": 600,
+      "due": 30600
+    },
+    {
+      "id": "F1-0010",
+      "flow": 0,
+      "at": 675,
+      "due": 30675
+    },
+    {
+      "id": "F1-0011",
+      "flow": 0,
+      "at": 750,
+      "due": 30750
+    },
+    {
+      "id": "F1-0012",
+      "flow": 0,
+      "at": 825,
+      "due": 30825
+    },
+    {
+      "id": "F1-0013",
+      "flow": 0,
+      "at": 900,
+      "due": 30900
+    },
+    {
+      "id": "F1-0014",
+      "flow": 0,
+      "at": 975,
+      "due": 30975
+    },
+    {
+      "id": "F1-0015",
+      "flow": 0,
+      "at": 1050,
+      "due": 31050
+    },
+    {
+      "id": "F1-0016",
+      "flow": 0,
+      "at": 1125,
+      "due": 31125
+    },
+    {
+      "id": "F1-0017",
+      "flow": 0,
+      "at": 1200,
+      "due": 31200
+    },
+    {
+      "id": "F1-0018",
+      "flow": 0,
+      "at": 1275,
+      "due": 31275
+    },
+    {
+      "id": "F2-0001",
+      "flow": 1,
+      "at": 1950,
+      "due": 10950
+    },
+    {
+      "id": "F2-0002",
+      "flow": 1,
+      "at": 2590,
+      "due": 11590
+    },
+    {
+      "id": "F2-0003",
+      "flow": 1,
+      "at": 3230,
+      "due": 12230
+    },
+    {
+      "id": "F2-0004",
+      "flow": 1,
+      "at": 3870,
+      "due": 12870
+    }
+  ],
+  "view": {
+    "id": "F2-0001",
+    "time": 3330,
+    "side": "A"
+  },
+  "hashes": {
+    "input": "f0f09cb6a9e901adc8bfcab25e53514840b696a69cc1e5809f24ad26badd7f53",
+    "A": "9635fd3031fbb4d7b2c6d6fa6d87cd4a01862092dc16d5445095f73cb7725a36",
+    "B": "1d8cc442daee72c2a9756ff84581c21ca31a8f50aa3f46cd8dcd43f3c6d0f235"
+  }
+}

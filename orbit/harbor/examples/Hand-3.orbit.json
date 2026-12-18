@@ -1,0 +1,130 @@
+{
+  "format": "orbit-lab/1",
+  "input": {
+    "transit": 320,
+    "flows": [
+      {
+        "name": "일반 요청",
+        "count": 3,
+        "start": 0,
+        "interval": 0,
+        "deadline": 100
+      },
+      {
+        "name": "인증번호",
+        "count": 1,
+        "start": 1,
+        "interval": 0,
+        "deadline": 100
+      }
+    ],
+    "A": {
+      "project": {
+        "version": 1,
+        "title": "한 곳에서 처리",
+        "nodes": [
+          {
+            "id": "sms",
+            "type": "worker",
+            "name": "발송소"
+          }
+        ],
+        "edges": []
+      },
+      "routes": [
+        {
+          "from": "sms",
+          "via": "",
+          "to": "sms"
+        },
+        {
+          "from": "sms",
+          "via": "",
+          "to": "sms"
+        }
+      ],
+      "services": [
+        {
+          "id": "sms",
+          "slots": 2,
+          "ms": 10,
+          "limit": 10
+        }
+      ],
+      "pause": null,
+      "omit": null
+    },
+    "B": {
+      "project": {
+        "version": 1,
+        "title": "한 곳에서 처리",
+        "nodes": [
+          {
+            "id": "sms",
+            "type": "worker",
+            "name": "발송소"
+          }
+        ],
+        "edges": []
+      },
+      "routes": [
+        {
+          "from": "sms",
+          "via": "",
+          "to": "sms"
+        },
+        {
+          "from": "sms",
+          "via": "",
+          "to": "sms"
+        }
+      ],
+      "services": [
+        {
+          "id": "sms",
+          "slots": 2,
+          "ms": 10,
+          "limit": 10
+        }
+      ],
+      "pause": null,
+      "omit": "F1-0002"
+    }
+  },
+  "arrivals": [
+    {
+      "id": "F1-0001",
+      "flow": 0,
+      "at": 0,
+      "due": 100
+    },
+    {
+      "id": "F1-0002",
+      "flow": 0,
+      "at": 0,
+      "due": 100
+    },
+    {
+      "id": "F1-0003",
+      "flow": 0,
+      "at": 0,
+      "due": 100
+    },
+    {
+      "id": "F2-0001",
+      "flow": 1,
+      "at": 1,
+      "due": 101
+    }
+  ],
+  "view": {
+    "id": "F2-0001",
+    "time": 5,
+    "side": "A"
+  },
+  "hashes": {
+    "input": "ffae5e971d9eb88892d0ffc8befdc6af33b402e0c6a70d7d7e7acd965a9ea4a9",
+    "A": "1892883317aff96c8389b6d27be665b558149e6db225626e216aad51e0bcef36",
+    "B": "b59c84655f3dc093b589706f1f7a46bf39b9d1a9a5e81e06be4f5728d30f3020"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "title": "동네 도서관",
+  "nodes": [
+    {
+      "id": "catalog",
+      "type": "web",
+      "name": "도서 검색"
+    },
+    {
+      "id": "loan",
+      "type": "api",
+      "name": "대출 API"
+    },
+    {
+      "id": "library",
+      "type": "db",
+      "name": "대출 DB"
+    },
+    {
+      "id": "hold",
+      "type": "queue",
+      "name": "예약 큐"
+    },
+    {
+      "id": "search",
+      "type": "api",
+      "name": "검색 API"
+    },
+    {
+      "id": "cache",
+      "type": "cache",
+      "name": "검색 캐시"
+    },
+    {
+      "id": "sms",
+      "name": "반납 알림",
+      "type": "worker"
+    }
+  ],
+  "edges": [
+    {
+      "from": "catalog",
+      "to": "loan"
+    },
+    {
+      "from": "loan",
+      "to": "library"
+    },
+    {
+      "from": "loan",
+      "to": "hold"
+    },
+    {
+      "from": "hold",
+      "to": "sms"
+    },
+    {
+      "from": "catalog",
+      "to": "search"
+    },
+    {
+      "from": "search",
+      "to": "cache"
+    }
+  ]
+}

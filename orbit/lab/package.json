@@ -1,0 +1,42 @@
+{
+  "name": "orbit-lab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "start": "node serve.mjs",
+    "test:ui": "node tests/ui.mjs",
+    "test:connections": "node tests/connections.mjs",
+    "replay": "tsx replay.ts",
+    "examples": "tsx examples/generate.ts",
+    "bench": "tsx bench.ts",
+    "test:lab": "node tests/lab.mjs",
+    "test:isolation": "node tests/isolation.mjs",
+    "test:cli": "node tests/cli.mjs",
+    "test:scan": "node tests/scan.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run test:cli && npm run bench",
+    "verify:chrome": "npm run test:ui && npm run test:connections && npm run test:lab && npm run test:isolation && npm run test:scan"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "1.1.5",
+    "lucide-react": "0.552.0",
+    "pretendard": "1.3.9",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.3",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "0.180.0",
+    "esbuild": "0.27.2",
+    "playwright": "1.58.0",
+    "prettier": "3.7.4",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}

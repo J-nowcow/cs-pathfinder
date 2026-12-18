@@ -1,0 +1,136 @@
+{
+  "transit": 10,
+  "flows": [
+    {
+      "name": "주문 저장",
+      "count": 12,
+      "start": 0,
+      "interval": 100,
+      "deadline": 3000
+    }
+  ],
+  "A": {
+    "project": {
+      "version": 1,
+      "title": "주문 저장",
+      "nodes": [
+        {
+          "id": "web",
+          "type": "web",
+          "name": "주문 화면"
+        },
+        {
+          "id": "api",
+          "type": "api",
+          "name": "주문 API"
+        },
+        {
+          "id": "db",
+          "type": "db",
+          "name": "주문 DB"
+        }
+      ],
+      "edges": [
+        {
+          "from": "web",
+          "to": "api"
+        },
+        {
+          "from": "api",
+          "to": "db"
+        }
+      ]
+    },
+    "routes": [
+      {
+        "from": "web",
+        "via": "api",
+        "to": "db"
+      }
+    ],
+    "services": [
+      {
+        "id": "web",
+        "slots": 1,
+        "ms": 5,
+        "limit": 50
+      },
+      {
+        "id": "api",
+        "slots": 1,
+        "ms": 100,
+        "limit": 50
+      },
+      {
+        "id": "db",
+        "slots": 1,
+        "ms": 100,
+        "limit": 0
+      }
+    ],
+    "pause": null,
+    "omit": null
+  },
+  "B": {
+    "project": {
+      "version": 1,
+      "title": "주문 저장",
+      "nodes": [
+        {
+          "id": "web",
+          "type": "web",
+          "name": "주문 화면"
+        },
+        {
+          "id": "api",
+          "type": "api",
+          "name": "주문 API"
+        },
+        {
+          "id": "db",
+          "type": "db",
+          "name": "주문 DB"
+        }
+      ],
+      "edges": [
+        {
+          "from": "web",
+          "to": "api"
+        },
+        {
+          "from": "api",
+          "to": "db"
+        }
+      ]
+    },
+    "routes": [
+      {
+        "from": "web",
+        "via": "api",
+        "to": "db"
+      }
+    ],
+    "services": [
+      {
+        "id": "web",
+        "slots": 1,
+        "ms": 5,
+        "limit": 50
+      },
+      {
+        "id": "api",
+        "slots": 1,
+        "ms": 100,
+        "limit": 50
+      },
+      {
+        "id": "db",
+        "slots": 1,
+        "ms": 101,
+        "limit": 0
+      }
+    ],
+    "pause": null,
+    "omit": null
+  }
+}
