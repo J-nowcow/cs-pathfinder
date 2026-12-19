@@ -1,0 +1,246 @@
+.shift-brief {overflow:hidden}
+.shift-print {
+  height: clamp(72px,9vw,135px);
+  border: 1px solid #8ba8a1;
+  border-bottom:0;
+  margin-top:.8rem;
+  background:#dcedea var(--shift-concert-art) center 58% / cover no-repeat;
+}
+.shift-brief[data-incident="handoff"] .shift-print {
+  background-color:#164d50;
+  background-image:var(--shift-handoff-art);
+  background-position:center 54%;
+}
+.shift-brief .shift-ticket {margin-top:0}
+.shift-ticket {box-shadow:0 2px 0 #e4efec}
+.shift-customer-reply {
+  display:grid;
+  gap:.15rem;
+  padding:.35rem .48rem;
+  border:1px dashed #7ca69c;
+  background:#e5f4ee;
+}
+.shift-customer-reply b {font-size:.69rem;color:#126052}
+.shift-customer-reply span {font-size:.8rem}
+.shift-trace {padding-bottom:.35rem}
+.shift-trace .shift-finding {
+  border:0;
+  border-left:2px solid #97b6ae;
+  margin:.38rem 0 0;
+  padding:.1rem .5rem;
+  font-size:.8rem;
+}
+.shift-trace .shift-finding summary {min-height:44px}
+.shift-trace .shift-finding button {font-size:.79rem}
+.shift-trace .shift-finding p {margin:.15rem 0}
+.shift-trace .shift-finding .shift-actions {margin-top:.28rem}
+.shift-stage {position:relative}
+.shift-route-row {
+  display:grid;
+  grid-template-columns:auto minmax(10px,1fr) auto minmax(10px,1fr) auto;
+  align-items:center;
+  gap:.35rem;
+  font-size:.72rem;
+  color:#3d6861;
+  font-weight:680;
+  padding:.15rem 0 .25rem;
+}
+.shift-route-row span:nth-child(2n) {
+  display:flex;
+  gap:.28rem;
+  align-items:center;
+  color:#6a9690;
+}
+.shift-route-row span:nth-child(2n)::before {content:"";border-top:1px solid #b7cfcb;flex:1}
+.shift-port-floor {
+  display:grid;
+  grid-template-columns:clamp(46px,7vw,74px) minmax(0,1fr) clamp(46px,7vw,74px);
+  align-items:stretch;
+  gap:.3rem;
+  padding:.38rem;
+  border:1px solid #b5ceca;
+  background:#edf5f3;
+}
+.shift-waypoint {
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:.2rem;
+  padding:.25rem .02rem;
+  border:1px dashed #a5c4bc;
+  text-align:center;
+  color:#3e6660;
+  font-size:.64rem;
+  font-weight:650;
+}
+.shift-dock {width: min(100%, 4.25rem); height:30px}
+.shift-waypoint .shift-dock {width:3.1rem}
+.shift-machines {display:grid;grid-template-columns:repeat(var(--machine-count),minmax(0,1fr));gap:.3rem}
+.shift-machine {
+  border:1px solid #376b61;
+  border-bottom:3px solid #346358;
+  border-radius:6px 6px 2px 2px;
+  color:#effbf8;
+  background:#36665f;
+  min-width:0;
+  padding:.32rem .35rem .22rem;
+  position:relative;
+}
+.shift-machine.running {background:#265953}
+.shift-machine.tracking {background:#154b42;border-color:#154b42}
+.shift-machine-head {display:flex;align-items:baseline;justify-content:space-between;gap:.08rem .22rem;flex-wrap:wrap}
+.shift-machine-head b {font-size:.82rem;white-space:nowrap}
+.shift-machine-head span {font-size:.62rem;white-space:nowrap;color:#e6f5f1}
+.shift-machine-mouth {
+  margin-top:.22rem;
+  border:1px solid #cce2dc;
+  background:#e8f3ef;
+  border-radius:3px;
+  min-height:40px;
+  display:grid;
+  place-items:center;
+  position:relative;
+}
+.shift-slot-empty {position:absolute;color:#47736b;font-size:.69rem}
+.shift-machine.running .shift-slot-empty {display:none}
+.shift-machine-foot {
+  padding-top:.17rem;
+  font-size:.64rem;
+  min-height:1.27rem;
+  position:relative;
+  font-variant-numeric:tabular-nums;
+}
+.shift-machine-foot i {
+  position:absolute;bottom:0;height:2px;width:var(--fill,0);left:0;background:#a2dbbb;
+}
+.shift-stage .shift-queue {
+  margin-top:.26rem;
+  min-height:0;
+  padding:.22rem 0 .38rem;
+  border-top:0;
+}
+.shift-stage .shift-queue-head {gap:.16rem .4rem}
+.shift-rail {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(50px,1fr));
+  grid-auto-rows:43px;
+  gap:0 .18rem;
+  position:relative;
+  padding-inline:.06rem;
+}
+.shift-rail-anchor {min-width:0;margin-block:.15rem .02rem;border-bottom:1px dashed #bcd4ce}
+.shift-slips {position:absolute;inset:0;pointer-events:none;z-index:1}
+.shift-app button.shift-slip {
+  --slip-width: min(3.3rem,9vw);
+  left:0;
+  top:0;
+  position:absolute;
+  min-width:0;
+  width:var(--slip-width);
+  min-height:44px;
+  padding:0;
+  border:0;
+  background:transparent;
+  opacity:1;
+  transform:translate3d(var(--x,0),var(--y,0),0) translate(-50%,-50%);
+  transition:transform .27s cubic-bezier(.2,.72,.2,1), opacity .14s linear;
+  pointer-events:auto;
+  z-index:1;
+  color:#285652;
+}
+.shift-slip b {
+  display:grid;
+  place-items:center;
+  height:25px;
+  min-width:0;
+  white-space:nowrap;
+  padding:0 .11rem;
+  font:700 clamp(.59rem,1.45vw,.76rem)/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing:-.04em;
+  border:1px solid #9ebbb3;
+  border-left:2px solid #52867b;
+  border-right-style:dashed;
+  background:#fff;
+  color:#244f49;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 calc(50% + 3px),3px 50%,0 calc(50% - 3px));
+}
+.shift-app button.shift-slip:not(:disabled):hover {background:transparent}
+.shift-app button.shift-slip:not(:disabled):hover b {border-color:#1a695d;background:#e5f6ee}
+.shift-slip.shift-slip-short b {background:#def1e8}
+.shift-app .shift-slip.shift-slip-focus {--slip-width:clamp(47px,8vw,59px);z-index:4}
+.shift-slip.shift-slip-focus b,
+.shift-app button.shift-slip.shift-slip-focus:hover b {
+  border-color:#003e36;
+  border-right:2px solid #54a48b;
+  background:#006554;
+  color:#fff;
+}
+.shift-app .shift-slip.shift-slip-away {opacity:0;pointer-events:none;z-index:0}
+.shift-app .shift-slip:disabled {pointer-events:none}
+.shift-app .shift-slip:focus-visible {outline-offset:-1px}
+.shift-slip[data-placement="dock"] b {box-shadow:0 1px 2px #94b9ac}
+.shift-slip[data-placement="out"] b {border:1px solid #08705e;text-decoration:underline dashed;text-underline-offset:.14em}
+.shift-stage .shift-queue-note {min-height:1.2rem;margin-top:.16rem}
+.shift-ticks {position:relative;display:block;height:1.05rem}
+.shift-ticks span {white-space:nowrap;position:absolute;left:var(--pos);transform:translateX(-50%)}
+.shift-ticks span:first-child {transform:none}
+.shift-ticks span:last-child {transform:translateX(-100%)}
+.shift-stage-proof {
+  padding:.28rem .46rem;
+  margin:.2rem 0 .32rem;
+  border-left:3px solid #267064;
+  background:#e8f4ef;
+  font-size:.79rem;
+  font-variant-numeric:tabular-nums;
+}
+.shift-compact-result {
+  background:#f0f5f3;
+  border-top:1px dashed #9ebbb3;
+  padding:.43rem .55rem;
+  display:flex;
+  gap:.25rem .6rem;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  margin-top:.45rem;
+  font-size:.81rem;
+}
+.shift-compact-result.shift-win {background:#e4f2ed;border-color:#5d9b8d}
+.shift-compact-result > div > div {display:flex;flex-wrap:wrap;gap:.13rem .62rem;color:#385e57;font-size:.73rem}
+.shift-app .shift-compact-result button {font-size:.78rem}
+.shift-control-goals {display:none}
+.shift-forecast-prompt {flex-basis:100%;color:#8a3927;font-size:.8rem}
+@media (min-width:616px) and (max-width:760px) {
+  .shift-rail {grid-template-columns:repeat(auto-fit,minmax(41px,1fr))}
+}
+@media (max-width:615px) {
+  .shift-brief-story {grid-column:1}
+  .shift-app .shift-control-goals {
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:.05rem .42rem;
+    color:#375a55;font-size:.74rem;line-height:1.3;margin:.1rem 0 .48rem;
+  }
+  .shift-brief > .shift-control-goals {
+    grid-column:1/-1;margin:0;padding-top:.28rem;border-top:1px solid #d5e1df;
+  }
+  .shift-brief-ticket {grid-column:2}
+  .shift-print {height:42px;margin:0}
+  .shift-brief .shift-ticket {margin-bottom:0}
+  .shift-phases {margin-bottom:.4rem}
+  .shift-work-head {padding-bottom:.4rem}
+  .shift-trace {padding-top:.4rem}
+  .shift-customer-reply {grid-column:1/-1;font-size:.72rem}
+  .shift-trace .shift-finding {font-size:.77rem}
+  .shift-rail {grid-template-columns:repeat(auto-fit,minmax(39px,1fr))}
+  .shift-app button.shift-slip {--slip-width:34px}
+  .shift-app button.shift-slip.shift-slip-focus {--slip-width:43px}
+  .shift-machine {padding:.2rem .26rem}
+  .shift-machine-head b {font-size:.69rem}
+  .shift-machine-head span {font-size:.58rem}
+  .shift-machine-foot {font-size:.58rem}
+  .shift-port-floor {grid-template-columns:44px minmax(0,1fr) 44px;gap:.2rem;padding:.22rem}
+  .shift-machines {gap:.2rem}
+  .shift-machines[data-count="4"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shift-waypoint .shift-dock {width:2.6rem}
+  .shift-route-row {font-size:.63rem}
+  .shift-waypoint {font-size:.57rem}
+}

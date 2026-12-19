@@ -2,7 +2,9 @@
 
 Start with [AI Review](ai-review/README.md) for guided practice, learning paths, and design feedback. Start with [Harbor](harbor/README.md) for the 3D simulator and its load experiments.
 
-Use Node.js 22 and npm. Open the directory for the version you want and run these commands there.
+For daily fictional incident practice, open [오늘의 사건](daily/README.md).
+
+Use Node.js 22 and npm. Follow the [Daily build instructions](daily/README.md) for the complete incident catalog and pair notes. For the other versions, open the version directory and run these commands there.
 
 ```sh
 npm ci
@@ -21,5 +23,6 @@ Open the local URL printed by the server. If port `54321` is in use, choose anot
 | Learning Paths | [paths](paths/README.md) | `dist/Orbit.html` |
 | First 10 Minutes | [first10](first10/README.md) | `dist/Orbit.html` |
 | AI Review | [ai-review](ai-review/README.md) | `dist/Orbit.html` |
+| 오늘의 사건 (Daily) | [daily](daily/README.md) | `dist/Orbit.html` |
 
 Each version has its own lockfile and examples. Lab and Harbor also provide `npm run verify` for type checks, CLI tests, and benchmarks. AI Review includes two saved responses for a synthetic exercise. Its [usage guide](ai-review/사용법.md) covers the optional on-device Swift model.
