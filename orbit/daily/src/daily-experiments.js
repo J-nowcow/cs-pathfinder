@@ -52,8 +52,8 @@ const stop = condition => condition ? '확대 중단' : '중단 기준 미달';
 
 export const experiments = {
   '02-06': {
-    title: '상품을 붙이기 전과 붙인 뒤에 잘라 보기',
-    description: '첫 주문 3개에 상품이 각각 9개, 8개, 6개 있어요. 결합 결과에는 주문 순서대로 한 행에 상품 하나씩 들어가요. 비교 조건에서는 주문 3개를 먼저 골라요.',
+    title: '첫 주문 3건 비교 · 상품을 붙이는 순서',
+    description: '주문 3건만 비교해요. 각 주문의 상품은 9개, 8개, 6개예요. 결합 결과에는 주문 순서대로 한 행에 상품 하나씩 들어가요. 비교 조건에서는 주문 3개를 먼저 골라요.',
     label: '결합 뒤 남길 행', unit: '행', min: 1, max: 23, initial: 20,
     result(limit) {
       const { totals, products, displayedCards, missingProducts } = joinedPage(limit);

@@ -1,16 +1,16 @@
-import { dailyCases, dailyById, hasDaily, dailyHistory, dailyLayout, isDailyLayout, grade, pairId, pairNote, restoreDailyDraft, localDay, recommend, isDay, isOpened, paymentTiming, paymentModel, simulatePayment } from './daily-model.js';
+import { dailyCases, dailyById, hasDaily, dailyHistory, dailyLayout, grade, pairId, pairNote, restoreDailyDraft, localDay, recommend, isDay, paymentTiming, paymentModel, simulatePayment } from './daily-model.js';
 import { questions } from './pathfinder.js';
 import { principles } from './principles.js';
 import { dailyConnection } from './daily-connections.js';
+import { practiceById } from './practice-model.js';
 import { experimentView, experiments } from './daily-experiments.js';
 
-const prefix = 'orbit.daily.v1.';
+import { cleanDailyDraft, dailyPrefix as prefix } from './daily-transfer.js';
 const emptyDraft = () => ({ layout: dailyLayout, opened: [], expanded: [], clue: null, choice: null, retry: null, position: 0 });
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const shortcut = (name, id = '') => '#/' + name + (id ? '/' + id : '');
 const dailyLink = (name, label, id = '') => '<a class="daily-link" href="' + shortcut(name, id) + '" data-nav="' + name + (id ? ':' + id : '') + '">' + escape(label) + '</a>';
-const browseLink = (label, source) => '<a class="daily-link" href="#/daily-cases" data-daily="' + source + '">' + escape(label) + '</a>';
 const action = (name, label, extra = '') => '<button type="button" data-daily="' + name + '" ' + extra + '>' + escape(label) + '</button>';
 
 function recommendationText(pin) {
@@ -25,13 +25,6 @@ function recommendationText(pin) {
     unplayed: '전에 추천한 사건이에요. 아직 남긴 판단이 없어요.',
     revisit: '모든 사건에 판단을 남겼어요. 추천이나 풀이 기록이 가장 오래된 사건부터 다시 살펴봐요.',
   })[pin.reason] ?? '';
-}
-
-function validDraft(value) {
-  return value && isDailyLayout(value.layout) && isOpened(value.opened) && isOpened(value.expanded) && value.expanded.every(i => value.opened.includes(i))
-    && (value.clue === null || value.opened.includes(value.clue))
-    && (value.choice === null || [0, 1, 2].includes(value.choice))
-    && (value.retry === null || typeof value.retry === 'string') && Number.isFinite(value.position);
 }
 
 const milliseconds = value => new Intl.NumberFormat('ko-KR').format(value) + 'ms';
@@ -114,7 +107,7 @@ function verdict(incident, row, heading) {
       + escape(incident.choices[incident.answer].label) + '</strong></p><p>' + escape(incident.choices[incident.answer].feedback) + '</p></details>') + '</div>';
 }
 
-export function createDaily({ records, record, notify, repaint, connect, current }) {
+export function createDaily({ records, record, notify, repaint, connect, current, markWork }) {
   const memory = new Map();
   const pending = new Set();
   let busy = false;
@@ -171,14 +164,19 @@ export function createDaily({ records, record, notify, repaint, connect, current
     return navigator.locks ? navigator.locks.request('orbit.paths.archive', load).catch(load) : Promise.resolve(load());
   }
   function draft(id) {
-    const saved = read('draft.' + id);
-    return validDraft(saved) ? restoreDailyDraft(dailyById[id], saved) : emptyDraft();
+    const saved = cleanDailyDraft(id, read('draft.' + id));
+    return saved ? restoreDailyDraft(dailyById[id], saved) : emptyDraft();
   }
-  function update(id, patch) {
-    write('draft.' + id, { ...draft(id), ...patch });
+  function update(id, patch, edited = true) {
+    const before = draft(id);
+    const changed = Object.entries(patch).some(([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key]));
+    if (changed) write('draft.' + id, { ...before, ...patch, ...(edited ? { updated: Date.now() } : {}) });
+  }
+  function view(id, patch) {
+    if (hasDaily(id)) update(id, patch, false);
   }
   function position(id, value) {
-    if (hasDaily(id) && Math.abs(draft(id).position - value) > 1) update(id, { position: value });
+    if (hasDaily(id) && Math.abs(draft(id).position - value) > 1) view(id, { position: value });
   }
   function storageNotice() {
     return pending.size || readFailed ? '<aside class="daily-warning" role="status">브라우저에 저장하지 못한 내용이 있어요. 이 화면에서 이어갈 수 있어요. '
@@ -197,12 +195,12 @@ export function createDaily({ records, record, notify, repaint, connect, current
         + '<span>' + escape(name) + '</span>' + (marked ? '<small>표시한 근거</small>' : opened ? '<small>열어봄</small>' : '') + '</button></h3>'
         + '<div id="daily-data-' + i + '" class="daily-data"' + (expanded ? '' : ' hidden') + '>'
         + (expanded ? '<p>' + escape(detail) + '</p>' + (incident.id === '01-01' ? paymentEvidence(i) : '') + (active ? action('clue', marked ? '근거 표시 해제' : '결정적 근거로 표시',
-          'class="daily-mark" data-option="' + i + '" aria-pressed="' + marked + '"') : '') : '') + '</div></li>';
+          'id="daily-clue-' + i + '" class="daily-mark" data-option="' + i + '" aria-pressed="' + marked + '"') : '') : '') + '</div></li>';
     }).join('');
     return '<section class="daily-evidence" aria-labelledby="daily-evidence"><h2 id="daily-evidence" tabindex="-1">관찰 자료</h2>'
       + (active ? '<p class="daily-evidence-guide">관찰 자료를 열고 조치의 근거 하나를 표시하세요.</p>' : '') + '<ul>' + observations + '</ul></section>'
       + (shown && !active ? '' : '<form id="daily-judgment"><fieldset><legend>무엇을 먼저 하겠어요?</legend>'
-        + '<div class="daily-options">' + incident.choices.map(({ label }, i) => '<label><input type="radio" name="daily-choice" value="'
+        + '<div class="daily-options">' + incident.choices.map(({ label }, i) => '<label><input type="radio" name="daily-choice" id="daily-choice-' + i + '" value="'
           + i + '"' + (work.choice === i ? ' checked' : '') + '><span>' + escape(label) + '</span></label>').join('')
         + '</div></fieldset><button type="submit" class="btn primary" id="daily-submit"' + (work.choice === null || busy ? ' disabled' : '')
         + '>판단 확인</button></form>');
@@ -222,24 +220,31 @@ export function createDaily({ records, record, notify, repaint, connect, current
       work.clue = last.data.clue;
     }
     const onToday = route.name === 'today' && route.dailyDay === localDay();
-    const earlier = route.name === 'today' && !onToday;
+    const earlier = Boolean(route.fixedDay) || route.name === 'today' && !onToday;
     const routeLink = dailyConnection(incident);
     const sharedLink = pairNote(id)?.link;
     const duplicate = routeLink?.name === sharedLink?.name && routeLink?.id === sharedLink?.id;
     const direct = routeLink && routeLink.name !== 'questions' && (active || !duplicate);
     const search = routeLink?.name === 'questions';
-    return '<article class="daily-sheet"><div class="daily-topline"><p>' + (onToday ? '오늘의 사건' : earlier ? '이어서 푸는 사건' : '연습 사건') + ' <span>· ' + escape(incident.group)
+    return '<article class="daily-sheet"><div class="daily-topline"><p><strong id="daily-day-label">' + (onToday ? '오늘의 사건' : earlier ? '이어서 푸는 사건' : '연습 사건') + '</strong> <span>· ' + escape(incident.group)
       + '</span></p><div class="daily-topline-meta"><span class="daily-fiction">가상 사례</span>'
-      + (route.name === 'today' ? browseLink('전체 ' + dailyCases.length + '건 보기', 'browse-top') : '')
+
       + '</div></div><h1>' + escape(incident.title) + '</h1>'
       + '<p class="daily-situation">' + escape(incident.situation) + '</p>'
       + (onToday && route.dailyPin.reason !== 'start' ? '<p class="daily-reason">' + escape(recommendationText(route.dailyPin)) + '</p>' : '')
+      + (route.name === 'daily' ? '<p class="daily-path"><a class="daily-link" data-nav="daily-cases" href="#/daily-cases">'
+        + (route.searchReturn ? '← 검색 결과로' : '← 사건 목록') + '</a></p>' : '')
+      + (typeof __ORBIT_PRACTICE__ !== 'undefined' && __ORBIT_PRACTICE__ && Object.hasOwn(practiceById, id)
+        ? '<p class="daily-practice"><a id="daily-practice" href="?case=' + id + '" data-do="daily-practice">이 사건의 실전 열기</a><span>실전에서는 자료와 조건을 바꾸어 조치를 검산해요.</span></p>' : '')
       + storageNotice() + controls(incident, work, last, active)
       + (last && !active ? '<section class="daily-result" id="daily-result" tabindex="-1" aria-labelledby="daily-result-title"><h2 id="daily-result-title">판단 복기</h2>'
         + verdict(incident, last, first.id === last.id ? '첫 시도' : '최근 시도')
         + (first.id !== last.id ? '<details class="daily-first"><summary>첫 시도 다시 보기</summary>' + verdict(incident, first, '첫 시도') + '</details>' : '')
         + action('retry', '같은 사건 다시 풀기', 'class="btn"') + '</section>'
-        + (id === '01-01' ? paymentExperiment(work) : experimentView(id, work.probe)) + pairedReview(incident)
+        + (id === '01-01' ? paymentExperiment(work) : experimentView(id, work.probe))
+        + (id === '02-06' && typeof __ORBIT_PRACTICE__ !== 'undefined' && __ORBIT_PRACTICE__
+          ? '<p class="daily-sql-next"><a id="daily-order-sql" class="btn" data-do="daily-sql" href="#/daily/02-06/sql">SQLite에서 첫 쪽의 주문 카드 20개 확인</a><span>주문 48건이 담긴 원장에서 같은 원리를 확인해요.</span></p>' : '')
+        + pairedReview(incident)
         : last ? '<details class="daily-first"><summary>첫 시도 보기</summary>' + verdict(incident, first, '첫 시도') + '</details>' : '')
       + '<footer class="daily-footer"><details id="daily-next"><summary>관련 자료와 더 풀기</summary><div class="daily-footer-links">'
       + (direct ? '<a href="' + shortcut(routeLink.name, routeLink.id) + '" class="daily-link" data-daily="related">'
@@ -251,7 +256,7 @@ export function createDaily({ records, record, notify, repaint, connect, current
         + escape(incident.keyword) + '</span> <small>새 탭 · 인터넷 필요 <span aria-hidden="true">↗</span></small></a>' : '')
       + action('copy', '질문용 사건 복사', 'class="daily-link"')
       + '<a href="' + shortcut('daily', id) + '" class="daily-link" data-daily="copy-link">이 사건 링크 복사</a>'
-      + browseLink('다른 사건 찾기', 'browse-footer') + (onToday ? '' : dailyLink('today', '오늘의 사건')) + '</div></details></footer></article>';
+ + '</div></details></footer></article>';
   }
   function caseRows(route) {
     const attempts = allAttempts();
@@ -265,41 +270,38 @@ export function createDaily({ records, record, notify, repaint, connect, current
       if (!groups.has(incident.group)) groups.set(incident.group, []);
       groups.get(incident.group).push({ incident, answered });
     }
-    return [...groups].map(([group, rows]) => '<section class="daily-group"><h2>' + escape(group) + '</h2><ul>'
+    const resultCount = [...groups.values()].reduce((total, rows) => total + rows.length, 0);
+    const applied = word || route.dailyGroup || route.dailyFilter;
+    return (applied ? '<p class="daily-result-count" role="status">검색 결과 ' + resultCount + '건</p>' : '')
+      + ([...groups].map(([group, rows]) => '<section class="daily-group"><h2>' + escape(group) + '</h2><ul>'
       + rows.map(({ incident, answered }) => {
         const saved = draft(incident.id);
         const status = answered ? '복기' : saved.opened.length || saved.choice !== null ? '이어 풀기' : '';
-        return '<li><a href="' + shortcut('daily', incident.id) + '" data-nav="daily:' + incident.id + '"><span>'
-          + escape(incident.title) + '</span>' + (status ? '<small>' + status + '</small>' : '') + '<span aria-hidden="true">→</span></a></li>';
-      }).join('') + '</ul></section>').join('') || '<p>조건에 맞는 사건이 없어요.</p>';
+        const hasPractice = typeof __ORBIT_PRACTICE__ !== 'undefined' && __ORBIT_PRACTICE__ && Object.hasOwn(practiceById, incident.id);
+        return '<li><a id="daily-case-' + incident.id + '" href="' + shortcut('daily', incident.id) + '" data-nav="daily:' + incident.id + '"><span>'
+          + escape(incident.title) + '</span>' + (status ? '<small>' + status + '</small>' : '') + '<span aria-hidden="true">→</span></a>'
+          + (hasPractice ? '<a class="daily-row-practice" id="daily-practice-' + incident.id + '" aria-label="' + escape(incident.title) + ' 실전 열기" href="?case=' + incident.id + '" data-do="daily-practice">실전 열기</a>' : '') + '</li>';
+      }).join('') + '</ul></section>') .join('') || '<p>조건에 맞는 사건이 없어요.</p>');
   }
   function collection(route) {
     const groups = [...new Set(dailyCases.map(incident => incident.group))];
     const option = (value, label, selected) => '<option value="' + escape(value) + '"' + (value === selected ? ' selected' : '') + '>' + escape(label) + '</option>';
-    return '<div class="daily-sheet daily-library">' + (route.dailyReturn ? '' : dailyLink('today', '← 오늘의 사건')) + '<h1>가상 사건 탐색</h1>'
+    return '<div class="daily-sheet daily-library"><h1>사건 ' + dailyCases.length + '건</h1>'
       + '<div class="daily-filters"><label>제목·키워드<input type="search" id="daily-search" value="' + escape(route.dailyQuery) + '"></label>'
       + '<label>분야<select id="daily-group">' + option('', '전체 분야', route.dailyGroup) + groups.map(group => option(group, group, route.dailyGroup)).join('') + '</select></label>'
       + '<label>풀이 상태<select id="daily-filter">' + option('', '전체', route.dailyFilter) + option('unplayed', '미풀이', route.dailyFilter)
       + option('answered', '풀이 기록', route.dailyFilter) + '</select></label></div><div id="daily-list">'
       + caseRows(route) + '</div></div>';
   }
-  function map() {
+  function progress() {
     const attempts = allAttempts();
-    const items = dailyCases.flatMap(incident => {
-      const rows = attempts.get(incident.id);
+    return dailyCases.flatMap(incident => {
+      const row = attempts.get(incident.id)?.at(-1);
       const saved = draft(incident.id);
-      if (!rows && !saved.opened.length && saved.choice === null) return [];
-      const row = rows?.at(-1);
-      const result = row && grade(incident, row.data);
-      const status = saved.retry && row?.id === saved.retry ? '다시 푸는 중' : result
-        ? '조치 ' + (result.action ? '맞음' : '다시 보기') + ' · 근거 ' + (result.evidence ? '맞음' : '다시 보기') : '조사 중';
-      return [{ incident, status, at: row?.at ?? 0 }];
-    }).sort((a, b) => b.at - a.at || a.incident.id.localeCompare(b.incident.id));
-    if (!items.length) return '';
-    return '<section class="section daily-map"><h2>가상 사건 기록</h2><ul class="journal">'
-      + items.slice(0, 8).map(({ incident, status, at }) => '<li><div class="row">' + dailyLink('daily', incident.title, incident.id)
-        + '<small>' + status + '</small>' + (at ? '<time>' + escape(new Date(at).toLocaleDateString('ko-KR')) + '</time>' : '') + '</div></li>').join('')
-      + '</ul>' + (items.length > 8 ? dailyLink('daily-cases', '전체 가상 사건 탐색') : '') + '</section>';
+      if (!row && !saved.opened.length && saved.choice === null) return [];
+      return [{ type: '사건', title: incident.title, href: shortcut('daily', incident.id),
+        done: Boolean(row && row.id !== saved.retry), at: Math.max(row?.at ?? 0, saved.updated ?? 0) }];
+    });
   }
   async function copy(text) {
     try {
@@ -328,15 +330,18 @@ export function createDaily({ records, record, notify, repaint, connect, current
     switch (control.dataset.daily) {
       case 'open': {
         const expanded = work.expanded.includes(option) ? work.expanded.filter(i => i !== option) : [...work.expanded, option];
+        markWork(route);
         update(id, { opened: [...new Set([...work.opened, option])], expanded });
         repaint('#daily-observation-' + option);
         break;
       }
       case 'clue':
+        markWork(route);
         update(id, { clue: work.clue === option ? null : option });
         repaint('[data-daily="clue"][data-option="' + option + '"]');
         break;
       case 'retry': {
+        markWork(route);
         const last = allAttempts().get(id)?.at(-1);
         update(id, { retry: last.id, opened: [...new Set([...work.opened, ...last.data.opened])], clue: null, choice: null });
         repaint('#daily-evidence');
@@ -353,6 +358,7 @@ export function createDaily({ records, record, notify, repaint, connect, current
           input.focus();
           break;
         }
+        markWork(route);
         const prior = work.simulated?.filter(run => run?.fileAt === fileAt && run.plan !== plan) ?? [];
         update(id, { fileAt, simulated: [...prior, { plan, fileAt }] });
         repaint('[data-plan="' + plan + '"]');
@@ -370,10 +376,6 @@ export function createDaily({ records, record, notify, repaint, connect, current
         break;
       case 'pair-resource':
         connect(pairNote(id).link, 'pair-resource');
-        break;
-      case 'browse-top':
-      case 'browse-footer':
-        connect({ name: 'daily-cases' }, control.dataset.daily);
         break;
       case 'copy': {
         const last = allAttempts().get(id)?.at(-1);
@@ -404,6 +406,7 @@ export function createDaily({ records, record, notify, repaint, connect, current
     const id = incidentId(route);
     if (!id) return;
     if (event.target.id === 'daily-experiment-value') {
+      markWork(route);
       const input = event.target;
       const value = input.valueAsNumber;
       const valid = Number.isInteger(value) && input.validity.valid;
@@ -417,6 +420,7 @@ export function createDaily({ records, record, notify, repaint, connect, current
       return;
     }
     if (event.target.id === 'daily-file-at') {
+      markWork(route);
       const input = event.target;
       const fileAt = input.valueAsNumber;
       document.querySelector('#daily-file-error').hidden = true;
@@ -429,6 +433,7 @@ export function createDaily({ records, record, notify, repaint, connect, current
       return;
     }
     if (event.target.name !== 'daily-choice') return;
+    markWork(route);
     update(id, { choice: Number(event.target.value) });
     document.querySelector('#daily-submit').disabled = busy;
     if (pending.size && !document.querySelector('.daily-warning')) repaint('[name="daily-choice"]:checked');
@@ -446,7 +451,7 @@ export function createDaily({ records, record, notify, repaint, connect, current
         const before = allAttempts().get(id)?.at(-1);
         if (before && before.id !== work.retry) return;
         record('daily-attempt', { layout: dailyLayout, caseId: id, day: localDay(), opened: work.opened, clue: work.clue, choice: work.choice });
-        update(id, { retry: null });
+        view(id, { retry: null });
       };
       if (navigator.locks) await navigator.locks.request('orbit.paths.archive', save);
       else save();
@@ -463,5 +468,5 @@ export function createDaily({ records, record, notify, repaint, connect, current
     }
   }
   const title = route => dailyById[incidentId(route)]?.title;
-  return { today, draft, position, incidentId, title, caseView, collection, caseRows, map, click, choose, submit };
+  return { today, draft, position, view, incidentId, title, caseView, collection, caseRows, progress, click, choose, submit };
 }

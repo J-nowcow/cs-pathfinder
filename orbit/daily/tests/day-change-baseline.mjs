@@ -1,0 +1,66 @@
+import { chromium } from 'playwright';
+import { pathToFileURL } from 'node:url';
+import { writeFile } from 'node:fs/promises';
+const [file, output] = process.argv.slice(2);
+const root = pathToFileURL(file).href;
+const browser = await chromium.launch({ channel:'chrome' });
+try {
+  const context = await browser.newContext({ timezoneId:'Asia/Dhaka', viewport:{width:390,height:844} });
+  await context.route('http*/**', route=>route.abort());
+  const before=new Date('2027-01-31T17:58:00Z'), after=new Date('2027-01-31T18:01:00Z');
+  const fresh = async address => {
+    const page = await context.newPage();
+    await page.clock.setFixedTime(before);
+    page.setDefaultTimeout(8000);
+    await page.goto(root+address);
+    return page;
+  };
+  const today=await fresh('#/today');
+  await today.locator('.daily-observation').first().waitFor();
+  const title=page=>page.locator('main h1').innerText();
+  const recommendation={before:await title(today)};
+  const first=await fresh('?case=06-11');
+  await first.locator('[data-px="source"]').first().click();
+  await first.locator('[data-row="budget"]').click();
+  await first.locator('#plan-attempts').fill('1');
+  await first.locator('#px-run button[type=submit]').click();
+  const id=await first.evaluate(()=>JSON.parse(localStorage.getItem('orbit.practice.v1.case.06-11')).active);
+  await first.goto(root+'?case=06-11&attempt='+id+'&review=0');
+  await first.locator('#px-recap-title').waitFor();
+  const recaps={before:await first.locator('#px-recap-title').innerText()};
+  const draft=await fresh('?case=18-10');
+  await draft.locator('details').filter({has:draft.locator('#px-prediction')}).locator('summary').click();
+
+  await draft.locator('#px-prediction').fill('서울과 다른 자정');
+  await draft.evaluate(()=>{document.querySelector('#px-prediction').focus({preventScroll:true});scrollTo(0,176);});
+  const where=page=>page.evaluate(()=>({position:scrollY, focus:document.activeElement.id}));
+  const saved=page=>page.evaluate(()=>{const data=JSON.parse(localStorage.getItem('orbit.practice.v1.case.18-10'));
+    const row=data.sessions.find(item=>item.id===data.active);return {position:row.position, focus:row.focusId, session:row.id};});
+  const locations={before:await where(draft), savedBefore:await saved(draft)};
+  await draft.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'내 지도'}).evaluate(el=>el.click());
+  locations.savedInMap=await saved(draft);
+  await draft.locator('.orbit-progress a').filter({hasText:'정오의 행사 트래픽'}).click();
+  await draft.locator('#px-prediction').waitFor();
+  locations.savedAfter=await saved(draft);
+  locations.fromMap=await where(draft);
+  await draft.evaluate(()=>{scrollTo(0,176);});
+  await draft.reload();
+  locations.reload=await where(draft);
+
+  await today.clock.setFixedTime(after);
+  await first.clock.setFixedTime(after);
+  await today.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  recommendation.wake=await title(today);
+  await today.reload();
+  await today.locator('.daily-observation').first().waitFor();
+  recommendation.reload=await title(today);
+  await today.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'사건',exact:true}).click();
+  await today.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'오늘',exact:true}).click();
+  await today.locator('.daily-observation').first().waitFor();
+  recommendation.menu=await title(today);
+  await first.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  recaps.wake=await first.locator('#px-recap-title').innerText();
+  await first.reload();
+  recaps.reload=await first.locator('#px-recap-title').innerText();
+  await writeFile(output,JSON.stringify({timeZone:'Asia/Dhaka',before,after,recommendation,recaps,locations},null,2)+'\n');
+} finally { await browser.close(); }

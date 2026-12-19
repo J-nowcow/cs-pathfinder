@@ -1,0 +1,1006 @@
+{
+  "sourceFormat": "orbit-practice-audit/1",
+  "caseId": "02-06",
+  "conditions": [
+    {
+      "kind": "original",
+      "input": {
+        "bulk": true
+      },
+      "raw": [
+        {
+          "orderId": 1,
+          "itemRows": 9
+        },
+        {
+          "orderId": 2,
+          "itemRows": 8
+        },
+        {
+          "orderId": 3,
+          "itemRows": 6
+        },
+        {
+          "orderId": 4,
+          "itemRows": 2
+        },
+        {
+          "orderId": 5,
+          "itemRows": 1
+        },
+        {
+          "orderId": 6,
+          "itemRows": 4
+        },
+        {
+          "orderId": 7,
+          "itemRows": 2
+        },
+        {
+          "orderId": 8,
+          "itemRows": 9
+        },
+        {
+          "orderId": 9,
+          "itemRows": 8
+        },
+        {
+          "orderId": 10,
+          "itemRows": 6
+        },
+        {
+          "orderId": 11,
+          "itemRows": 2
+        },
+        {
+          "orderId": 12,
+          "itemRows": 1
+        },
+        {
+          "orderId": 13,
+          "itemRows": 4
+        },
+        {
+          "orderId": 14,
+          "itemRows": 2
+        },
+        {
+          "orderId": 15,
+          "itemRows": 9
+        },
+        {
+          "orderId": 16,
+          "itemRows": 8
+        },
+        {
+          "orderId": 17,
+          "itemRows": 6
+        },
+        {
+          "orderId": 18,
+          "itemRows": 2
+        },
+        {
+          "orderId": 19,
+          "itemRows": 1
+        },
+        {
+          "orderId": 20,
+          "itemRows": 4
+        },
+        {
+          "orderId": 21,
+          "itemRows": 2
+        },
+        {
+          "orderId": 22,
+          "itemRows": 9
+        },
+        {
+          "orderId": 23,
+          "itemRows": 8
+        },
+        {
+          "orderId": 24,
+          "itemRows": 6
+        },
+        {
+          "orderId": 25,
+          "itemRows": 2
+        },
+        {
+          "orderId": 26,
+          "itemRows": 1
+        },
+        {
+          "orderId": 27,
+          "itemRows": 4
+        },
+        {
+          "orderId": 28,
+          "itemRows": 2
+        },
+        {
+          "orderId": 29,
+          "itemRows": 9
+        },
+        {
+          "orderId": 30,
+          "itemRows": 8
+        },
+        {
+          "orderId": 31,
+          "itemRows": 6
+        },
+        {
+          "orderId": 32,
+          "itemRows": 2
+        },
+        {
+          "orderId": 33,
+          "itemRows": 1
+        },
+        {
+          "orderId": 34,
+          "itemRows": 4
+        },
+        {
+          "orderId": 35,
+          "itemRows": 2
+        },
+        {
+          "orderId": 36,
+          "itemRows": 9
+        },
+        {
+          "orderId": 37,
+          "itemRows": 8
+        },
+        {
+          "orderId": 38,
+          "itemRows": 6
+        },
+        {
+          "orderId": 39,
+          "itemRows": 2
+        },
+        {
+          "orderId": 40,
+          "itemRows": 1
+        },
+        {
+          "orderId": 41,
+          "itemRows": 4
+        },
+        {
+          "orderId": 42,
+          "itemRows": 2
+        },
+        {
+          "orderId": 43,
+          "itemRows": 9
+        },
+        {
+          "orderId": 44,
+          "itemRows": 8
+        },
+        {
+          "orderId": 45,
+          "itemRows": 6
+        },
+        {
+          "orderId": 46,
+          "itemRows": 2
+        },
+        {
+          "orderId": 47,
+          "itemRows": 1
+        },
+        {
+          "orderId": 48,
+          "itemRows": 4
+        }
+      ]
+    },
+    {
+      "kind": "original",
+      "input": {
+        "bulk": false
+      },
+      "raw": [
+        {
+          "orderId": 1,
+          "itemRows": 1
+        },
+        {
+          "orderId": 2,
+          "itemRows": 1
+        },
+        {
+          "orderId": 3,
+          "itemRows": 1
+        },
+        {
+          "orderId": 4,
+          "itemRows": 1
+        },
+        {
+          "orderId": 5,
+          "itemRows": 1
+        },
+        {
+          "orderId": 6,
+          "itemRows": 1
+        },
+        {
+          "orderId": 7,
+          "itemRows": 1
+        },
+        {
+          "orderId": 8,
+          "itemRows": 1
+        },
+        {
+          "orderId": 9,
+          "itemRows": 1
+        },
+        {
+          "orderId": 10,
+          "itemRows": 1
+        },
+        {
+          "orderId": 11,
+          "itemRows": 1
+        },
+        {
+          "orderId": 12,
+          "itemRows": 1
+        },
+        {
+          "orderId": 13,
+          "itemRows": 1
+        },
+        {
+          "orderId": 14,
+          "itemRows": 1
+        },
+        {
+          "orderId": 15,
+          "itemRows": 1
+        },
+        {
+          "orderId": 16,
+          "itemRows": 1
+        },
+        {
+          "orderId": 17,
+          "itemRows": 1
+        },
+        {
+          "orderId": 18,
+          "itemRows": 1
+        },
+        {
+          "orderId": 19,
+          "itemRows": 1
+        },
+        {
+          "orderId": 20,
+          "itemRows": 1
+        },
+        {
+          "orderId": 21,
+          "itemRows": 1
+        },
+        {
+          "orderId": 22,
+          "itemRows": 1
+        },
+        {
+          "orderId": 23,
+          "itemRows": 1
+        },
+        {
+          "orderId": 24,
+          "itemRows": 1
+        },
+        {
+          "orderId": 25,
+          "itemRows": 1
+        },
+        {
+          "orderId": 26,
+          "itemRows": 1
+        },
+        {
+          "orderId": 27,
+          "itemRows": 1
+        },
+        {
+          "orderId": 28,
+          "itemRows": 1
+        },
+        {
+          "orderId": 29,
+          "itemRows": 1
+        },
+        {
+          "orderId": 30,
+          "itemRows": 1
+        },
+        {
+          "orderId": 31,
+          "itemRows": 1
+        },
+        {
+          "orderId": 32,
+          "itemRows": 1
+        },
+        {
+          "orderId": 33,
+          "itemRows": 1
+        },
+        {
+          "orderId": 34,
+          "itemRows": 1
+        },
+        {
+          "orderId": 35,
+          "itemRows": 1
+        },
+        {
+          "orderId": 36,
+          "itemRows": 1
+        },
+        {
+          "orderId": 37,
+          "itemRows": 1
+        },
+        {
+          "orderId": 38,
+          "itemRows": 1
+        },
+        {
+          "orderId": 39,
+          "itemRows": 1
+        },
+        {
+          "orderId": 40,
+          "itemRows": 1
+        },
+        {
+          "orderId": 41,
+          "itemRows": 1
+        },
+        {
+          "orderId": 42,
+          "itemRows": 1
+        },
+        {
+          "orderId": 43,
+          "itemRows": 1
+        },
+        {
+          "orderId": 44,
+          "itemRows": 1
+        },
+        {
+          "orderId": 45,
+          "itemRows": 1
+        },
+        {
+          "orderId": 46,
+          "itemRows": 1
+        },
+        {
+          "orderId": 47,
+          "itemRows": 1
+        },
+        {
+          "orderId": 48,
+          "itemRows": 1
+        }
+      ]
+    },
+    {
+      "kind": "fresh",
+      "input": {
+        "last": 13
+      },
+      "raw": [
+        {
+          "orderId": 1,
+          "itemRows": 1
+        },
+        {
+          "orderId": 2,
+          "itemRows": 1
+        },
+        {
+          "orderId": 3,
+          "itemRows": 1
+        },
+        {
+          "orderId": 4,
+          "itemRows": 1
+        },
+        {
+          "orderId": 5,
+          "itemRows": 1
+        },
+        {
+          "orderId": 6,
+          "itemRows": 1
+        },
+        {
+          "orderId": 7,
+          "itemRows": 1
+        },
+        {
+          "orderId": 8,
+          "itemRows": 1
+        },
+        {
+          "orderId": 9,
+          "itemRows": 1
+        },
+        {
+          "orderId": 10,
+          "itemRows": 1
+        },
+        {
+          "orderId": 11,
+          "itemRows": 1
+        },
+        {
+          "orderId": 12,
+          "itemRows": 1
+        },
+        {
+          "orderId": 13,
+          "itemRows": 1
+        },
+        {
+          "orderId": 14,
+          "itemRows": 1
+        },
+        {
+          "orderId": 15,
+          "itemRows": 1
+        },
+        {
+          "orderId": 16,
+          "itemRows": 1
+        },
+        {
+          "orderId": 17,
+          "itemRows": 1
+        },
+        {
+          "orderId": 18,
+          "itemRows": 1
+        },
+        {
+          "orderId": 19,
+          "itemRows": 1
+        },
+        {
+          "orderId": 20,
+          "itemRows": 1
+        },
+        {
+          "orderId": 21,
+          "itemRows": 1
+        },
+        {
+          "orderId": 22,
+          "itemRows": 1
+        },
+        {
+          "orderId": 23,
+          "itemRows": 1
+        },
+        {
+          "orderId": 24,
+          "itemRows": 1
+        },
+        {
+          "orderId": 25,
+          "itemRows": 1
+        },
+        {
+          "orderId": 26,
+          "itemRows": 1
+        },
+        {
+          "orderId": 27,
+          "itemRows": 1
+        },
+        {
+          "orderId": 28,
+          "itemRows": 1
+        },
+        {
+          "orderId": 29,
+          "itemRows": 1
+        },
+        {
+          "orderId": 30,
+          "itemRows": 1
+        },
+        {
+          "orderId": 31,
+          "itemRows": 1
+        },
+        {
+          "orderId": 32,
+          "itemRows": 1
+        },
+        {
+          "orderId": 33,
+          "itemRows": 1
+        },
+        {
+          "orderId": 34,
+          "itemRows": 1
+        },
+        {
+          "orderId": 35,
+          "itemRows": 1
+        },
+        {
+          "orderId": 36,
+          "itemRows": 1
+        },
+        {
+          "orderId": 37,
+          "itemRows": 1
+        },
+        {
+          "orderId": 38,
+          "itemRows": 1
+        },
+        {
+          "orderId": 39,
+          "itemRows": 1
+        },
+        {
+          "orderId": 40,
+          "itemRows": 1
+        },
+        {
+          "orderId": 41,
+          "itemRows": 1
+        },
+        {
+          "orderId": 42,
+          "itemRows": 1
+        },
+        {
+          "orderId": 43,
+          "itemRows": 1
+        },
+        {
+          "orderId": 44,
+          "itemRows": 1
+        },
+        {
+          "orderId": 45,
+          "itemRows": 1
+        },
+        {
+          "orderId": 46,
+          "itemRows": 1
+        },
+        {
+          "orderId": 47,
+          "itemRows": 1
+        },
+        {
+          "orderId": 48,
+          "itemRows": 13
+        }
+      ]
+    },
+    {
+      "kind": "fresh",
+      "input": {
+        "last": 14
+      },
+      "raw": [
+        {
+          "orderId": 1,
+          "itemRows": 1
+        },
+        {
+          "orderId": 2,
+          "itemRows": 1
+        },
+        {
+          "orderId": 3,
+          "itemRows": 1
+        },
+        {
+          "orderId": 4,
+          "itemRows": 1
+        },
+        {
+          "orderId": 5,
+          "itemRows": 1
+        },
+        {
+          "orderId": 6,
+          "itemRows": 1
+        },
+        {
+          "orderId": 7,
+          "itemRows": 1
+        },
+        {
+          "orderId": 8,
+          "itemRows": 1
+        },
+        {
+          "orderId": 9,
+          "itemRows": 1
+        },
+        {
+          "orderId": 10,
+          "itemRows": 1
+        },
+        {
+          "orderId": 11,
+          "itemRows": 1
+        },
+        {
+          "orderId": 12,
+          "itemRows": 1
+        },
+        {
+          "orderId": 13,
+          "itemRows": 1
+        },
+        {
+          "orderId": 14,
+          "itemRows": 1
+        },
+        {
+          "orderId": 15,
+          "itemRows": 1
+        },
+        {
+          "orderId": 16,
+          "itemRows": 1
+        },
+        {
+          "orderId": 17,
+          "itemRows": 1
+        },
+        {
+          "orderId": 18,
+          "itemRows": 1
+        },
+        {
+          "orderId": 19,
+          "itemRows": 1
+        },
+        {
+          "orderId": 20,
+          "itemRows": 1
+        },
+        {
+          "orderId": 21,
+          "itemRows": 1
+        },
+        {
+          "orderId": 22,
+          "itemRows": 1
+        },
+        {
+          "orderId": 23,
+          "itemRows": 1
+        },
+        {
+          "orderId": 24,
+          "itemRows": 1
+        },
+        {
+          "orderId": 25,
+          "itemRows": 1
+        },
+        {
+          "orderId": 26,
+          "itemRows": 1
+        },
+        {
+          "orderId": 27,
+          "itemRows": 1
+        },
+        {
+          "orderId": 28,
+          "itemRows": 1
+        },
+        {
+          "orderId": 29,
+          "itemRows": 1
+        },
+        {
+          "orderId": 30,
+          "itemRows": 1
+        },
+        {
+          "orderId": 31,
+          "itemRows": 1
+        },
+        {
+          "orderId": 32,
+          "itemRows": 1
+        },
+        {
+          "orderId": 33,
+          "itemRows": 1
+        },
+        {
+          "orderId": 34,
+          "itemRows": 1
+        },
+        {
+          "orderId": 35,
+          "itemRows": 1
+        },
+        {
+          "orderId": 36,
+          "itemRows": 1
+        },
+        {
+          "orderId": 37,
+          "itemRows": 1
+        },
+        {
+          "orderId": 38,
+          "itemRows": 1
+        },
+        {
+          "orderId": 39,
+          "itemRows": 1
+        },
+        {
+          "orderId": 40,
+          "itemRows": 1
+        },
+        {
+          "orderId": 41,
+          "itemRows": 1
+        },
+        {
+          "orderId": 42,
+          "itemRows": 1
+        },
+        {
+          "orderId": 43,
+          "itemRows": 1
+        },
+        {
+          "orderId": 44,
+          "itemRows": 1
+        },
+        {
+          "orderId": 45,
+          "itemRows": 1
+        },
+        {
+          "orderId": 46,
+          "itemRows": 1
+        },
+        {
+          "orderId": 47,
+          "itemRows": 1
+        },
+        {
+          "orderId": 48,
+          "itemRows": 14
+        }
+      ]
+    },
+    {
+      "kind": "changed-contract",
+      "input": {
+        "cancelled": 20
+      },
+      "raw": [
+        {
+          "orderId": 1,
+          "itemRows": 1
+        },
+        {
+          "orderId": 2,
+          "itemRows": 1
+        },
+        {
+          "orderId": 3,
+          "itemRows": 1
+        },
+        {
+          "orderId": 4,
+          "itemRows": 1
+        },
+        {
+          "orderId": 5,
+          "itemRows": 1
+        },
+        {
+          "orderId": 6,
+          "itemRows": 1
+        },
+        {
+          "orderId": 7,
+          "itemRows": 1
+        },
+        {
+          "orderId": 8,
+          "itemRows": 1
+        },
+        {
+          "orderId": 9,
+          "itemRows": 1
+        },
+        {
+          "orderId": 10,
+          "itemRows": 1
+        },
+        {
+          "orderId": 11,
+          "itemRows": 1
+        },
+        {
+          "orderId": 12,
+          "itemRows": 1
+        },
+        {
+          "orderId": 13,
+          "itemRows": 1
+        },
+        {
+          "orderId": 14,
+          "itemRows": 1
+        },
+        {
+          "orderId": 15,
+          "itemRows": 1
+        },
+        {
+          "orderId": 16,
+          "itemRows": 1
+        },
+        {
+          "orderId": 17,
+          "itemRows": 1
+        },
+        {
+          "orderId": 18,
+          "itemRows": 1
+        },
+        {
+          "orderId": 19,
+          "itemRows": 1
+        },
+        {
+          "orderId": 20,
+          "itemRows": 0
+        },
+        {
+          "orderId": 21,
+          "itemRows": 1
+        },
+        {
+          "orderId": 22,
+          "itemRows": 1
+        },
+        {
+          "orderId": 23,
+          "itemRows": 1
+        },
+        {
+          "orderId": 24,
+          "itemRows": 1
+        },
+        {
+          "orderId": 25,
+          "itemRows": 1
+        },
+        {
+          "orderId": 26,
+          "itemRows": 1
+        },
+        {
+          "orderId": 27,
+          "itemRows": 1
+        },
+        {
+          "orderId": 28,
+          "itemRows": 1
+        },
+        {
+          "orderId": 29,
+          "itemRows": 1
+        },
+        {
+          "orderId": 30,
+          "itemRows": 1
+        },
+        {
+          "orderId": 31,
+          "itemRows": 1
+        },
+        {
+          "orderId": 32,
+          "itemRows": 1
+        },
+        {
+          "orderId": 33,
+          "itemRows": 1
+        },
+        {
+          "orderId": 34,
+          "itemRows": 1
+        },
+        {
+          "orderId": 35,
+          "itemRows": 1
+        },
+        {
+          "orderId": 36,
+          "itemRows": 1
+        },
+        {
+          "orderId": 37,
+          "itemRows": 1
+        },
+        {
+          "orderId": 38,
+          "itemRows": 1
+        },
+        {
+          "orderId": 39,
+          "itemRows": 1
+        },
+        {
+          "orderId": 40,
+          "itemRows": 1
+        },
+        {
+          "orderId": 41,
+          "itemRows": 1
+        },
+        {
+          "orderId": 42,
+          "itemRows": 1
+        },
+        {
+          "orderId": 43,
+          "itemRows": 1
+        },
+        {
+          "orderId": 44,
+          "itemRows": 1
+        },
+        {
+          "orderId": 45,
+          "itemRows": 1
+        },
+        {
+          "orderId": 46,
+          "itemRows": 1
+        },
+        {
+          "orderId": 47,
+          "itemRows": 1
+        },
+        {
+          "orderId": 48,
+          "itemRows": 1
+        }
+      ]
+    }
+  ]
+}

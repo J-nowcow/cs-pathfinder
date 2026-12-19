@@ -1,0 +1,113 @@
+.orbit-sql {
+  --osl-paper: #fcfdfc;
+  --osl-text: #172923;
+  --osl-muted: #52655c;
+  --osl-line: #b9c8bb;
+  --osl-green: #164f3d;
+  --osl-alert: #824322;
+  box-sizing: border-box;
+  width: min(1160px, calc(100% - 32px));
+  height: min(900px, calc(100% - 32px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--osl-line);
+  border-radius: 16px;
+  background: var(--osl-paper);
+  color: var(--osl-text);
+  font: 15px/1.55 system-ui, sans-serif;
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.orbit-sql::backdrop { background: #13231dd0; }
+.orbit-sql *, .orbit-sql *::before, .orbit-sql *::after { box-sizing: inherit; }
+.orbit-sql [hidden] { display: none !important; }
+.orbit-sql :where(h2, h3, p) { color: inherit; margin: 0; }
+.orbit-sql :where(button, select, textarea, summary) { font: inherit; }
+.orbit-sql :where(button, select) {
+  color: var(--osl-green); background: #fff; border: 1px solid var(--osl-line);
+  border-radius: 7px; padding: 7px 10px; min-height: 40px; cursor: pointer;
+}
+.orbit-sql :where(button:disabled, select:disabled) { cursor: default; opacity: .56; }
+.orbit-sql :focus-visible { outline: 2px solid #ad5525; outline-offset: 3px; }
+.orbit-sql:not([data-keyboard]) .osl-title:focus { outline: 0; }
+.orbit-sql .osl-top {
+  display: flex; gap: 10px; align-items: center; justify-content: space-between;
+  padding: 12px 22px; background: #eaf0e6; border-bottom: 1px solid var(--osl-line);
+  position: sticky; top: 0; z-index: 2;
+}
+.orbit-sql .osl-top span { color: var(--osl-green); font-weight: 650; }
+.orbit-sql .osl-main { max-width: none; width: auto; margin: 0; padding: 23px; }
+.orbit-sql .osl-main > h2 {
+  font-size: clamp(25px, 4vw, 40px); font-weight: 780; letter-spacing: -.03em; line-height: 1.2; margin-bottom: 10px;
+}
+.orbit-sql .osl-intro { margin: 7px 0 22px; color: var(--osl-muted); }
+.orbit-sql .osl-layout { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); gap: 26px; }
+.orbit-sql .osl-work { display: grid; align-content: start; gap: 11px; min-width: 0; }
+.orbit-sql .osl-label { display: grid; gap: 5px; font-weight: 680; }
+.orbit-sql .osl-label select { width: 100%; font-weight: 550; }
+.orbit-sql .osl-ledger, .orbit-sql .osl-help { font-size: 13px; color: var(--osl-muted); }
+.orbit-sql .osl-help { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.orbit-sql .osl-help span { white-space: nowrap; }
+.orbit-sql .osl-code { margin-top: 4px; }
+.orbit-sql .osl-editor {
+  width: 100%; min-height: 175px; resize: vertical; padding: 12px;
+  border: 1px solid var(--osl-line); border-radius: 8px;
+  background: #fff; color: var(--osl-text);
+  font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  tab-size: 2; overflow-wrap: normal; letter-spacing: 0;
+}
+.orbit-sql .osl-actions, .orbit-sql .osl-pages, .orbit-sql .osl-whose {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.orbit-sql .osl-primary, .orbit-sql [aria-pressed="true"] {
+  background: var(--osl-green); border-color: var(--osl-green); color: white; font-weight: 650;
+}
+.orbit-sql .osl-results { min-width: 0; padding-left: 22px; border-left: 1px solid var(--osl-line); }
+.orbit-sql .osl-results h2 { font-size: 21px; margin-bottom: 10px; }
+.orbit-sql .osl-origin, .orbit-sql .osl-previous { font-size: .85rem; }
+.orbit-sql .osl-previous strong { display: block; }
+.orbit-sql .osl-results h3 { font-size: 20px; margin-top: 3px; }
+.orbit-sql .osl-results :is(h2, h3, summary) { scroll-margin-top: 70px; }
+.orbit-sql .osl-status { color: var(--osl-green); min-height: 1.55em; margin: 10px 0; overflow-wrap: anywhere; }
+.orbit-sql .osl-output { display: grid; gap: 9px; min-width: 0; }
+.orbit-sql .osl-whose { margin-bottom: 9px; }
+.orbit-sql .osl-whose details { width: 100%; }
+.orbit-sql .osl-page-state { display: block; font-size: 12px; }
+.orbit-sql .osl-alert { color: var(--osl-alert); }
+.orbit-sql .osl-first-difference, .orbit-sql .osl-changed {
+  padding: 9px 11px; border-left: 3px solid #b46b42; background: #fbf3ee; color: #66391e;
+}
+.orbit-sql .osl-first-difference .osl-actions { margin-top: 6px; }
+.orbit-sql .osl-first-difference button { min-height: 34px; padding: 5px 8px; font-size: 13px; }
+.orbit-sql .osl-table { overflow: auto; max-height: 355px; max-width: 100%; border: 1px solid var(--osl-line); border-radius: 7px; }
+.orbit-sql .osl-table table { width: 100%; border-collapse: collapse; margin: 0; font-variant-numeric: tabular-nums; }
+.orbit-sql .osl-table :where(th, td) { border: 0; border-bottom: 1px solid #dce4d8; text-align: left; padding: 6px 8px; font-size: 13px; overflow-wrap: anywhere; }
+.orbit-sql .osl-table th { position: sticky; top: 0; background: #e9efe5; color: var(--osl-text); }
+.orbit-sql .osl-table td { background: #fff; }
+.orbit-sql .osl-table tr:nth-child(even) td { background: #f4f6ef; }
+.orbit-sql .osl-table tr.osl-traced td { background: #f9e8d6; }
+.orbit-sql .osl-table td:first-child { color: var(--osl-muted); }
+.orbit-sql .osl-table td:last-child { color: var(--osl-alert); min-width: 70px; }
+.orbit-sql details { border-top: 1px solid var(--osl-line); padding: 7px 0 0; min-width: 0; }
+.orbit-sql summary { cursor: pointer; color: var(--osl-green); font-weight: 650; }
+.orbit-sql details > :is(p, div, pre, button) { margin-top: 7px; }
+.orbit-sql pre { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; background: #eef1e8; font-size: 13px; }
+.orbit-sql .osl-hint ol { padding-left: 24px; margin-bottom: 2px; }
+.orbit-sql .osl-hint li + li { margin-top: 5px; }
+.orbit-sql .osl-comparison { border-left: 3px solid var(--osl-green); padding-left: 8px; }
+@media (max-width: 680px) {
+  .orbit-sql { width: 100%; height: 100%; border: 0; border-radius: 0; }
+  .orbit-sql .osl-top { padding: 9px 14px; }
+  .orbit-sql .osl-main { padding: 17px 14px; }
+  .orbit-sql .osl-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .orbit-sql .osl-results { border-left: 0; border-top: 1px solid var(--osl-line); padding: 14px 0 0; }
+}
+
+.orbit-sql .osl-preview { margin: .45rem 0 .8rem; }
+.orbit-sql .osl-preview summary { padding-block: .3rem; color: var(--osl-text); }
+.orbit-sql .osl-preview .osl-table { max-height: none; }
+.orbit-sql .osl-preview .osl-table td:last-child { color: var(--osl-text); }

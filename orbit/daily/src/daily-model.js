@@ -1,3 +1,5 @@
+import { previousDay } from './local-calendar.js';
+export { localDay, previousDay } from './local-calendar.js';
 export const dailyCases = typeof __ORBIT_DAILY_CASES__ === 'undefined' ? [] : __ORBIT_DAILY_CASES__;
 export const dailyById = Object.fromEntries(dailyCases.map(incident => [incident.id, incident]));
 export const isDailyId = id => typeof id === 'string' && /^(?:0[1-9]|1[0-8])-(?:0[1-9]|1[0-2])$/.test(id);
@@ -14,14 +16,6 @@ const option = number => Number.isInteger(number) && number >= 0 && number <= 2;
 export const isOpened = opened => Array.isArray(opened) && opened.length <= 3
   && opened.every(option) && new Set(opened).size === opened.length;
 
-export function localDay(date = new Date()) {
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-}
-export function previousDay(day) {
-  const date = new Date(day + 'T12:00:00Z');
-  date.setUTCDate(date.getUTCDate() - 1);
-  return date.toISOString().slice(0, 10);
-}
 export const isDay = day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)
   && Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day;
 
@@ -83,7 +77,7 @@ export function recommend({ cases, events, pins, day }) {
   const yesterday = previousDay(day);
   const existingPins = Object.entries(pins).filter(([date, value]) => date < day && Object.hasOwn(index, value?.id))
     .sort(([left], [right]) => left.localeCompare(right));
-  const attempts = dailyHistory(events, index);
+  const attempts = dailyHistory(events.filter(event => event.data?.day <= day), index);
   if (!existingPins.length && !attempts.size && index['01-01']) return { id: '01-01', reason: 'start' };
   const seen = new Map(existingPins.map(([date, value]) => [value.id, date]));
   for (const [id, rows] of attempts) {
@@ -100,11 +94,10 @@ export function recommend({ cases, events, pins, day }) {
   }
   if (pins[yesterday]?.reason !== 'practice' && unplayed.length) {
     const missed = [...attempts].flatMap(([id, entries]) => {
-      const missed = entries.filter(entry => entry.data.day === yesterday)
-        .map(entry => ({ at: entry.at, ...grade(index[id], entry.data) }))
-        .filter(result => !result.action || !result.evidence);
-      const latest = missed.at(-1);
-      return latest ? [{ id, at: latest.at, focus: latest.action ? 'evidence' : 'action' }] : [];
+      const latest = entries.findLast(entry => entry.data.day === yesterday);
+      if (!latest) return [];
+      const result = grade(index[id], latest.data);
+      return !result.action || !result.evidence ? [{ id, at: latest.at, focus: result.action ? 'evidence' : 'action' }] : [];
     }).sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
     for (const source of missed) {
       const peer = unplayed.find(incident => incident.id === pairId(source.id));

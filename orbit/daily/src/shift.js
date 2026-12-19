@@ -126,7 +126,7 @@ export function createShift(main, {record, notify, explore}) {
     const title = incident() === 'concert' ? '문자 발송 작업대' : 'DB 연결 작업대';
     const policy = planName(incident(), plan());
     return '<section class="shift-work" aria-label="' + title + '"><div class="shift-work-head"><h2>' + title + '</h2><span>' + policy + '</span></div>'
-      + traceControls() + stageMarkup(incident(),current()) + proof() + timeline() + (state.scene==='trace'?'':decisions()) + '</section>';
+      + traceControls() + (state.scene==='concert'?decisions():'') + stageMarkup(incident(),current()) + proof() + timeline() + (state.scene==='trace'||state.scene==='concert'?'':decisions()) + '</section>';
   }
 
   function investigation() {
@@ -163,7 +163,7 @@ export function createShift(main, {record, notify, explore}) {
       + (hasPriority() && state.allocation === 4 && state.payments === 7
         ? control(state.payDelay ? '결제도 0ms에 받기' : '결제 도착만 1ms 늦추기','delay') : '') + '</div>';
     return '<section class="shift-decide" aria-label="' + (concert ? '발송 방식 실험' : '연결 배분 실험') + '">'
-      + (concert ? '<h2>같은 문자, 다른 발송 방식</h2>' : '') + controlGoals() + policyChoices() + forecastUI
+      + (concert ? '<h2 tabindex="-1">같은 문자, 다른 발송 방식</h2>' : '') + policyChoices() + controlGoals() + forecastUI
       + '<div class="shift-actions">' + control(run ? '이 조건 다시 흘려보내기' : concert ? '같은 문자 다시 흘려보내기' : '이 배분으로 운영하기','run','',primary)
       + (concert && run && !passes(current()) ? '<span>다른 방식을 골라 다시 돌려 보세요.</span>' : '') + '</div>'
       + (run?compactResult():'') + extra + '</section>';
@@ -198,7 +198,7 @@ export function createShift(main, {record, notify, explore}) {
     const forward=inc==='concert'&&passes(r)?control('정산과 결제에 적용하기','phase','handoff',primary)
       :inc==='handoff'&&hasPriority()?control('내가 한 선택 복기','phase','recap',primary):'';
     return '<div class="shift-compact-result'+(passes(r)?' shift-win':'')+'"><div><b>'
-      +(passes(r)?'두 목표를 지켰어요':'목표를 놓친 요청이 있어요')+'</b><div>'+metrics+'</div></div>'+trace+forward+'</div>';
+      +(passes(r)?'두 목표를 지켰어요':'목표를 놓친 요청이 있어요')+'</b><div>'+metrics+'</div>'+(inc==='concert'&&r.goals[0].exceeded?' <small>공연 알림 18건 중 '+r.goals[0].exceeded+'건이 11초를 넘겼어요.</small>':'')+'</div>'+trace+forward+'</div>';
   }
 
   function comparisonRows(r, baseline) {
@@ -465,7 +465,7 @@ export function createShift(main, {record, notify, explore}) {
         return;
       case 'tune':
         state.scene='concert';
-        carryFocus='[data-shift="policy"]';
+        carryFocus='.shift-decide h2';
         break;
       case 'inspect-ticket':
         state.proof=null;
@@ -528,6 +528,7 @@ export function createShift(main, {record, notify, explore}) {
     save();
     redraw(carryFocus??'[data-shift="'+action+'"][data-value="'+value+'"]');
     if(action==='inspect'||action==='inspect-ticket'&&state.scene==='trace') $('.shift-finding')?.scrollIntoView({block:'nearest'});
+    if(action==='tune')$('.shift-selection')?.scrollIntoView({block:'center'});
     carryFocus=null;
   });
   return {

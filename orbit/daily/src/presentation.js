@@ -4,8 +4,8 @@ const orbitMark = '<circle cx="26" cy="21.5" r="17.3"/><path d="M39 9C57 5 53 14
 export const mark = '<svg class="mark" viewBox="0 0 52 43" width="28" height="23" fill="none" stroke="#008378" stroke-width="3.35" stroke-linecap="round" aria-hidden="true">'+orbitMark+'</svg>';
 export const favicon = 'data:image/svg+xml,'+encodeURIComponent(mark.replace('class="mark"', 'xmlns="http://www.w3.org/2000/svg"'));
 
-export const navSections = [['today','오늘'],['cases','사건'],['library','원리'],['questions','질문'],['map','내 지도']];
-export const activeSection = route => ({daily:'today','daily-cases':'today',case:'cases', principle:'library', indexed:'questions'})[route] ?? route;
+export const navSections = [['today','오늘'],['daily-cases','사건'],['practice','실전'],['library','원리'],['questions','질문'],['map','내 지도']];
+export const activeSection = route => ({daily:'daily-cases',first:'practice',cases:'practice',case:'practice',review:'practice', principle:'library', indexed:'questions'})[route] ?? route;
 export const labUrl = protocol => protocol === 'file:' ? './Harbor.html#collision' : 'http://127.0.0.1:55493/orbit/lab#collision';
 
 const tracks = {

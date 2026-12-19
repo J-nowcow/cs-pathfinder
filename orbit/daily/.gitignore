@@ -1,3 +1,6 @@
 /node_modules/
 /dist/
 .DS_Store
+/modules/order-sql/order-sql.js
+/modules/order-sql/order-sql.css
+/modules/order-sql/Orbit-주문-SQL.html

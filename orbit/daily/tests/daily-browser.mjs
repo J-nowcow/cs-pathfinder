@@ -8,7 +8,9 @@ import { loadPairs } from '../tools/daily-pairs.mjs';
 import { loadManuscripts } from '../tools/daily-manuscripts.mjs';
 import { pairId, pairNote } from '../src/daily-model.js';
 
+const clipboardAllowed = process.env.ORBIT_NO_CLIPBOARD !== '1';
 const root = process.env.ORBIT_URL ?? 'http://127.0.0.1:57483/orbit/paths';
+const practiceEdition = process.env.ORBIT_DAILY_IN_PRACTICE === '1';
 const evidence = process.env.ORBIT_EVIDENCE ?? await mkdtemp(join(tmpdir(), 'orbit-daily-browser-'));
 await mkdir(evidence, { recursive: true });
 const catalog = await loadManuscripts(process.env.ORBIT_DAILY_MANUSCRIPTS ?? fileURLToPath(new URL('../manuscripts', import.meta.url)),
@@ -23,6 +25,7 @@ const errors = [];
 const verified = [];
 const snapshot = (page, name, fullPage = false) => page.screenshot({ path: join(evidence, name + '.png'), fullPage, animations: 'disabled' });
 const watch = page => {
+  page.setDefaultTimeout(8000);
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   return page;
@@ -44,13 +47,19 @@ try {
   const defaults = watch(await browser.newPage());
   for (const entry of [origin + '/', origin + '/updated.html', root, origin + '/Orbit-Daily.html']) {
     assert.equal((await defaults.goto(entry)).status(), 200);
+    const startsInPractice = practiceEdition && ['/', '/Orbit-Practice.html'].includes(new URL(entry).pathname);
+    if (startsInPractice) {
+      await defaults.locator('main[data-page="practice"] h1').waitFor();
+      await defaults.getByRole('link', { name: '오늘', exact: true }).click();
+    }
     await title(defaults, first);
-    assert.equal(new URL(defaults.url()).hash, '');
+    assert.equal(new URL(defaults.url()).hash, startsInPractice ? '#/today' : '');
   }
   await defaults.goto(root + '#/first');
   await defaults.locator('#shift-time').waitFor();
   await defaults.close();
-  verified.push('HTTP /, /updated.html, /orbit/paths, /Orbit-Daily.html 기본 진입은 오늘의 사건. 명시적 #/first는 공연 예매.');
+  verified.push(practiceEdition ? '통합 주소의 실전에서 오늘 추천으로 이동했어요. 명시적 #/first는 공연 예매.'
+    : 'HTTP /, /updated.html, /orbit/paths, /Orbit-Daily.html 기본 진입은 오늘의 사건. 명시적 #/first는 공연 예매.');
 
   for (const [label, width, height] of [['wide', 1440, 1000], ['split', 850, 902], ['mobile', 390, 844], ['small', 320, 780]]) {
     const page = watch(await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: width < 500, hasTouch: width < 500 }));
@@ -59,7 +68,7 @@ try {
     await noOverflow(page);
     assert.equal(await page.locator('h1').count(), 1);
     assert.ok(await page.locator('.daily-fiction').getByText('가상 사례', { exact: true }).isVisible());
-    assert.equal(await act(page, 'browse-top').innerText(), '전체 ' + catalog.length + '건 보기');
+    assert.equal(await tab(page,'사건').innerText(), '사건');
     assert.equal(await page.locator('main .btn.primary').count(), 1);
     assert.equal(await page.locator('.daily-experiment').count(), 0);
     assert.equal(await page.getByText(first.observations[first.clue].detail, { exact: true }).count(), 0);
@@ -78,7 +87,7 @@ try {
   verified.push('Chrome 1440×1000, 850×902 DPR2, 390×844, 320×780. 모바일 터치로 관찰 펼치기와 연결 그림 8칸.');
 
   const context = await browser.newContext({ viewport: { width: 850, height: 902 }, deviceScaleFactor: 2,
-    timezoneId: 'Asia/Seoul', permissions: ['clipboard-read', 'clipboard-write'] });
+    timezoneId: 'Asia/Seoul', permissions: clipboardAllowed ? ['clipboard-read', 'clipboard-write'] : [] });
   const page = watch(await context.newPage());
   await page.clock.install({ time: new Date('2026-12-19T14:58:00Z') });
   await page.goto(root + '#/today');
@@ -93,33 +102,29 @@ try {
   await field(page, 1).press('Space');
   await page.locator('[data-daily="clue"][data-option="1"]').press('Enter');
   await choices(page).nth((first.answer + 1) % 3).check();
-  await act(page, 'browse-top').click();
-  await page.getByRole('heading', { name: '가상 사건 탐색', exact: true }).waitFor();
-  assert.equal(await page.locator('#daily-list a').count(), catalog.length);
-  await page.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
-  await title(page, first);
-  assert.equal(await act(page, 'browse-top').evaluate(node => document.activeElement === node), true);
-  assert.equal(await choices(page).nth((first.answer + 1) % 3).isChecked(), true);
-  assert.equal(await page.locator('[data-daily="clue"][data-option="1"]').getAttribute('aria-pressed'), 'true');
-  await footer(page).click();
-  await act(page, 'browse-footer').scrollIntoViewIfNeeded();
   const browseY = await page.evaluate(() => scrollY);
-  await act(page, 'browse-footer').press('Enter');
-  await page.getByRole('heading', { name: '가상 사건 탐색', exact: true }).waitFor();
+  await tab(page, '사건').evaluate(el=>el.focus({preventScroll:true}));
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: '사건 216건', exact: true }).waitFor();
+  assert.equal(await page.locator('#daily-list li > a:first-child').count(), catalog.length);
   await page.goBack();
   await title(page, first);
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - browseY) <= 5);
   assert.equal(await choices(page).nth((first.answer + 1) % 3).isChecked(), true);
+  assert.equal(await page.locator('[data-daily="clue"][data-option="1"]').getAttribute('aria-pressed'), 'true');
   assert.equal(new URL(page.url()).hash, '#/today');
-  await act(page, 'copy').click();
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  assert.match(copied, /1,180ms/);
-  assert.ok(copied.includes(first.title));
-  assert.ok(!copied.includes(first.choices[first.answer].feedback));
+  await footer(page).click();
+  if (clipboardAllowed) {
+    await act(page, 'copy').click();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(copied, /1,180ms/);
+    assert.ok(copied.includes(first.title));
+    assert.ok(!copied.includes(first.choices[first.answer].feedback));
+  }
   const previousY = await page.evaluate(() => scrollY);
   await act(page, 'related').click();
   await page.getByRole('heading', { name: '커넥션 풀을 사용하는 이유는 무엇인가?' }).waitFor();
-  await page.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
+  await page.locator('[data-do="daily-return"]').click();
   await title(page, first);
   assert.equal(await field(page, 0).getAttribute('aria-expanded'), 'true');
   assert.equal(await field(page, 1).getAttribute('aria-expanded'), 'true');
@@ -136,7 +141,7 @@ try {
   await page.getByRole('button', { name: '이 조건으로 실험 열기' }).click();
   await page.waitForURL('**#/case/database');
   await page.locator('#request').waitFor();
-  await page.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
+  await page.locator('[data-do="daily-return"]').click();
   await title(page, first);
   assert.equal(await field(page, 0).getAttribute('aria-expanded'), 'true');
   assert.equal(await choices(page).nth((first.answer + 1) % 3).isChecked(), true);
@@ -158,7 +163,7 @@ try {
   await title(page, second);
   assert.equal(await page.locator('#daily-pair').count(), 0);
   assert.equal(await page.getByText(second.choices[second.answer].feedback, { exact: true }).count(), 0);
-  await page.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
+  await page.locator('[data-do="daily-return"]').click();
   await title(page, first);
   assert.equal(await page.locator('#daily-pair').evaluate(node => node.open), true);
   await snapshot(page, '짝-원리와-다음-사건', true);
@@ -189,7 +194,7 @@ try {
   assert.equal(await page.locator('#status').textContent(), '');
   await field(page, 0).click();
   await choices(page).nth(second.answer).check();
-  await page.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
+  await page.locator('[data-do="daily-return"]').click();
   await title(page, first);
   assert.deepEqual(await results(), ['15ms', '25ms', '15ms', '0ms', '10ms', '18ms']);
   assert.deepEqual(await journal(page), firstAttempts);
@@ -197,7 +202,7 @@ try {
   await title(page, second);
   assert.equal(await field(page, 0).getAttribute('aria-expanded'), 'true');
   assert.equal(await choices(page).nth(second.answer).isChecked(), true);
-  await page.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
+  await page.locator('[data-do="daily-return"]').click();
   await title(page, first);
   verified.push('01-01의 5ms 비교 알림은 짝 사건으로 이동할 때 사라짐. 첫 시도, 비교표와 짝 사건 초안을 그대로 복원.');
   await parameters.fill('2001');
@@ -233,22 +238,21 @@ try {
   await field(page, 0).click();
   await tab(page, '오늘').click();
   await title(page, second);
-  await footer(page).click();
-  await page.getByRole('link', { name: '다른 사건 찾기' }).click();
+  await tab(page,'사건').click();
   await page.locator('#daily-search').fill(catalog[3].keyword);
   await page.locator('#daily-filter').selectOption('unplayed');
-  await page.getByRole('link', { name: new RegExp(catalog[3].title) }).click();
+  await page.locator('#daily-case-'+catalog[3].id).click();
   assert.equal(await field(page, 0).getAttribute('aria-expanded'), 'true');
   await tab(page, '내 지도').click();
-  await page.getByRole('heading', { name: '가상 사건 기록' }).waitFor();
+  await page.getByRole('heading', { name: '조사와 판단' }).waitFor();
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '기록 내보내기' }).click()]);
   const backup = join(evidence, '브라우저-시험기록.json');
   await download.saveAs(backup);
   const data = JSON.parse(await readFile(backup, 'utf8'));
-  assert.equal(data.format, 'orbit-paths/1');
-  assert.equal(data.records.filter(entry => entry.kind === 'daily-attempt').length, 2);
+  assert.equal(data.format, practiceEdition?'orbit-practice/1':'orbit-paths/1');
+  assert.equal((practiceEdition?data.legacy:data).records.filter(entry => entry.kind === 'daily-attempt').length, 2);
   verified.push('판단 뒤 짝 사건과 원리 보기, 짝의 정답 해설 비노출, 원래 사건과 펼침 상태 복원.');
-  verified.push('상단 전체 사건 링크와 하단 다른 사건 찾기에서 돌아올 때 같은 추천, 선택, 근거, 스크롤과 초점 복원.');
+  verified.push('공통 사건 탭에서 브라우저 뒤로 가기로 같은 추천, 선택, 근거와 위치 복원.');
   verified.push('서울 자정에 진행 유지, 명시적으로 오늘을 열면 다음 날 복습 짝, 수동 이동 후 당일 추천 고정, 분야·검색·미풀이 및 내 지도 이어하기.');
 
   const other = watch(await browser.newPage());
@@ -259,8 +263,10 @@ try {
   await other.getByText('첫 시도 다시 보기').click();
   assert.ok(await other.getByText('이 조치로는 목표를 이루기 어려워요.').isVisible());
   await footer(other).click();
-  await act(other, 'copy').click();
-  if (await other.locator('.daily-copy').count()) await other.locator('.daily-copy').getByRole('button', { name: '닫기' }).click();
+  if (clipboardAllowed) {
+    await act(other, 'copy').click();
+    if (await other.locator('.daily-copy').count()) await other.locator('.daily-copy').getByRole('button', { name: '닫기' }).click();
+  }
   verified.push('내보낸 기록을 별도 브라우저 프로필로 가져와 최근 판단과 첫 판단 복원.');
 
   const migrated = watch(await browser.newPage());
@@ -290,6 +296,7 @@ try {
     await migrated.goto(root + '#/map');
     await migrated.locator('#import').setInputFiles({ name: 'orbit-layout-2.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ format: 'orbit-paths/1', records: olderRecords })) });
+    await migrated.getByText(olderRecords.length + '건을 가져왔어요.', { exact: true }).waitFor();
     for (const [i, item] of sample.entries()) {
       await migrated.goto(root + '#/daily/' + item.id);
       await title(migrated, item);
@@ -301,7 +308,7 @@ try {
         await footer(migrated).click();
         await act(migrated, 'related').click();
         await migrated.getByRole('heading', { name: '단계마다 타임아웃을 5초씩 주면 무엇이 잘못되는가?' }).waitFor();
-        await migrated.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
+        await migrated.locator('[data-do="daily-return"]').click();
         await title(migrated, item);
         assert.ok(await migrated.getByText('내가 표시한 자료 · ' + retained.name, { exact: true }).isVisible());
       }
@@ -311,7 +318,7 @@ try {
         assert.ok(await prompt(migrated, pairNote(item.id, pairNotes)).isVisible());
         await act(migrated, 'pair').click();
         await title(migrated, catalog.find(entry => entry.id === '16-01'));
-        await migrated.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
+        await migrated.locator('[data-do="daily-return"]').click();
         await title(migrated, item);
         assert.equal(await migrated.locator('#daily-pair').evaluate(node => node.open), true);
       }
@@ -373,7 +380,7 @@ try {
     await act(casePage, 'search').click();
     assert.equal(await casePage.locator('#question-search').inputValue(), searchCase.keyword);
     assert.equal(await casePage.locator('#question-count').innerText(), '3개');
-    await casePage.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
+    await casePage.locator('[data-do="daily-return"]').click();
     await title(casePage, searchCase);
     await casePage.goto(root + '#/daily/' + retryCase.id);
     await title(casePage, retryCase);
@@ -386,7 +393,7 @@ try {
     await footer(casePage).click();
     await act(casePage, 'related').click();
     await casePage.getByRole('heading', { name: '단계마다 타임아웃을 5초씩 주면 무엇이 잘못되는가?' }).waitFor();
-    await casePage.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
+    await casePage.locator('[data-do="daily-return"]').click();
     await title(casePage, retryCase);
     assert.equal(await choices(casePage).nth(retryCase.answer).isChecked(), true);
     assert.equal(await act(casePage, 'clue').getAttribute('aria-pressed'), 'true');
@@ -501,7 +508,7 @@ try {
     await solve(one);
     await act(paired, 'pair-resource').click();
     await paired.waitForURL('**#/' + note.link.name + '/' + note.link.id);
-    await paired.getByRole('link', { name: '가상 사건으로 돌아가기' }).click();
+    await paired.locator('[data-do="daily-return"]').click();
     await title(paired, one);
     assert.equal(await paired.locator('#daily-pair').evaluate(node => node.open), true);
     await act(paired, 'pair').click();
@@ -516,7 +523,7 @@ try {
   const network = [];
   file.on('request', request => { if (/^https?:/.test(request.url())) network.push(request.url()); });
   const fileRoot = pathToFileURL(resolve(process.env.ORBIT_HTML ?? 'dist/Orbit.html')).href;
-  await file.goto(fileRoot);
+  await file.goto(fileRoot + (practiceEdition ? '#/today' : ''));
   await title(file, first);
   await field(file, first.clue).click();
   await act(file, 'clue').click();
@@ -531,7 +538,7 @@ try {
   await title(file, first);
   await file.getByText('목표에 맞는 조치예요.').waitFor();
   assert.deepEqual(network, []);
-  verified.push('네트워크를 끈 Chrome의 해시 없는 단일 HTML에서 오늘의 사건으로 진입. 기존 첫 실험과 DB 실험 주소로 이동한 뒤 돌아와 판단 복기. 외부 요청 0건.');
+  verified.push('네트워크를 끈 Chrome의 단일 HTML에서 오늘의 사건으로 진입. 기존 첫 실험과 DB 실험 주소로 이동한 뒤 돌아와 판단 복기. 외부 요청 0건.');
 
   if (process.env.ORBIT_DAILY_COMPLETE === '1') {
     const catalogPage = watch(await browser.newPage({ viewport: { width: 390, height: 844 } }));
@@ -553,7 +560,7 @@ try {
         await search.evaluate(node => node.click());
         await catalogPage.locator('#question-count').waitFor();
         assert.ok(parseInt(await catalogPage.locator('#question-count').innerText(), 10) > 0);
-        await catalogPage.getByRole('link', { name: '가상 사건으로 돌아가기' }).evaluate(node => node.click());
+        await catalogPage.locator('[data-do="daily-return"]').evaluate(node => node.click());
         await title(catalogPage, incident);
       }
       if (await act(catalogPage, 'related').count()) directLinks++;
@@ -603,7 +610,7 @@ try {
         if (!openedLinks.has(href)) {
           await act(catalogPage, 'pair-resource').evaluate(node => node.click());
           await catalogPage.waitForURL('**' + href);
-          await catalogPage.getByRole('link', { name: '가상 사건으로 돌아가기' }).evaluate(node => node.click());
+          await catalogPage.locator('[data-do="daily-return"]').evaluate(node => node.click());
           await title(catalogPage, incident);
           assert.equal(await catalogPage.locator('#daily-pair').evaluate(node => node.open), true);
           openedLinks.add(href);
@@ -611,7 +618,7 @@ try {
       }
       await act(catalogPage, 'pair').evaluate(node => node.click());
       await title(catalogPage, peer);
-      await catalogPage.getByRole('link', { name: '가상 사건으로 돌아가기' }).evaluate(node => node.click());
+      await catalogPage.locator('[data-do="daily-return"]').evaluate(node => node.click());
       await title(catalogPage, incident);
       assert.equal(await catalogPage.locator('#daily-pair').evaluate(node => node.open), true);
     }

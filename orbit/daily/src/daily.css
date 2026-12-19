@@ -212,3 +212,14 @@ main:is([data-page="daily"], [data-page="today"]) #daily-experiment-result td { 
 .daily-pair h3 { margin-top: .45rem; }
 .daily-pair p { max-width: 68ch; }
 .daily-pair .daily-link { display: flex; width: fit-content; }
+
+.daily-path { margin-block: .35rem; }
+.daily-practice, .daily-sql-next { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .8rem; padding-block: .45rem; margin-block: .5rem 1rem; }
+.daily-practice span, .daily-sql-next span { color: var(--muted); font-size: .84rem; }
+.daily-group li:has(.daily-row-practice) { display: flex; align-items: center; }
+.daily-group li:has(.daily-row-practice) > a:first-child { flex: 1; min-width: 0; }
+.daily-group .daily-row-practice { white-space: nowrap; flex: none; min-height: 44px; padding-inline: .65rem; font-size: .82rem; }
+
+.daily-group li:has(.daily-row-practice) { border-top: 1px solid var(--line); }
+.daily-group li:has(.daily-row-practice) > a { border-top: 0; }
+.daily-result-count { color: var(--muted); margin-block: .05rem .8rem; font-size: .88rem; }

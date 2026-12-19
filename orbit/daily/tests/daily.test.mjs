@@ -223,6 +223,12 @@ test('pinned recommendation, paired practice, low exposure, exhaustion and clock
   assert.deepEqual(recommend({ cases: catalog, events: [], pins: {}, day: start }), pins[start]);
   const pair = recommend({ cases: catalog, events: [recent], pins, day: next });
   assert.deepEqual(pair, { id: '01-02', reason: 'practice', source: '01-01', focus: 'evidence' });
+  const corrected = { ...attempt(index.get('01-01'), start), at: recent.at + 1000 };
+  const afterCorrection = recommend({ cases: catalog, events: [recent, corrected], pins, day: next });
+  assert.notEqual(afterCorrection.reason, 'practice');
+  assert.notEqual(afterCorrection.id, '01-01');
+  const future = attempt(index.get('01-01'), '2026-12-22', false, false);
+  assert.deepEqual(recommend({ cases: catalog, events: [future], pins: {}, day: start }), pins[start]);
   const exhausted = catalog.filter(incident => incident.group === index.get('01-01').group)
     .map(incident => attempt(incident, start, false, true));
   assert.equal(recommend({ cases: catalog, events: exhausted, pins, day: next }).id, '02-01');

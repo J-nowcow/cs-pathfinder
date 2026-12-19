@@ -9,6 +9,11 @@ import {junctions,starts} from './concept-map.js';
 import {questions,groups as questionGroups,hasQuestion,connected,findQuestions,exactQuestions,relatedQuestions} from './pathfinder.js';
 import {base,publicState,privateState,publicOK,paramOK,caseOK,topicOK,hasId,append,records,archive,mergeArchive} from './journal.js';
 import {productName,mark,favicon,navSections,activeSection,labUrl,incidentDiagram} from './presentation.js';
+import {createPractice,parsePractice} from './practice.js';
+import readingEntries from './pathfinder-readings.json';
+import { localDay, mapTime, nextLocalMidnight, recapTitle } from './local-calendar.js';
+import { findReadingPoint, restoreReadingPoint } from './reading-position.js';
+const localReadings=Object.fromEntries(readingEntries.map(reading=>[reading.id,reading]));
 
 const $=(q,root=document)=>root.querySelector(q);
 const $$=(q,root=document)=>[...root.querySelectorAll(q)];
@@ -27,6 +32,14 @@ const historyRecords=()=>{try{return records();}catch{return [];}};
 let route,state,tab='design',showBoundary=false,mapFocus='',latest=null,payload=null,calcCache='',out=null;
 let playing=false,playAt=0,playFrom=0,animation,timer,archScene,noticeIncident=null;
 let composingQuestion=false;
+let dailySql;
+let observedDay = localDay(), dayTimer;
+const dailySearchKey='orbit.daily.search';
+const searchState=r=>({dailyQuery:r.dailyQuery??'',dailyGroup:r.dailyGroup??'',dailyFilter:r.dailyFilter??'',
+  position:r.position??0,dailyFocus:r.dailyFocus??null});
+const savedSearch=()=>safeRead(localStorage,dailySearchKey)??{};
+const progressRows=()=>[...daily.progress(),...(practice?.progress()??[])].sort((a,b)=>b.at-a.at);
+const resumeRow=()=>progressRows().find(row=>!row.done);
 const pageSize=24;
 const filterBy=(id,result,side)=>result[side].find(r=>r.id===id);
 const mainCase=()=>cases[state.caseId];
@@ -48,11 +61,16 @@ function record(kind,data){
 }
 function parseRoute(){
   const [name,id= '',encoded]=location.hash.replace(/^#\/?/,'').split('/');
+  if(practice && !location.hash && (location.protocol==='file:' || location.pathname==='/'
+    || location.pathname.endsWith('/Orbit-Practice.html') || location.search)) {
+    const parsed=parsePractice();
+    return parsed.view==='records'?{name:'map',id:''}:parsed;
+  }
   if(!location.hash&&hasDaily('01-01')) return {name:'today',id:''};
   if(!name||name==='first'||name==='shift') return {name:'first',id:''};
   if(name==='review'&&(!id||id==='closing'||id==='midnight'||hasId(id))) return {name,id};
   if(name==='today'||name==='daily-cases') return {name,id:''};
-  if(name==='daily') return {name,id};
+  if(name==='daily') return {name,id,dailySql:id==='02-06'&&encoded==='sql'};
   if(name==='questions'&&id&&!encoded){
     try { return {name,id:'',query:decodeURIComponent(id).slice(0,160),dailyExact:true}; }
     catch { return {name,id:''}; }
@@ -73,10 +91,16 @@ function parseRoute(){
 }
 function restored(r){
   const saved=history.state?.orbit===1 ? history.state : null;
-  if(saved?.name===r.name&&saved.id===r.id) return saved;
-  return {orbit:1,...r,position:r.name==='daily'&&hasDaily(r.id)?daily.draft(r.id).position:0,lab:r.name==='case'?payload??safeRead(sessionStorage,'orbit.paths.v1.draft.'+r.id)??base(r.id):null};
+  if(saved?.name===r.name&&saved.id===r.id
+    && (r.name!=='daily'||Boolean(saved.dailySql)===Boolean(r.dailySql))
+    && (r.name!=='practice'||saved.view===r.view&&saved.attempt===r.attempt&&saved.review===r.review&&saved.sql===r.sql&&saved.returnWhy===r.returnWhy
+      &&saved.backCase===r.backCase&&saved.backAttempt===r.backAttempt&&saved.backReview===r.backReview)) return saved;
+  return {orbit:1,...r,position:r.name==='daily'&&hasDaily(r.id)?daily.draft(r.id).position:0,
+    ...(r.name==='daily'&&hasDaily(r.id)?{readingPoint:daily.draft(r.id).readingPoint}:{}),
+    ...(r.name==='daily-cases'?savedSearch():{}),lab:r.name==='case'?payload??safeRead(sessionStorage,'orbit.paths.v1.draft.'+r.id)??base(r.id):null};
 }
 function replace(){
+  if(route.name==='daily-cases')safeSave(localStorage,dailySearchKey,searchState(route));
   if(route.name==='case'){
     route.lab=privateState(state);
     route.tab=tab; route.showBoundary=showBoundary; route.latest=latest;
@@ -84,23 +108,94 @@ function replace(){
   }
   history.replaceState(route,'',location.href);
 }
+function saveDailyPosition(here = route){
+  const id=daily.incidentId(here);
+  if(!id)return;
+  here.position=scrollY;
+  here.readingPoint=findReadingPoint(main);
+  here.dailyFooter=Boolean($('#daily-next')?.open);
+  here.dailyPairOpen=Boolean($('#daily-pair')?.open);
+  daily.view(id,{position:here.position,readingPoint:here.readingPoint});
+}
+function fixToday(here){
+  here.id=here.dailyPin.id;
+  here.name='daily';
+  here.fixedDay=here.dailyDay;
+  const address=new URL(location.href);
+  address.hash='/daily/'+here.id;
+  history.replaceState(here,'',address);
+}
+function parkToday(here){
+  saveDailyPosition(here);
+  fixToday(here);
+  main.dataset.page='daily';
+  $('#daily-day-label').textContent='이어서 푸는 사건';
+  const current=$('.nav [aria-current="page"]');
+  if(current?.dataset.nav==='today'){
+    current.removeAttribute('aria-current');
+    $('.nav [data-nav="daily-cases"]').setAttribute('aria-current','page');
+  }
+}
+function paintCalendar(){
+  const now=new Date();
+  for(const heading of $$('[data-recap-at]',main)){
+    const title=recapTitle(Number(heading.dataset.recapAt),now);
+    if(heading.textContent!==title)heading.textContent=title;
+  }
+  for(const stamp of $$('[data-local-at]',main)){
+    const label=mapTime(Number(stamp.dataset.localAt),now);
+    if(stamp.textContent!==label)stamp.textContent=label;
+  }
+  const notice=$('[data-today-update]',header);
+  if(notice){
+    notice.hidden=route.openDay===localDay(now)||route.name==='today';
+    const link=notice.parentElement;
+    if(notice.hidden)link.removeAttribute('aria-description');
+    else link.setAttribute('aria-description','새 날짜의 추천이 있어요.');
+  }
+}
+function watchDay(){
+  const now=new Date();
+  clearTimeout(dayTimer);
+  dayTimer=setTimeout(watchDay,Math.min(60_000,Math.max(25,nextLocalMidnight(now)-now.getTime()+25)));
+  const day=localDay(now);
+  if(day===observedDay)return;
+  observedDay=day;
+  if(route.name==='today'&&route.dailyDay&&route.dailyDay!==day){
+    if(route.dailyPin&&route.investigating)parkToday(route);
+    else {
+      const next={...route,dailyDay:null,dailyPin:null,dailyFocus:null,position:0,readingPoint:null,openDay:day};
+      applyRoute(next);
+      replace();
+    }
+  }
+  paintCalendar();
+}
 function applyRoute(next,focus=false){
+  dailySql?.close({restore:false});
+  if(route?.name==='practice') practice?.leave();
   if(noticeIncident&&noticeIncident!==daily.incidentId(next)) hideNotice();
   review.cancel();
   shift.stop();
   stop();
   route=next;
-  if(route.name==='today'&&!route.dailyDay){
+  route.openDay??=localDay();
+  if(route.name==='today'&&route.dailyDay!==localDay()&&route.dailyPin&&route.investigating)fixToday(route);
+  if(route.name==='today'&&route.dailyDay!==localDay()){
     void daily.today().then(({day,pin})=>{
       if(route!==next)return;
-      next.dailyDay=day;next.dailyPin=pin;
-      if(pin)next.position=daily.draft(pin.id).position;
+      if(day!==localDay()){applyRoute(next,focus);return;}
+      next.dailyDay=day;next.dailyPin=pin;next.openDay=day;
+      if(pin){
+        const saved=daily.draft(pin.id);
+        next.position=saved.position;
+        next.readingPoint=saved.readingPoint;
+      }
       applyRoute(next,focus);
       replace();
     });
     return;
   }
-  if(['daily','daily-cases'].includes(route.name))void daily.today();
   if(route.name==='case'){
     state=structuredClone({...base(route.id),...route.lab});
     tab=route.tab??'design'; showBoundary=route.showBoundary??false; latest=route.latest??null;
@@ -109,41 +204,65 @@ function applyRoute(next,focus=false){
   render();
   if(route.dailyFooter&&$('#daily-next')) $('#daily-next').open=true;
   if(route.dailyPairOpen&&$('#daily-pair')) $('#daily-pair').open=true;
-  window.scrollTo(0,route.position??0);
+  if(route.name!=='practice') restoreReadingPoint(main,route.position,route.readingPoint);
   const restoredRow=route.name==='questions'&&route.focusQuestion&&focusControl('[data-indexed="'+route.focusQuestion+'"]')
     ||route.name==='map'&&route.focusRecord&&focusControl(route.focusRecord);
   if(restoredRow){
     const rect=restoredRow.getBoundingClientRect();
     if(rect.top<0||rect.bottom>innerHeight)restoredRow.scrollIntoView({block:'nearest'});
   }
-  if(focus&&!restoredRow){
-    if(route.dailyFocus)focusControl(route.dailyFocus);
-    else main.focus({preventScroll:true});
+  if((focus||daily.incidentId(route))&&!restoredRow){
+    const priorId=daily.incidentId(route) && daily.draft(daily.incidentId(route)).focus;
+    const savedFocus=priorId && /^[a-z0-9-]+$/.test(priorId) ? '#'+priorId : null;
+    if(route.dailyFocus||savedFocus)focusControl(route.dailyFocus||savedFocus);
+    else if(route.name!=='practice')main.focus({preventScroll:true});
   }
+  if(route.dailySql&&practice){
+    const current=route;
+    dailySql??=globalThis.OrbitOrderSql.createOrderSqlLab();
+    dailySql.open({fromDaily:true,entry:current.id,...(current.dailySqlOpened?{}:{condition:0,page:0}),onClose(){
+      if(route!==current)return;
+      if(current.sqlFromLink)history.back();
+      else {
+        current.dailySql=false;
+        history.replaceState(current,'',href('daily',current.id));
+        focusControl('#daily-order-sql');
+      }
+    }});
+    current.dailySqlOpened=true;
+    replace();
+  }
+  paintCalendar();
 }
 function go(name,id='',extra={}){
+  if(route.name==='practice')practice?.pinCurrentUrl();
   route.position=window.scrollY;
   const incident=daily.incidentId(route);
   if(incident){
-    daily.position(incident,route.position);
-    route.dailyFooter=Boolean($('#daily-next')?.open);
-    route.dailyPairOpen=Boolean($('#daily-pair')?.open);
-    route.dailyFocus=extra.dailyReturn?.dailyFocus??null;
+    saveDailyPosition();
+    route.dailyFocus=extra.dailyReturn?.dailyFocus??route.dailyFocus??null;
   }
   replace();
-  const next={orbit:1,name,id,position:name==='daily'&&hasDaily(id)?daily.draft(id).position:0,...(route.shiftLinked&&name!=='first'?{shiftLinked:true}:{}),...extra};
+  const next={orbit:1,name,id,position:name==='daily'&&hasDaily(id)?daily.draft(id).position:0,...(route.shiftLinked&&name!=='first'?{shiftLinked:true}:{}),...(name==='daily'&&hasDaily(id)?{readingPoint:daily.draft(id).readingPoint}:{}),...(name==='daily-cases'?savedSearch():{}),...extra};
   if(name!=='review'&&name!=='first'&&(route.name==='review'||route.reviewReturn)) {
     next.reviewReturn=route.name==='review'?{id:route.id,position:route.position}:route.reviewReturn;
   }
   if(!['today','daily','daily-cases'].includes(name)&&route.dailyReturn&&!next.dailyReturn) next.dailyReturn=route.dailyReturn;
   if(name==='case'&&!next.lab) next.lab=safeRead(sessionStorage,'orbit.paths.v1.draft.'+id)??base(id);
-  history.pushState(next,'',href(name,next.dailyExact&&next.query?encodeURIComponent(next.query):id));
+  history.pushState(next,'',extra.address??href(name,(next.dailyExact&&next.query?encodeURIComponent(next.query):id)+(next.dailySql?'/sql':'')));
   applyRoute(next,true);
 }
 function tagHeader(){
   const current=activeSection(route.name);
-  header.innerHTML='<div class="top"><a href="'+href('first')+'" data-nav="first" class="brand">'+mark+esc(productName)+'</a><nav class="nav" aria-label="주 메뉴">'+navSections.map(([n,label])=>'<a href="'+href(n)+'" data-nav="'+n+'" '+(n===current?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>'
-    +'<a class="lab-link" href="'+labUrl(location.protocol)+'" target="_blank" rel="noopener noreferrer" aria-label="3D 실험실, 별도 실험을 새 탭에서 열기" title="별도 실험을 새 탭에서 열어요">3D 실험실 <small>새 탭</small><span aria-hidden="true">↗</span></a></div>';
+  const resume=practice&&resumeRow();
+  const nav=navSections.filter(([name])=>practice||name!=='practice');
+  header.classList.toggle('orbit-integrated',Boolean(practice));
+  header.innerHTML='<div class="top"><a href="'+(practice?esc(location.pathname):href('first'))+'" class="brand">'+mark+esc(productName)+'</a>'
+    +'<nav class="nav" aria-label="주 메뉴">'+nav.map(([name,label])=>'<a href="'+(name==='practice'?'?view=cases':href(name))+'"'
+      +(name==='practice'?'':' data-nav="'+name+'"')+(name===current?' aria-current="page"':'')+(name==='today'?' aria-label="오늘"':'')+'>'+label
+      +(name==='today'?'<small data-today-update hidden>새 추천</small>':'')+'</a>').join('')+'</nav>'
+    +(resume&&route.name!=='map'?'<a class="orbit-resume" href="'+esc(resume.href)+'" title="'+esc(resume.title)+'"><b>이어서 풀기</b><span>'+esc(resume.title)+'</span></a>'
+      :!practice?'<a class="lab-link" href="'+labUrl(location.protocol)+'" target="_blank" rel="noopener noreferrer">3D 실험실 <small>새 탭</small><span aria-hidden="true">↗</span></a>':'')+'</div>';
 }
 function result(){
   const k=JSON.stringify([state.caseId,state.p]);
@@ -426,7 +545,7 @@ function lab(){
   if(state.request!==trace.id&&state.request)notify('선택한 요청이 현재 조건에 없어요. 대신 연 요청은 '+labelRequest(c,trace)+'입니다.');
   state.request=trace.id;
   const transfer=state.from?historyRecords().find(r=>r.id===state.from):null;
-  return '<div class="crumb"><a href="'+href('cases')+'" data-nav="cases">사건</a><span aria-hidden="true">/</span><span>'+esc(c.area)+'</span>'+(transfer?.kind==='transfer'?'<span aria-hidden="true">/</span><span>'+esc(principles[transfer.data.id].name)+' 적용</span>':'')+(route.practice?link('← 질문으로 돌아가기','index-practice-return'):'')+(route.topicPractice?link('← 원리로 돌아가기','topic-practice-return'):'')+'</div>'
+  return '<div class="crumb"><a href="'+href('cases')+'" data-nav="cases">설계 실험</a><span aria-hidden="true">/</span><span>'+esc(c.area)+'</span>'+(transfer?.kind==='transfer'?'<span aria-hidden="true">/</span><span>'+esc(principles[transfer.data.id].name)+' 적용</span>':'')+(route.practice?link('← 질문으로 돌아가기','index-practice-return'):'')+(route.topicPractice?link('← 원리로 돌아가기','topic-practice-return'):'')+'</div>'
     +'<div class="intro"><h1>'+esc(c.title)+'</h1><p>'+esc(c.question)+'</p><p class="mission">'+esc(c.task)+'</p></div>'
     +counterexampleDetails(trace)+'<div class="bench" id="bench">'+tracePanel(trace,c)+inspector(c)+'</div>'+boundary(c)
     +'<section class="section"><details id="inputdetails"><summary>도착표와 모형 가정</summary><p>'+esc(c.assumptions)+'</p><p class="quiet">'+esc(c.source)+'</p>'+arrivalTable(c)+'</details>'
@@ -440,7 +559,7 @@ function catalog(){
     handoff:'연결 네 개를 나누는 방식에 따라 두 업무의 완료 시각이 달라집니다.',
     payment:'외부 승인을 기다리는 동안 주문 행 잠금이 유지됩니다.',
   };
-  return '<div class="intro"><h1>사건</h1><p><a href="#/first" data-nav="first">공연 예매부터 직접 다뤄 보기</a></p></div><ul class="caselist">'+Object.entries(cases).map(([id,c])=>
+  return '<div class="intro"><h1>설계 실험 5건</h1><p>같은 요청을 여러 설계로 흘려보내 차이를 비교해요.</p></div><ul class="caselist">'+Object.entries(cases).map(([id,c])=>
     '<li>'+branchLink(incidentDiagram(id)+'<span class="incident-copy"><small>'+esc(c.area)+'</small><strong>'+esc(c.title)+'</strong><span>'+esc(clues[id])+'</span></span>','case',id,'incident-row','data-nav="case:'+id+'"')+'</li>').join('')+'</ul>';
 }
 function conceptMap(){
@@ -552,12 +671,12 @@ function questionPreview(q){
   const bridge=connected[q.id];
   const pinned=isPinned(q);
   return '<div class="index-preview" id="question-preview"><div class="preview-heading"><p>'+(bridge?esc(cases[bridge.lab].area):'Pathfinder 원문')+'</p>'+link('미리보기 닫기','index-close')+'</div>'
-    +(bridge?'<p>'+esc(bridge.why)+'</p>':'')
-    +(bridge?'':relatedLinks(q.id,true))
+    +(localReadings[q.id]?localReading(q.id,true):bridge?'<p>'+esc(bridge.why)+'</p>':'')
+    +(bridge||localReadings[q.id]?'':relatedLinks(q.id,true))
     +'<div class="row">'+(bridge?button('이 조건으로 실험 열기','index-experiment','data-id="'+q.id+'"','primary'):'<a class="source-link" href="'+esc(q.url)+'" target="_blank" rel="noopener noreferrer">원문 열기 ↗ <small>새 탭 · 인터넷 필요</small></a>')
     +'<a class="linebutton" href="'+href('indexed',q.id)+'" data-do="index-detail" data-id="'+q.id+'">질문 상세</a>'
     +(pinned?'<span class="quiet">지도에 남긴 질문</span>':link('내 지도에 남기기','index-pin','data-id="'+q.id+'"'))+'</div>'
-    +(bridge?relatedLinks(q.id,true):'')+'</div>';
+    +(bridge&&!localReadings[q.id]?relatedLinks(q.id,true):'')+'</div>';
 }
 function questionIndex(){
   const originating=route.origin;
@@ -573,6 +692,21 @@ function questionIndex(){
     +(route.topic?'<details class="linked-questions"><summary>'+esc(principles[route.topic].name)+'에서 이어지는 질문</summary><ul class="question-list">'+Object.entries(connected).filter(([,c])=>c.topic===route.topic).map(([id])=>'<li>'+branchLink(esc(questions[id].title),'indexed',id,'question-row','data-do="index-detail" data-id="'+id+'"')+'</li>').join('')+'</ul></details>':'')
     +'<div id="index-list">'+indexResult(matched)+'</div></div>';
 }
+function localReading(id, preview=false){
+  const reading=localReadings[id];
+  if(!reading)return '';
+  return '<section class="pathfinder-local"><h2>어떤 원리인가요?</h2><p>'+esc(reading.answer)+'</p>'
+    +'<h3>별도 예시</h3><p>'+esc(reading.example)+'</p>'
+    +'<details><summary>예시 답 확인</summary><p>'+esc(reading.check)+'</p></details>'
+    +(preview?'':'<p><a href="'+esc(reading.url)+'" target="_blank" rel="noopener noreferrer">'+esc(reading.source)
+      +' ↗</a> <small>새 탭 · 인터넷 필요</small></p>')+'</section>';
+}
+function nextReading(id){
+  const next=localReadings[id]?.related;
+  if(!localReadings[next]||next===id||route.readingTrail?.includes(next))return '';
+  return '<section class="related-questions"><h3>이어서 볼 질문</h3>'+branchLink(esc(questions[next].title),'indexed',next,'',
+    'data-do="index-next" data-id="'+next+'"')+'</section>';
+}
 function indexedQuestion(){
   const q=questions[route.id], bridge=connected[route.id];
   const already=isPinned(q);
@@ -580,9 +714,12 @@ function indexedQuestion(){
   return '<div class="crumb">'+link('← 질문 목록','index-back')+(route.origin??route.sourceTopic?link('출발 조건으로 돌아가기','index-return'):'')+'</div>'
     +'<div class="intro"><h1>'+esc(q.title)+'</h1><p class="quiet">'+esc(q.category+context)+'</p></div>'
     +'<div class="article"><div class="story">'
-    +(bridge?'<p><strong>'+esc(bridge.why)+'</strong></p><p>'+esc(bridge.answer)+'</p><section class="index-trial"><h2>실험에서 확인하기</h2><p>'+esc(bridge.tryIt)+'</p><div class="row">'+button('이 조건으로 실험 열기','index-experiment','','primary')+link(principles[bridge.topic].name+' 살펴보기','index-principle')+'</div></section>'
-      +'<div class="row"><a href="'+esc(bridge.source)+'" target="_blank" rel="noopener noreferrer">이 설명의 기술 근거 ↗</a></div>':'')
-    +relatedLinks(q.id)
+    +localReading(q.id)
+    +(bridge?(localReadings[q.id]?'':'<p><strong>'+esc(bridge.why)+'</strong></p><p>'+esc(bridge.answer)+'</p>')
+      +'<section class="index-trial"><h2>실험에서 확인하기</h2><p>'+esc(bridge.tryIt)+'</p><div class="row">'+button('이 조건으로 실험 열기','index-experiment','','primary')+link(principles[bridge.topic].name+' 살펴보기','index-principle')+'</div></section>'
+      +(bridge.source===localReadings[q.id]?.url?'':'<div class="row"><a href="'+esc(bridge.source)
+        +'" target="_blank" rel="noopener noreferrer">실험의 기술 근거 ↗</a></div>'):'')
+    +(localReadings[q.id]?nextReading(q.id):relatedLinks(q.id))
     +'<p class="footer"><a href="'+esc(q.url)+'" target="_blank" rel="noopener noreferrer">Pathfinder 원문 열기 ↗</a> · 새 탭, 인터넷 필요</p></div>'
     +'<aside class="inspector"><h2>내 지도</h2><p>나중에 질문과 출발 조건을 다시 열 수 있어요.</p>'+button(already?'지도에 남긴 질문':'이 질문을 지도에 남기기','index-pin',already?'disabled':'')+'</aside></div>';
 }
@@ -600,7 +737,8 @@ function openIndexed(id){
   const viewed=route.preview?.id===id ? route.preview.viewEvent : recordIndexView(id);
   const fromList=route.name==='questions';
   if(fromList)route.focusQuestion=route.preview?.id??id;
-  go('indexed',id,{origin:route.origin,topic:route.topic,sourceTopic:route.sourceTopic,originTab:route.originTab,originScene:route.originScene,attempt:route.attempt,viewEvent:viewed,
+  const readingTrail=route.name==='indexed'?[...new Set([...(route.readingTrail??[]),route.id])]:[];
+  go('indexed',id,{origin:route.origin,topic:route.topic,sourceTopic:route.sourceTopic,originTab:route.originTab,originScene:route.originScene,attempt:route.attempt,viewEvent:viewed,readingTrail,
     fromList,index:fromList?{query:route.query,category:route.category,experiments:route.experiments,shown:route.shown,position:window.scrollY,focusQuestion:route.focusQuestion}:route.index});
 }
 function recordIndexView(id){
@@ -699,7 +837,12 @@ function routeTree(log,focus){
 }
 function mapPage(){
   const events=historyRecords();
-  const dailyLog=daily.map();
+  const investigations=progressRows();
+  const dailyLog=investigations.length?'<section class="section orbit-progress"><h2>조사와 판단</h2><ul class="journal">'
+    +investigations.map(row=>'<li><a href="'+esc(row.href)+'"><div><small>'+esc(row.type)+'</small><strong>'+esc(row.title)
+      +'</strong></div><span>'+(row.done?'복기':'이어서 풀기')+' <span aria-hidden="true">→</span></span></a>'
+      +(row.at?'<time datetime="'+new Date(row.at).toISOString()+'" data-local-at="'+row.at+'">'+esc(mapTime(row.at))+'</time>':'')
+      +'</li>').join('')+'</ul></section>':'';
   const log=events.filter(event=>!['review','daily-attempt'].includes(event.kind));
   const ids=(arr)=>[...new Set(arr)];
   const topics=ids(log.flatMap(r=>r.kind==='topic'||r.kind==='transfer'?[r.data.id]:r.kind==='question'?[r.data.parent,r.data.targetType==='principle'?r.data.target:null].filter(Boolean):r.data.topic?[r.data.topic]:r.data.topics??[]));
@@ -707,7 +850,7 @@ function mapPage(){
   const focus=mapFocus;
   const visible=focus?log.filter(r=>r.data.id===focus||r.data.origin?.caseId===focus||r.data.target===focus||r.data.caseId===focus||r.data.topics?.includes(focus)||r.data.parent===focus||r.data.topic===focus):log;
   const groups=[['출발한 사건',seen.map(id=>[id,cases[id]?.area])],['따라간 원리',topics.map(id=>[id,principles[id]?.name])],['판단한 사건',ids(log.filter(r=>r.kind==='decision').map(r=>r.data.caseId)).map(id=>[id,cases[id]?.area])]];
-  const empty='<p class="quiet">아직 기록이 없어요. 실험에서 원리를 열거나 예측과 판단을 저장하면 여기에 경로가 생깁니다.</p><a class="btn primary" href="#/first" data-nav="first">첫 사건 열기</a>';
+  const empty='<p class="quiet">아직 조사 기록이 없어요.</p><a class="btn primary" href="#/today" data-nav="today">오늘의 사건 열기</a>';
   const relations=visible.filter(r=>r.kind==='topic'||r.kind==='transfer'||r.kind==='question');
   const branchText=r=>r.data.id?principles[r.data.id].name:r.data.text;
   const destination=r=>r.kind==='question'&&r.data.targetType==='principle'?principles[r.data.target].name:cases[r.data.target]?.area;
@@ -747,7 +890,8 @@ function mapPage(){
   const decisions=recent.filter(r=>r.kind==='decision');
   const other=recent.filter(r=>r.kind!=='decision');
   return '<div class="map-page"><div class="page-heading"><h1>내 지도</h1><div class="row">'
-    +link('기록 내보내기','export')+link('기록 가져오기','import')+'</div></div>'+reviewMap(events)+dailyLog
+    +link('기록 내보내기','export')+link('기록 가져오기','import')+'</div></div>'
+    +dailyLog+reviewMap(events)
     +(log.length?(decisions.length?'<section class="decision-records"><h2>내 판단</h2><ul class="journal">'+decisions.map(eventRow).join('')+'</ul></section>':'')
       +'<section class="section mapframe"><h2>질문과 판단의 연결</h2>'+routeTree(log,focus)+'<details class="map-index"><summary>사건이나 원리로 좁혀 보기</summary><div class="maplane">'+groups.map(([title,entries])=>'<div><h3>'+title+'</h3>'+entries.filter(([,label])=>label).map(([id,label])=>button(label,'map-focus','data-id="'+id+'" aria-pressed="'+pressed(focus,id)+'"',focus===id?'chosen':'')).join('')+'</div>').join('')+'</div>'
       +(focus?link('전체 경로 보기','map-focus','data-id=""'):'')+'</details>'
@@ -777,10 +921,16 @@ const shift=createShift(main,{record,notify,explore(topic,origin){
     go('principle',topic,{...extra,topicEvent:event?.id??null});
   }
 }});
+const practice=typeof __ORBIT_PRACTICE__ !== 'undefined' && __ORBIT_PRACTICE__ ? createPractice(main,header,notify,mark) : null;
 const review=createReview(main,{records:historyRecords,record,notify});
-const daily=createDaily({records:historyRecords,record,notify,repaint,current:()=>route,connect(related,action){
-  const dailyReturn={name:route.name,id:route.id,dailyDay:route.dailyDay,dailyPin:route.dailyPin,position:window.scrollY,
-    dailyFooter:Boolean($('#daily-next')?.open),dailyPairOpen:Boolean($('#daily-pair')?.open),dailyFocus:'[data-daily="'+action+'"]'};
+const daily=createDaily({records:historyRecords,record,notify,repaint,current:()=>route,markWork(here){
+  if(here.name==='today'&&!here.investigating){
+    here.investigating=true;
+    replace();
+  }
+},connect(related,action){
+  const dailyReturn={name:route.name,id:route.id,dailyDay:route.dailyDay,dailyPin:route.dailyPin,investigating:route.investigating,fixedDay:route.fixedDay,position:window.scrollY,readingPoint:findReadingPoint(main),
+    searchReturn:route.searchReturn,dailyFooter:Boolean($('#daily-next')?.open),dailyPairOpen:Boolean($('#daily-pair')?.open),dailyFocus:'[data-daily="'+action+'"]'};
   const extra={dailyReturn,query:related.query,dailyExact:related.name==='questions'};
   if(related.name==='indexed'){
     extra.viewEvent=recordIndexView(related.id);
@@ -793,16 +943,32 @@ const daily=createDaily({records:historyRecords,record,notify,repaint,current:()
 function render(){
   shift.closeStage();
   main.dataset.page=route.name;
+  header.dataset.edition=route.name==='practice'?'practice':'';
+  header.dataset.scene='';
   tagHeader();
+  if(route.name==='practice'){
+    practice.open(route);
+    if(route.basicReturn)main.insertAdjacentHTML('afterbegin','<p class="shift-return"><a data-do="basic-return" href="'+
+      (route.basicReturn.name==='daily-cases'?href('daily-cases'):href(route.basicReturn.name,route.basicReturn.id))+'">← '+
+      (route.basicReturn.name==='daily-cases'?'검색 결과로':'기본 사건으로 돌아가기')+'</a></p>');
+    return;
+  }
   if(route.name==='review') review.open(route.id);
   main.innerHTML=['today','daily'].includes(route.name)?daily.caseView(route):route.name==='daily-cases'?daily.collection(route):route.name==='review'?review.markup():route.name==='first'?shift.markup():route.name==='case'?lab():route.name==='principle'?reading():route.name==='map'?mapPage():route.name==='questions'?questionIndex():route.name==='indexed'?indexedQuestion():route.name==='library'?conceptMap():catalog(route.name);
   if(route.shiftLinked&&route.name!=='first') main.insertAdjacentHTML('afterbegin',
     '<p class="shift-return"><a href="#/first" data-nav="first">← '+shift.resumeText()+'</a></p>');
   if(route.reviewReturn) main.insertAdjacentHTML('afterbegin',
     '<p class="shift-return"><a href="'+href('review',route.reviewReturn.id)+'" data-nav="review:'+route.reviewReturn.id+'">← AI 설계 검토로 돌아가기</a></p>');
-  if(route.dailyReturn) main.insertAdjacentHTML('afterbegin',
-    '<p class="shift-return daily-return"><a data-do="daily-return" href="'+href(route.dailyReturn.name,route.dailyReturn.id)+'">← 가상 사건으로 돌아가기</a></p>');
-  document.title=(route.name==='today'||route.name==='daily'?daily.title(route)??'오늘의 사건':route.name==='daily-cases'?'가상 사건 탐색':route.name==='review'?'AI 설계 검토':route.name==='first'?'사건 대응':route.name==='case'?cases[route.id].title:route.name==='principle'?principles[route.id].name:route.name==='indexed'?questions[route.id].title:navSections.find(([name])=>name===route.name)[1])+' · '+productName;
+  if(location.search.includes('why=return')||location.search.includes('return=practice')){
+    const back=new URL(location.href);back.hash='';back.searchParams.delete('return');
+    main.insertAdjacentHTML('afterbegin','<p class="shift-return"><a href="'+esc(back.href)+'">← 원래 실전으로 돌아가기</a></p>');
+  }
+  if(route.dailyReturn){
+    const title=daily.title(route.dailyReturn);
+    main.insertAdjacentHTML('afterbegin','<p class="shift-return daily-return"><a data-do="daily-return" href="'+
+      href(route.dailyReturn.name,route.dailyReturn.id)+'">← '+esc(title?title+' · 돌아가기':'가상 사건으로 돌아가기')+'</a></p>');
+  }
+  document.title=(route.name==='today'||route.name==='daily'?daily.title(route)??'오늘의 사건':route.name==='daily-cases'?'사건 검색':route.name==='cases'?'설계 실험':route.name==='review'?'AI 설계 검토':route.name==='first'?'사건 대응':route.name==='case'?cases[route.id].title:route.name==='principle'?principles[route.id].name:route.name==='indexed'?questions[route.id].title:navSections.find(([name])=>name===route.name)[1])+' · '+productName;
   if(route.name==='case'){paintResources();updateStructure();}
   if(route.name==='first')shift.paint();
   if(route.name==='review')review.paint();
@@ -969,6 +1135,14 @@ document.addEventListener('click',async e=>{
     const [name,id]=a.dataset.nav.split(':');
     if(name==='first'&&route.name==='first') window.scrollTo(0,0);
     else if(name==='first'&&route.shiftLinked&&route.originScene?.shift) returnToCase();
+    else if(name==='daily-cases'){
+      if(route.name==='daily-cases')$('#daily-search').focus();
+      else go(name,'',route.searchReturn??{});
+    }
+    else if(name==='daily'&&route.name==='daily-cases'){
+      route.dailyFocus='#daily-case-'+id;
+      go(name,id,{searchReturn:searchState({...route,position:window.scrollY})});
+    }
     else if(name==='principle') enterTopic(id);
     else if(name==='questions'&&route.name==='indexed') returnToIndex();
     else if(name==='questions'&&route.name==='questions') {
@@ -990,10 +1164,29 @@ document.addEventListener('click',async e=>{
   }
   try{
     switch(action){
+      case 'basic-return':
+        e.preventDefault();history.back();break;
+      case 'daily-practice':{
+        if(!practice||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)break;
+        e.preventDefault();
+        route.dailyFocus='#'+target.id;
+        const address=new URL(target.href);
+        const link=parsePractice(address.search);
+        go('practice',link.id,{...link,address:address.href,basicReturn:{name:route.name,id:route.id}});
+        break;
+      }
+      case 'daily-sql':
+        if(!practice||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)break;
+        e.preventDefault();
+        route.dailyFocus='#daily-order-sql';
+        go('daily','02-06',{...route,name:'daily',id:'02-06',dailySql:true,sqlFromLink:true,position:scrollY});
+        break;
       case 'daily-return':{
         e.preventDefault();
         const source=route.dailyReturn;
-        if(source)go(source.name,source.id,source);
+        if(source?.name==='today'&&source.dailyDay!==localDay()&&source.dailyPin){
+          go('daily',source.dailyPin.id,{...source,name:'daily',id:source.dailyPin.id,fixedDay:source.dailyDay,openDay:source.dailyDay});
+        }else if(source)go(source.name,source.id,source);
         break;
       }
       case 'counterexample':{
@@ -1231,7 +1424,7 @@ document.addEventListener('click',async e=>{
         break;
       }
       case 'export-situation':download(JSON.stringify({format:'orbit-situation/1',situation:publicState(state)},null,2),'Orbit-실험-조건.json');break;
-      case 'export':download();break;
+      case 'export':download(practice?.exportText()??archive());break;
       case 'import':$('#import').click();break;
     }
   }catch(err){notify(err.message);}
@@ -1291,7 +1484,7 @@ document.addEventListener('change',async e=>{
     const f=t.files?.[0];
     try{
       if(!f) return;
-      if(f.size>2_000_000) throw new Error('JSON 파일은 2MB까지 가져올 수 있어요.');
+      if(f.size>(practice?15_000_000:2_000_000)) throw new Error('기록 파일이 너무 커요.');
       const raw=await f.text();
       let decoded;
       try{decoded=JSON.parse(raw);}catch{/* Let the archive validator describe invalid JSON. */}
@@ -1303,9 +1496,11 @@ document.addEventListener('change',async e=>{
         go('case',lab.caseId,{lab});
         notify('공유받은 실험 조건을 열었어요.');
       } else {
-        const load=()=>mergeArchive(raw);
-        const n=navigator.locks?await navigator.locks.request('orbit.paths.archive',load):load();
-        render();notify(n?n+'건을 가져왔어요.':'이미 가진 기록이에요.');
+        const load=()=>practice?practice.importText(raw):{legacy:mergeArchive(raw)};
+        const result=navigator.locks?await navigator.locks.request('orbit.paths.archive',load):load();
+        const n=(result.practice??0)+(result.legacy??0)+(result.encore??0)+(result.daily??0);
+        if(route.name==='map')render();
+        notify(n?n+'건을 가져왔어요.':'이미 가진 기록이에요.');
       }
     }catch(err){notify(err.message);}finally{t.value='';}
     return;
@@ -1329,7 +1524,7 @@ document.addEventListener('change',async e=>{
 });
 window.addEventListener('popstate',()=>{
   const incident=daily.incidentId(route);
-  if(incident)daily.position(incident,scrollY);
+  if(incident)saveDailyPosition();
   const next=restored(parseRoute());
   if(route.name==='questions'&&route.preview&&next.name==='questions'&&!next.preview){
     const {query,category,experiments,shown,focusQuestion}=route;
@@ -1340,7 +1535,7 @@ window.addEventListener('popstate',()=>{
 });
 window.addEventListener('hashchange',()=>{
   const next=parseRoute();
-  if(route.name!==next.name||route.id!==next.id) applyRoute(restored(next));
+  if(route.name!==next.name||route.id!==next.id||Boolean(route.dailySql)!==Boolean(next.dailySql)) applyRoute(restored(next),true);
   payload=null;
 });
 window.addEventListener('storage',e=>{
@@ -1355,30 +1550,30 @@ window.addEventListener('scroll',()=>{
   dailyScroll=setTimeout(()=>{
     if(route!==here)return;
     route.position=scrollY;
-    if(incident){
-      daily.position(incident,route.position);
-      route.dailyFooter=Boolean($('#daily-next')?.open);
-      route.dailyPairOpen=Boolean($('#daily-pair')?.open);
-    }
+    if(incident)saveDailyPosition();
     replace();
   },120);
 },{passive:true});
 window.addEventListener('pagehide',()=>{
   review.cancel();shift.stop();
+  if(route?.name==='practice') practice?.leave();
   if(route){
     route.position=scrollY;
     const incident=daily.incidentId(route);
-    if(incident){
-      daily.position(incident,route.position);
-      route.dailyFooter=Boolean($('#daily-next')?.open);
-      route.dailyPairOpen=Boolean($('#daily-pair')?.open);
-    }
+    if(incident)saveDailyPosition();
     replace();
   }
 });
+document.addEventListener('focusin', e=>{
+  const id=daily.incidentId(route);
+  if(id&&main.contains(e.target)&&/^daily-[a-z0-9-]+$/.test(e.target.id))daily.view(id,{focus:e.target.id});
+});
+for(const event of ['focus','pageshow'])window.addEventListener(event,watchDay);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchDay();});
 const initial=restored(parseRoute());
 history.scrollRestoration='manual';
 $('#app-icon').href=favicon;
-applyRoute(initial);
+applyRoute(initial,Boolean(initial.dailyFocus||daily.incidentId(initial)));
 replace();
+watchDay();
 payload=null;
