@@ -1,6 +1,6 @@
 # 질문 목록
 
-지금까지 올라온 질문 436개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
+지금까지 올라온 질문 437개. 서비스에서는 [카테고리별 질문](https://cs-pathfinder.vercel.app/questions)으로 볼 수 있다.
 
 이 파일은 발행 워크플로가 자동으로 다시 쓴다. 손으로 고치면 다음 발행에 덮인다.
 
@@ -167,6 +167,7 @@
 - [async await는 Promise보다 왜 가독성이 높은가?](https://cs-pathfinder.vercel.app/q/b0eba5b9-b409-4e3f-be09-397221fd7f88) — 2026-11-16
 - [객체를 복사할 때 얕은 복사와 깊은 복사는 언제 구분하는가?](https://cs-pathfinder.vercel.app/q/2e53781a-0a7c-43d5-8ac4-fcb31eec78df) — 2026-11-26
 - [스트림 API에서 지연 평가를 쓰면 무엇을 얻는가?](https://cs-pathfinder.vercel.app/q/d4db20ce-4fd7-40d4-b7ea-f4d4ccc0e1ee) — 2026-12-09
+- [타입스크립트에서 타입 가드는 언제 쓰는가?](https://cs-pathfinder.vercel.app/q/bac4287f-94c8-438e-90f1-1b13a8a0acf1) — 2026-12-24
 
 ## 운영체제
 
