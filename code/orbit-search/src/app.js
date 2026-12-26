@@ -11,7 +11,8 @@ const path = (value = '') => {
   return hash === undefined ? target : target + '#' + hash;
 };
 const art = Object.fromEntries(
-  ['companion-read', 'hero', 'icon-tail', 'objects', 'portrait', 'sky', 'star-touch'].map(
+  ['companion-read', 'loop-discovery', 'loop-focus', 'loop-success',
+    'hero', 'icon-tail', 'objects', 'portrait', 'sky'].map(
     (name) => [name, 'assets/' + name + '.webp'],
   ),
 );
@@ -180,6 +181,7 @@ const wave = '<svg class="wave" viewBox="0 0 1536 54" preserveAspectRatio="none"
 let view;
 let state;
 let previous;
+let face = 'focus';
 let draft = '';
 let evidenceOpen = false;
 let notice = '';
@@ -189,7 +191,7 @@ function header(page, answer = false) {
   const active = page === 'learn' ? 'home' : page;
   return '<header class="topbar dark ' + (answer ? 'answer-top' : '') + '">' +
     '<a class="brand" href="' + path() + '" aria-label="Orbit 홈">' + picture('icon-tail') + '<span>Orbit</span></a>' +
-    (answer ? picture('sky', 'scene-art answer-sky') + picture('star-touch', 'answer-flight') : '') +
+    (answer ? picture('sky', 'scene-art answer-sky') + picture(faceArt[face], 'answer-flight') : '') +
     '<nav class="nav" aria-label="주 메뉴">' + Object.entries(nav).map(([key, label]) =>
       '<a' + (key === 'stars' ? ' data-js' : '') + ' href="' + path(key === 'stars' ? 'private/#stars' : key === 'home' ? '' : '#map') + '"' + (active === key ? ' aria-current="' + (answer ? 'location' : 'page') + '"' : '') + '>' + label + '</a>',
     ).join('') + '</nav></header>';
@@ -266,6 +268,7 @@ function sync(focus = false) {
   removal = null;
   evidenceOpen = false;
   previous = null;
+  face = 'focus';
   state = null;
   if (view.page === 'learn') {
     const stored = view.saved && readStars().entries.find((entry) => entry.topic === view.topic && entry.question === view.question);
@@ -352,6 +355,29 @@ function gitExperiment() {
     '<li><code>main</code>은 계속 <code>C1</code>을 가리켜요. <code>C1</code> 같은 표시는 이 예에서 커밋을 구별하기 위해 붙인 이름이에요.</li></ol>');
 }
 const experiments = { rag: ragExperiment, cache: cacheExperiment, git: gitExperiment };
+const faceArt = { focus: 'loop-focus', discovery: 'loop-discovery', success: 'loop-success' };
+const portrait = (name, cssClass) => '<span class="loop-portrait ' + cssClass + '">' + picture(name) + '</span>';
+const experiment = (topic) => portrait(faceArt[face], 'experiment-reader') + experiments[topic]();
+
+function updateAnswerFace() {
+  app.querySelector('.answer-flight').src = path(art[faceArt[face]]);
+  app.querySelector('.save-face')?.remove();
+}
+
+function clearFace() {
+  if (face === 'focus') return;
+  face = 'focus';
+  if (view.page !== 'learn') return;
+  app.querySelector('.experiment-reader img').src = path(art[faceArt.focus]);
+  updateAnswerFace();
+}
+
+function foundNewResult(topic, action, next) {
+  if (topic === 'rag') return action === 'index' && next.indexed !== state.indexed;
+  if (topic === 'cache') return action === 'request' && next.stored !== state.stored;
+  return action === 'commit';
+}
+
 function commonActions() {
   return button('reset', '초기화', 'control light', JSON.stringify(state) === JSON.stringify(initialState(view.topic))) +
     button('previous', '이전 조건 복원', 'control light', previous === null);
@@ -371,11 +397,12 @@ function answer() {
     '<div class="source-row"><a class="text-link" href="' + (note.url ?? item.url) + '" target="_blank" rel="noopener noreferrer">' + escape(note.source ?? item.source) + ' ' + glyph('external') +
     '<span class="sr-only"> (새 탭)</span></a>' +
     (notice ? '<p class="save-notice">' + notice + '</p>' : '') + '</div>' +
-    button('save', glyph('star') + ' ' + savedLabel, 'control save' + (saved ? ' is-saved' : '')) + '</div>' +
+    button('save', glyph('star') + ' ' + savedLabel + (face === 'success' ? portrait(faceArt.success, 'save-face') : ''),
+      'control save' + (saved ? ' is-saved' : '')) + '</div>' +
     '<section class="answer-notes" aria-labelledby="principle"><h2 id="principle">어떻게 작동하나요?</h2><p>' +
     escape(note.principle) + '</p><p><strong>예시</strong> ' + escape(note.example) + '</p>' +
     '<p><strong>실험에서 확인하기</strong> ' + escape(note.steps) + '</p></section>' +
-    '<section class="experiment">' + picture('companion-read', 'reader experiment-reader') + experiments[topic]() + '</section>' +
+    '<section class="experiment">' + experiment(topic) + '</section>' +
     '<a class="related-link" href="' + answerURL(topic, related.id) + '">' + related.text + ' ' + glyph('arrow') + '</a></main>';
 }
 
@@ -454,9 +481,15 @@ function focusAction(action, fallback = '#content') {
 }
 function save() {
   const storage = readStars();
+  face = 'focus';
   try {
     if (!storage.available) throw new Error('Unavailable storage');
-    localStorage.setItem(storageKey, JSON.stringify(updateEntry(storage.entries, view.topic, view.question, state)));
+    const { topic, question } = view;
+    const saved = storage.entries.find((entry) => entry.topic === topic && entry.question === question);
+    if (JSON.stringify(saved?.state) !== JSON.stringify(state)) {
+      localStorage.setItem(storageKey, JSON.stringify(updateEntry(storage.entries, topic, question, state)));
+      face = 'success';
+    }
     notice = '조건을 담았어요. <a href="' + path('private/#stars/') + view.topic + '">내 별자리에서 보기 ' + glyph('arrow') + '</a>';
     announce('이 브라우저에 실험 조건을 담았어요.');
   } catch {
@@ -488,7 +521,11 @@ function experimentAction(action) {
   if (action === 'previous') next = previous;
   else if (action === 'reset') next = initialState(view.topic);
   else next = changeState(view.topic, state, action);
-  if (!next || JSON.stringify(next) === JSON.stringify(state)) return;
+  if (!next || JSON.stringify(next) === JSON.stringify(state)) {
+    clearFace();
+    return;
+  }
+  face = foundNewResult(view.topic, action, next) ? 'discovery' : 'focus';
   previous = state;
   state = next;
   const status = {
@@ -497,7 +534,8 @@ function experimentAction(action) {
     git: () => 'main이 가리키는 커밋은 C1입니다. feature가 가리키는 커밋은 C' + (state.commits + 1) + '입니다.',
   };
   announce(status[view.topic]());
-  document.querySelector('.experiment').innerHTML = picture('companion-read', 'reader experiment-reader') + experiments[view.topic]();
+  document.querySelector('.experiment').innerHTML = experiment(view.topic);
+  updateAnswerFace();
   const saveButton = app.querySelector('[data-action="save"].is-saved');
   if (saveButton) {
     const saved = readStars().entries.find((entry) => entry.topic === view.topic && entry.question === view.question);
@@ -512,6 +550,7 @@ export function staticBody(prefix, topic, question) {
   view = { page: 'learn', topic, question, saved: false };
   state = initialState(topic);
   previous = null;
+  face = 'focus';
   return answer();
 }
 
@@ -535,8 +574,12 @@ export function start() {
     document.querySelector('#content').focus();
   });
   addEventListener('hashchange', () => sync(true));
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) clearFace();
+  });
 
   app.addEventListener('click', (event) => {
+    if (view.page === 'learn' && event.target.closest('.evidence summary')) clearFace();
     const target = event.target.closest('[data-action]');
     if (!target || target.disabled) return;
     const action = target.dataset.action;

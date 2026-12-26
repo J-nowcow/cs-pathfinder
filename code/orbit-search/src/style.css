@@ -153,6 +153,9 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
 .cache-rig .sheet .control { margin-top: 10px; text-align: left; }
 .counter { font-weight: 790; color: var(--ink); }
 .reader { display: block; object-fit: contain; pointer-events: none; }
+.loop-portrait { display: block; pointer-events: none; }
+.loop-portrait img { display: block; width: 100%; }
+.save-face { display: none; }
 .experiment-reader { position: absolute; width: clamp(100px, 16vw, 250px); height: auto; top: clamp(16px, 2.5vw, 43px); right: clamp(16px, 4.2vw, 75px); z-index: -1; }
 .experiment:has(.cache-rig, .git-rig) .experiment-reader { width: clamp(80px, 9vw, 145px); top: 12px; right: 25px; }
 .experiment-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: clamp(8px, 1vw, 17px); }
@@ -257,7 +260,6 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
   .direct-answer { margin-top: 8px; }
   .experiment { margin-right: 4px; border-radius: 17px; }
   .experiment::before { inset: 5px -3px -2px 4px; box-shadow: 4px 6px 0 #e4e0f6; }
-  .experiment-reader, .experiment:has(.cache-rig, .git-rig) .experiment-reader { width: min(16vw, 92px); right: 12px; top: auto; bottom: 13px; opacity: .95; }
   .experiment h2 { max-width: none; }
   .rig { grid-template-columns: minmax(0, 1fr); }
   .rag-rig { gap: 5px; margin: 0 0 6px; }
@@ -265,11 +267,6 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
   .flow > .glyph { margin: 0 0 0 4px; width: 22px; transform: rotate(90deg); }
   .prompt-bubble { margin-bottom: 10px; }
   .sheet { padding: 12px; border-radius: 15px; }
-  .evidence, .evidence ol { padding-right: min(16vw, 94px); }
-  .evidence ol { padding-right: 0; }
-  .evidence[open] { padding-right: 0; }
-  .experiment:has(.evidence[open]) .experiment-reader { display: none; }
-  .experiment-actions { padding-right: min(13vw, 79px); }
   .chart-content { grid-template-columns: minmax(0, 1fr); padding: 23px var(--gutter) 56px; gap: 10px; }
   .chart .topbar { margin-inline: var(--gutter); }
   .star-field { --star-size: clamp(54px, 15vw, 94px); height: clamp(137px, 44vw, 210px); margin-top: 0; }
@@ -290,7 +287,7 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
 .answer-intro .direct-answer { grid-column: 1 / -1; margin-top: clamp(8px, .85vw, 14px); font-weight: 510; grid-row: 3; }
 .answer-intro .source-row { grid-column: 1 / -1; grid-row: 4; }
 .answer-intro .save { grid-column: 2; grid-row: 2; justify-self: end; }
-.answer-flight { width: min(24.15vw, 391px); transform: translate(-45%, -51%); }
+.answer-flight { width: min(24.15vw, 391px); max-height: 95%; object-fit: contain; transform: translate(-45%, -51%); }
 .answer-sky { object-position: center 87%; }
 .flow > .glyph { display: none; }
 .flow-arrow { display: block; width: 100%; height: 21px; margin-top: 3px; fill: none; stroke: currentColor; stroke-width: 1.8px; stroke-linejoin: round; }
@@ -306,7 +303,15 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
   .answer-intro .home-link { grid-column: 1; }
   .answer-intro h1 { grid-column: 1 / -1; margin-top: 8px; }
   .answer-intro .save { grid-row: 1; grid-column: 2; font-size: 13px; }
-  .experiment-reader, .experiment:has(.cache-rig, .git-rig) .experiment-reader { width: min(13vw, 79px); top: auto; bottom: 9px; }
+  .loop-portrait { position: relative; flex: none; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+  .loop-portrait img { position: absolute; width: 220%; max-width: none; left: -32%; top: -7%; }
+  .experiment-reader, .experiment:has(.cache-rig, .git-rig) .experiment-reader {
+    position: absolute; width: 78px; top: auto; bottom: 9px; right: 12px;
+  }
+  .evidence:not([open]) { display: grid; align-content: center; min-height: 78px; padding-right: 80px; }
+  .experiment:has(.evidence[open]) .experiment-reader { display: none; }
+  .save-face { display: block; width: 54px; }
+  .control.save:has(.save-face) { padding-block: 4px; }
   .flow > .glyph { display: block; }
   .flow-arrow { display: none; }
   .search { height: clamp(52px, 11vw, 66px); }
