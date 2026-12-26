@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "tsx scripts/verify-library-rollout.ts && next build",
+    "dev": "node orbit-search/build.js --service && next dev",
+    "build": "node orbit-search/build.js --service && tsx scripts/verify-library-rollout.ts && next build",
     "start": "next start",
     "typecheck": "rm -rf .next/dev/types && tsc --noEmit",
     "build:relations": "tsx scripts/build-relations.ts",

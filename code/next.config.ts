@@ -1,4 +1,7 @@
 import type { NextConfig } from 'next'
+import orbitRoutes from './orbit-search/routes.json'
+
+const orbitPages = [...orbitRoutes, '/orbit/private']
 
 const nextConfig: NextConfig = {
   /*
@@ -12,7 +15,24 @@ const nextConfig: NextConfig = {
     return [
       { source: '/learn', destination: '/', permanent: true },
       { source: '/pmp/:path*', destination: '/learn/pmp', permanent: false },
+      ...orbitPages.map((path) => ({
+        source: `${path}/index.html`,
+        destination: path,
+        permanent: true,
+      })),
     ]
+  },
+  async rewrites() {
+    return orbitPages.map((path) => ({
+      source: path,
+      destination: `${path}/index.html`,
+    }))
+  },
+  async headers() {
+    return [{
+      source: '/orbit/private',
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    }]
   },
 }
 

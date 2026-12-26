@@ -1,6 +1,5 @@
 import { learningMetadata } from '@/lib/seo/learning'
 import { LearningSeo } from '@/components/library/LearningSeo'
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { StudyDesk } from '@/components/library/StudyDesk'
 import { LearningAreas } from '@/components/LearningAreas'
@@ -34,6 +33,13 @@ export default function LearningPage() {
           <p>GitHub 공개 사례를 읽고 개발자·프로젝트 PM·제품 PM의 관점으로 판단을 연습해 보세요.</p>
         </div>
         <Link href="/learn/cases" prefetch={false}>사례 연습 시작하기 →</Link>
+      </section>
+      <section className="desk-home-return" aria-labelledby="home-orbit-heading">
+        <div>
+          <h2 id="home-orbit-heading">Orbit 체험판</h2>
+          <p>RAG, HTTP 캐시, Git 브랜치의 예시 질문을 읽고 로그인 없이 실험해 보세요.</p>
+        </div>
+        <a href="/orbit">Orbit 공개 체험판 열기 →</a>
       </section>
       <section className="desk-home-return" aria-labelledby="home-return-heading">
         <div>

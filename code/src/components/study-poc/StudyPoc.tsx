@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { DB_LESSON_ANSWER, DB_LESSON_TITLE } from './lesson-copy'
 import { ConnectedLearningFlow } from './ConnectedLearningFlow'
 import { ACTIVITIES, WORKSPACE_KEY, validateProposal, type ActivityId, type ExperimentParams, type Proposal, type Session, type Workspace } from '@/lib/study-poc/contract'
 import { createSession, emptyWorkspace, simulateQueue, submitAttempt, updateSession, type SessionPatch } from '@/lib/study-poc/model'
@@ -244,7 +245,7 @@ export function StudyPoc({ publicLesson = false }: { publicLesson?: boolean }) {
   const nextActivity = position < order.length - 1 ? order[position + 1] : null
   const notes = activity === 'check' || activity === 'reflect' ? editor : <details className="sp-optional"><summary>메모 남기기</summary>{editor}</details>
 
-  return <div className="study-poc">
+  return <div className="study-poc" data-db-lesson-interactive={publicLesson || undefined}>
     <a className="sp-skip" href="#sp-activity">학습 내용으로 건너뛰기</a>
     <header className="sp-top"><a href="/" className="sp-brand">CS 길라잡이</a><nav className="sp-public-nav" aria-label="학습 메뉴">{publicLesson ? <><a href="/#desk-shelf-title">공부 자료</a><a href="/learn/library">내 서재</a></> : <span className="sp-mode">커넥션 풀</span>}</nav></header>
     <div className="sp-shell">
@@ -252,12 +253,13 @@ export function StudyPoc({ publicLesson = false }: { publicLesson?: boolean }) {
       {session && !showStart && !showIntro && activity !== 'explain' && <button type="button" className="sp-text-button sp-intro-entry" onClick={() => { setShowIntro(true); focusNext.current = true }}>DB 연결 처음 보기</button>}
       <main className="sp-main" id="sp-activity" data-activity={session && !showStart && !showIntro ? activity : 'start'}>
         {storageMessage && <p className="sp-warning" role="alert">{storageMessage}</p>}
-        {!workspace ? <p role="status">저장된 학습을 불러오는 중입니다.</p> : showIntro ? <>
-          <h1 className="sp-title" ref={heading} tabIndex={-1}>DB 연결부터 살펴보기</h1>
+        {!workspace && !publicLesson ? <p role="status">저장된 학습을 불러오는 중입니다.</p> : showIntro ? <>
+          <h1 className="sp-title" ref={heading} tabIndex={-1}>{DB_LESSON_TITLE}</h1>
           <ConnectedLearningFlow key={`revisit-${session?.id}`} />
           <button type="button" className="sp-secondary" onClick={() => { setShowIntro(false); focusNext.current = true }}>하던 학습으로 돌아가기</button>
         </> : !session || showStart ? <>
-          <h1 className="sp-title" ref={heading} tabIndex={-1}>DB 연결부터 살펴보기</h1>
+          <h1 className="sp-title" ref={heading} tabIndex={-1}>{DB_LESSON_TITLE}</h1>
+          {publicLesson && <p>{DB_LESSON_ANSWER}</p>}
           <ConnectedLearningFlow key="new-intro" onExperiment={start} experimentDisabled={!writeAllowed.current} />
           <details className="sp-optional" open={showStart && Boolean(session)}><summary>질문 바꾸기</summary><label className="sp-label" htmlFor="sp-goal">이번에 확인할 질문</label><input ref={goalInput} id="sp-goal" className="sp-input" value={goal} onChange={(event) => setGoal(event.target.value)} maxLength={200} /></details>
           {session && <button type="button" className="sp-text-button" onClick={() => setShowStart(false)}>하던 학습으로 돌아가기</button>}

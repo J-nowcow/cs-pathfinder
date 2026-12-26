@@ -55,7 +55,7 @@ describe('public learning discovery coverage', () => {
     expect(dynamic).toBe('force-static')
     const response = GET(), xml = await response.text()
     expect(response.headers.get('content-type')).toContain('application/xml')
-    expect(xml.match(/<loc>/g)).toHaveLength(learningPages.length)
+    expect(xml.match(/<loc>/g)).toHaveLength(learningPages.filter((page) => page.path !== '/').length)
     expect(xml).not.toContain('<lastmod>')
     vi.doUnmock('@/lib/db/client')
   })

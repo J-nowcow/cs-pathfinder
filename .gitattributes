@@ -6,3 +6,5 @@ code/pm-content/pmp/template/assets/*LICENSE.txt -whitespace
 code/public/jira/** -whitespace
 code/learning-content/jira/template/assets/*LICENSE.txt -whitespace
 code/src/app/fonts/*LICENSE.txt -whitespace
+code/orbit-search/assets/*-LICENSE.txt -text -whitespace
+code/orbit-search/LICENSE.txt -text -whitespace

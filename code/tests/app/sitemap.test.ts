@@ -21,17 +21,31 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   vi.restoreAllMocks()
   delete process.env.NEXT_PUBLIC_SITE_URL
 })
 
 async function loadSitemap(catalog: () => Promise<unknown>) {
-  vi.doMock('@/lib/db/bootstrap', () => ({ ensureSeeded: async () => {} }))
+  vi.doMock('@/lib/db/bootstrap', () => ({ ensureSeeded: async () => { throw new Error('Sitemap must not seed') } }))
   vi.doMock('@/lib/db/catalog', () => ({ loadCatalog: vi.fn(catalog) }))
   return (await import('@/app/sitemap')).default()
 }
 
 describe('sitemap', () => {
+  it('lists only public Orbit pages on the confirmed production origin', async () => {
+    vi.stubEnv('VERCEL_ENV', 'production')
+    const catalog = async () => ({ date: '', entries: [], byCategory: [] })
+    const production = await loadSitemap(catalog)
+    const orbit = production.map(({ url }) => url).filter((url) => url.includes('/orbit'))
+    expect(orbit).toHaveLength(7)
+    expect(orbit).toContain('https://cs-pathfinder.vercel.app/orbit/learn/rag/intro')
+    expect(orbit.every((url) => !url.includes('/private') && !url.endsWith('/'))).toBe(true)
+
+    vi.stubEnv('VERCEL_ENV', 'preview')
+    expect((await loadSitemap(catalog)).some(({ url }) => url.includes('/orbit'))).toBe(false)
+  })
+
   it('질문 하나하나를 주소로 내놓는다', async () => {
     const map = await loadSitemap(async () => ({ date: '2026-08-07', entries: ENTRIES, byCategory: [] }))
     const urls = map.map((m) => m.url)
@@ -67,7 +81,9 @@ describe('sitemap', () => {
 
   it('includes all public native learning routes while excluding personal record and search pages', async () => {
     const map = await loadSitemap(async () => ({ date: '', entries: ENTRIES, byCategory: [] }))
-    const urls = map.map((m) => m.url)
+    const { GET } = await import('@/app/(study)/learn/sitemap.xml/route')
+    const xml = await GET().text()
+    const urls = [...map.map((m) => m.url), ...Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1])]
     expect(urls.filter((url) => new URL(url).pathname.startsWith('/learn'))).toHaveLength(128)
     expect(new Set(urls).size).toBe(urls.length)
     expect(urls).toContain('https://example.test/cs')

@@ -1,5 +1,6 @@
 'use client'
 
+import { WEB_REQUEST_ANSWER, WEB_REQUEST_TITLE } from './lesson-copy'
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react'
 import { BODY, HTTP_RESPONSE, REQUEST, SQL, canSendRequest, createWebLesson, isWebSettled, webCaption, webFrame, webLessonReducer, type HandlerMode, type WebPhase } from './model'
 import './web-request.css'
@@ -59,8 +60,8 @@ export function WebRequestLesson() {
     <a className="sp-skip" href="#wr-main">학습 내용으로 건너뛰기</a>
     <header className="sp-top"><a href="/" className="sp-brand">CS 길라잡이</a><nav className="sp-public-nav" aria-label="학습 메뉴"><a href="/#desk-shelf-title">공부 자료</a><a href="/learn/db-connections">DB 연결·잠금·대기</a></nav></header>
     <main className="sp-shell" id="wr-main">
-      <h1 className="sp-title">조회 버튼을 누르면 DB까지 어떻게 갈까?</h1>
-      <p className="wr-intro">HTTP는 브라우저와 앱 서버가 요청·응답을 주고받는 규칙입니다. 앱 서버는 요청을 받아 코드를 실행하는 프로그램입니다.</p>
+      <h1 className="sp-title">{WEB_REQUEST_TITLE}</h1>
+      <p className="wr-intro">{WEB_REQUEST_ANSWER}</p>
       <h2 className="wr-scene-heading" tabIndex={-1} ref={heading}>{PHASE_LABEL[frame.phase]}</h2>
       <p className="wr-connections">웹 연결 <strong>W1 · 브라우저 ↔ 앱 서버</strong><span>DB 연결 <strong>C1 · 앱 서버 ↔ DB</strong></span></p>
       {comparison && <fieldset className="wr-comparison" ref={comparisonBar}><legend>같은 요청을 처리하는 서버 코드</legend><label><input type="radio" name="wr-mode" checked={state.mode === 'database'} disabled={!settled} onChange={() => mode('database')} />DB에서 값 읽기</label><label><input type="radio" name="wr-mode" checked={state.mode === 'constant'} disabled={!settled} onChange={() => mode('constant')} />코드의 고정값 0 보내기</label><small>코드를 바꾸면 준비된 연결에서 새 예시를 시작하며 횟수도 초기화됩니다.</small></fieldset>}

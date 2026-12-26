@@ -62,6 +62,6 @@ export function renderLearningLinks(base: string): string[] {
 export function renderLearningSitemap(base: string): string {
   const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-    + pages.map((p) => '<url><loc>' + escape(new URL(p.path, base).href) + '</loc></url>').join('')
+    + pages.filter((p) => p.path !== '/').map((p) => '<url><loc>' + escape(new URL(p.path, base).href) + '</loc></url>').join('')
     + '</urlset>\n'
 }

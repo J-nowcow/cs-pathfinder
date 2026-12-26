@@ -1,12 +1,15 @@
+import { DB_LESSON_ANSWER, DB_LESSON_TITLE } from './lesson-copy'
 import { StudyPoc } from './StudyPoc'
 
 export function StudyLessonContent({ publicLesson = false }: { publicLesson?: boolean }) {
   return <>
     <StudyPoc publicLesson={publicLesson} />
     <noscript>
+      {publicLesson && <style>{'.study-poc[data-db-lesson-interactive]{display:none!important}'}</style>}
       <article className="study-poc sp-nojs">
         <p>CS 길라잡이 · 읽기 모드</p>
-        <h1>DB 연결부터 살펴보기</h1>
+        <h1>{DB_LESSON_TITLE}</h1>
+        {publicLesson && <p>{DB_LESSON_ANSWER}</p>}
         <h2>1. 연결</h2><p>DB는 앱의 데이터를 저장하는 곳입니다. 연결 C1을 열면 앱과 DB가 명령과 결과를 주고받습니다. SQL은 DB에 보내는 명령입니다. 첫 조회 요청 R1은 counters 표에서 id가 7인 행의 value를 읽어 0을 받습니다. 행은 자료 한 건이며 id는 행을 구분하는 번호, value는 저장된 숫자입니다.</p>
         <h2>2. 풀</h2><p>앱이 C1을 풀에 반납하면 열린 채 보관됩니다. 다음 요청이 같은 C1을 빌려 씁니다. 최대 연결 수를 모두 사용 중이면 다음 요청은 앱에서 기다립니다.</p>
         <h2>3. 트랜잭션</h2><p>이제 숫자를 1 늘리는 새 요청 3개를 보며 요청과 연결 번호도 다시 시작합니다. 트랜잭션은 함께 확정할 DB 작업 묶음입니다. R1은 C1에서 BEGIN으로 시작하고 UPDATE로 counters의 7번 행 값을 1 늘립니다. COMMIT은 변경을 확정하는 명령입니다. 이 장면에서는 앱이 아직 COMMIT을 보내지 않아 UPDATE가 끝난 뒤에도 변경은 미확정입니다.</p>
