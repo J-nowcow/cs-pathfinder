@@ -110,15 +110,16 @@ function home() {
       '별타래의 실험, 공개 수업, 연습을 찾아요. 웹 요청이나 Jira로 시작해 보세요.') +
     '</p></main>' + wave + '</div>' +
     '<section id="search-results" class="search-results" aria-labelledby="result-heading" hidden></section>' +
-    '<section class="home-activities" id="map" aria-labelledby="activities"><div class="section-head"><h2 id="activities">바로 해보는 실험</h2>' +
-    '<a class="text-link" href="#map">세 실험의 개념 지도 ' + glyph('chevron') + '</a></div>' +
-    '<ul class="activity-grid">' + topicIds.map((topic) => {
-      const { description, questions: [intro, followUp] } = topics[topic];
+    '<section class="home-activities" aria-labelledby="activities"><div class="section-head"><h2 id="activities">바로 해보는 실험</h2>' +
+    '<a class="text-link" data-js href="#map">세 실험의 개념 지도 ' + glyph('chevron') + '</a></div>' +
+    '<ul class="activity-grid" role="list">' + topicIds.map((topic) => {
+      const { description, questions: [intro, ...followUps] } = topics[topic];
       return '<li><a class="activity" href="' + answerURL(topic, intro.id) + '">' + sprite(topic, 'activity-art') +
         '<div class="activity-copy"><strong class="activity-title">' + escape(intro.text) +
         '<span class="activity-arrow desktop-arrow">' + glyph('arrow') + '</span></strong><p>' + description + '</p></div>' +
         '<span class="activity-arrow mobile-arrow">' + glyph('arrow') + '</span></a>' +
-        '<a class="activity-next" href="' + answerURL(topic, followUp.id) + '">' + glyph('chevron') + escape(followUp.text) + '</a></li>';
+        followUps.map(question => '<a class="activity-next" href="' + answerURL(topic, question.id) + '">' +
+          glyph('chevron') + escape(question.text) + '</a>').join('') + '</li>';
     }).join('') + '</ul>' + (root === '/orbit/' ? connectedActivityList() : '') + '</section>';
 }
 

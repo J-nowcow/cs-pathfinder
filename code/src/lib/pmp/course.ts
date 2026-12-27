@@ -12,10 +12,15 @@ const edits: Record<
 > = editorial
 const headingEdits: Record<string, Record<string, string>> = headings
 const correctedSourceUrls: Readonly<Partial<Record<string, string>>> = sourceCorrections
+const hrefAttribute = (url: string) => url.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 const correctedLinks = new Map(
-  course.sources.flatMap(({ id, url }) => {
-    const corrected = correctedSourceUrls[id]
-    return corrected ? [[url, corrected] as const] : []
+  Object.entries(sourceCorrections).map(([id, corrected]) => {
+    const original = course.sources.find((source) => source.id === id)
+    const parsed = new URL(corrected)
+    if (!original || parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+      throw new Error(`Invalid public PMP source correction: ${id}`)
+    }
+    return [hrefAttribute(original.url), hrefAttribute(corrected)] as const
   }),
 )
 function readingHeadings(html: string, id: string) {

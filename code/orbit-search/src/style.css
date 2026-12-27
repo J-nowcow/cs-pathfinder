@@ -55,7 +55,7 @@ button:disabled { opacity: .55; }
 .activity-next { display: flex; align-items: center; align-self: center; gap: .3em; margin-top: auto;
   min-height: 44px; padding: .3em .65em; color: var(--accent-dark); font-size: clamp(.9rem, 1.22vw, 1.15rem);
   line-height: 1.35; font-weight: 620; word-break: keep-all; overflow-wrap: anywhere; }
-.activity-next:hover { text-decoration: underline; text-underline-offset: .16em; }
+.activity-next:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .16em; }
 .activity-next .glyph { flex: none; }
 .activity { min-width: 0; text-align: center; display: grid; justify-items: center; align-content: start; padding: 0 8px 12px; }
 .activity:hover .activity-arrow { transform: translateX(4px); }
@@ -86,10 +86,15 @@ button:disabled { opacity: .55; }
   .home-activities { padding-top: clamp(15px, 4vw, 31px); }
   .section-head h2 { font-size: clamp(21px, 6vw, 37px); }
   .section-head .text-link { font-size: clamp(13px, 3.35vw, 20px); }
-  .activity-grid { grid-template-columns: 1fr; margin-top: 3px; }
-  .activity { text-align: left; grid-template-columns: clamp(72px, 23.4vw, 150px) minmax(0,1fr) 20px; align-items: center; justify-items: start; padding: 0; min-height: clamp(88px, 24.5vw, 166px); column-gap: clamp(8px, 2vw, 18px); }
+  .activity-grid {
+    --activity-icon-width: clamp(72px, 23.4vw, 150px);
+    --activity-gap: clamp(8px, 2vw, 18px);
+    grid-template-columns: 1fr;
+    margin-top: 3px;
+  }
+  .activity { text-align: left; grid-template-columns: var(--activity-icon-width) minmax(0,1fr) 20px; align-items: center; justify-items: start; padding: 0; min-height: clamp(88px, 24.5vw, 166px); column-gap: var(--activity-gap); }
   .activity-grid > li + li { border-left: 0; border-top: 1px solid var(--line); }
-  .activity-next { align-self: stretch; padding-inline: calc(clamp(72px, 23.4vw, 150px) + 6px) .2em; }
+  .activity-next { align-self: stretch; padding-inline: calc(var(--activity-icon-width) + var(--activity-gap)) .2em; }
   .activity-title { font-size: clamp(16px, 4.75vw, 30px); text-wrap: initial; letter-spacing: -.045em; }
   .activity p { font-size: clamp(13px, 3.65vw, 23px); margin-top: 5px; }
   .activity-arrow { margin-left: 0; justify-self: end; font-size: 19px; }
@@ -330,7 +335,8 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
   .search-scope { margin-left: 0; max-width: 50%; text-align: left; }
   .search input { font-size: clamp(13px, 2.1vw, 15px); }
   .search label { font-size: 23px; }
-  .activity { min-height: 120px; grid-template-columns: 125px minmax(0,1fr) 20px; }
+  .activity-grid { --activity-icon-width: 125px; }
+  .activity { min-height: 120px; }
 }
 
 .answer-notes a { color: var(--accent-dark); text-decoration: underline; text-underline-offset: .2em; }
@@ -515,8 +521,7 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: .8rem 2rem;
   margin: 0;
-  padding: 0;
-  list-style-position: inside;
+  padding-inline-start: 1.35em;
 }
 .connected-activities li::marker { color: var(--muted); font-weight: 600; }
 .connected-activities a {
@@ -527,6 +532,6 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
   color: var(--accent-dark);
   font-weight: 740;
 }
-.connected-activities a:hover { text-decoration: underline; text-underline-offset: .16em; }
+.connected-activities a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .16em; }
 .connected-activities a .glyph { width: 1em; height: 1em; flex: none; }
 .connected-activities p { margin: 0; color: var(--muted); line-height: 1.45; }
