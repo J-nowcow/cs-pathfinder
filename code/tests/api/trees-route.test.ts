@@ -23,7 +23,7 @@ async function seed(question: string, category: string, publishDate?: string) {
     const db = await getDb()
     await db.query(
       `insert into tree (slug, title, kind, category, root_node_id, publish_date, published_at)
-       values ($1, $2, 'daily', $3, $4, $5::date, $5::date)`,
+       values ($1, $2, 'daily', $3, $4, $5::date, $5::date - interval '2 hours')`,
       [`daily-${publishDate}`, question, category, id, publishDate],
     )
     return
@@ -45,6 +45,8 @@ describe('GET /api/trees', () => {
     const body = await (await GET(req())).json()
     expect(body.trees).toHaveLength(2)
     expect(body.trees[0].title).toBe('둘째 질문은?')
+    expect(body.trees.map((tree: { publishDate: string }) => tree.publishDate)).toEqual([kstToday(), '2020-01-01'])
+    expect(body.trees[1].publishedAt).toBe('2019-12-31T22:00:00.000Z')
   })
 
   it('filters by category', async () => {

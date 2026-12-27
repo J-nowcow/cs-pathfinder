@@ -22,6 +22,8 @@ export type BoardTree = {
   views: number
   /** ISO 8601 */
   publishedAt: string
+  /** Calendar day of official publication in Korea. */
+  publishDate: string
   /** 카드가 "질문 4개"를 말할 수 있게 세어 온다 */
   nodeCount: number
 }
@@ -35,7 +37,7 @@ export type TreeNode = {
   category: string
 }
 
-export type TreeDetail = Omit<BoardTree, 'nodeCount'> & {
+export type TreeDetail = Omit<BoardTree, 'nodeCount' | 'publishDate'> & {
   rootNodeId: string
   nodes: TreeNode[]
 }
@@ -307,8 +309,9 @@ export async function listTrees(opts: {
 
   params.push(limit + 1)
 
-  const rows = await db.query<TreeRow & { node_count: number }>(
+  const rows = await db.query<TreeRow & { node_count: number; publish_date_label: string }>(
     `select ${TREE_COLUMNS},
+            to_char(t.publish_date, 'YYYY-MM-DD') as publish_date_label,
             (select count(*) from tree_occurrence o where o.tree_id = t.id)::int as node_count
      from tree t
      join qnode n on n.id = t.root_node_id
@@ -329,6 +332,7 @@ export async function listTrees(opts: {
     upvotes: Number(r.upvotes),
     views: Number(r.views),
     publishedAt: iso(r.published_at),
+    publishDate: r.publish_date_label,
     nodeCount: Number(r.node_count),
   }))
 

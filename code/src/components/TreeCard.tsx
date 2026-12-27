@@ -20,11 +20,11 @@ export function TreeCard({ tree }: { tree: BoardTree }) {
       href={`/t/${tree.slug}`}
       className="group block rounded-lg border border-line bg-raised p-5 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <div className="flex items-center gap-2">
-        {tree.kind === 'daily' && (
-          <span className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-[11px] font-medium text-accent">
-            오늘의 질문
-          </span>
+      <div className="flex flex-wrap items-center gap-2">
+        {tree.kind === 'daily' && tree.publishDate && (
+          <time dateTime={tree.publishDate} className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-[11px] font-medium text-accent">
+            발행일 {tree.publishDate}
+          </time>
         )}
         <span className="text-[12px] font-medium text-faint">{tree.category}</span>
       </div>
