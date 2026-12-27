@@ -383,7 +383,7 @@ export function ReadingView({
 
   return (
     <>
-      <main className="mx-auto max-w-3xl px-5 pb-40 pt-5 sm:px-8 sm:pt-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-5 pb-40 pt-5 sm:px-8 sm:pt-8">
         <div className="mb-5 flex items-center justify-between">
           {/*
             **글자와 가는 곳이 달랐다.** `← 질문 목록`이라고 쓰고 `/`로 보냈다.

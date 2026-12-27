@@ -31,7 +31,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function TermsPage() {
   return (
-    <main className="mx-auto max-w-[680px] px-5 py-10">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-[680px] px-5 py-10">
       <h1 className="text-[24px] font-bold leading-[1.35]">이용약관</h1>
       <p className="mt-3 text-[15px] leading-[1.75] text-muted">
         별타래(이하 &lsquo;서비스&rsquo;)를 쓰실 때의 약속입니다. 짧습니다 — 지킬 수 있는

@@ -2,6 +2,7 @@ import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pageTitle, questionPath, siteName, staticBody, topics } from './src/app.js';
+import navigation from '../site-navigation.json' with { type: 'json' };
 import origins from '../site-origins.json' with { type: 'json' };
 import publicRoutes from './routes.json' with { type: 'json' };
 import { notes } from './src/notes.js';
@@ -36,6 +37,16 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (symbol) =>
 const safeJson = (object) => JSON.stringify(object).replaceAll('<', '\\u003c');
 const app = (html) => '<div id="app">' + html + '</div><div class="announcer" id="announcement" role="status" aria-live="polite"></div>';
 const skip = '<a class="skip" href="#content">본문으로 건너뛰기</a>';
+function serviceHeader(active) {
+  if (!service) return '';
+  return '<header class="ss-header"><div class="ss-header-inner"><a class="ss-brand" href="/" aria-label="' +
+    escape(navigation.home) + '"><span class="ss-brand-mark" aria-hidden="true">✦</span>' +
+    escape(navigation.brand) + '</a><nav class="ss-nav" aria-label="' + escape(navigation.label) + '">' +
+    navigation.links.map(({ id, href, label }) =>
+      '<a href="' + escape(href) + '" data-section="' + escape(id) + '"' +
+      (id === active ? ' aria-current="location"' : '') + '>' + escape(label) + '</a>',
+    ).join('') + '</nav></div></header>';
+}
 const image = origin && new URL(root + 'assets/share.jpg', origin).href;
 
 function htmlPage({ title, description, url, body, schema, interactive = true, article = false }) {
@@ -67,6 +78,7 @@ ${url ? `<link rel="canonical" href="${escape(url)}">
   : '<meta name="robots" content="noindex, nofollow">'}
 <link rel="icon" type="image/webp" href="${root}assets/icon-tail.webp">
 <link rel="stylesheet" href="${root}style.css">
+${service ? '<link rel="stylesheet" href="/site-shell.css">' : ''}
 ${schema ? `<script type="application/ld+json">${safeJson(schema)}</script>` : ''}
 </head>
 <body>
@@ -95,7 +107,7 @@ await writeFile(join(output, 'index.html'), htmlPage({
       url: absolute(pagePath()), name: siteName, description: homeDescription, inLanguage: 'ko',
       isPartOf: { '@id': website['@id'] } }
     : { '@context': 'https://schema.org', ...website },
-  body: skip + app(staticBody(root)),
+  body: skip + serviceHeader('experiment') + app(staticBody(root)),
 }));
 
 for (const [topicId, topic] of Object.entries(topics)) {
@@ -122,7 +134,7 @@ for (const [topicId, topic] of Object.entries(topics)) {
     await mkdir(folder, { recursive: true });
     await writeFile(join(folder, 'index.html'), htmlPage({
       title: pageTitle(question.text), description, url, schema, article: true,
-      body: skip + app(staticBody(root, topicId, question.id)),
+      body: skip + serviceHeader('experiment') + app(staticBody(root, topicId, question.id)),
     }));
     urlList.push(pagePath(relative));
   }
@@ -135,7 +147,7 @@ if (service && (urlList.length !== publicRoutes.length || urlList.some((url) => 
 await mkdir(join(output, 'private'));
 await writeFile(join(output, 'private', 'index.html'), htmlPage({
   title: pageTitle('내 별자리'),
-  body: skip + app(`<main class="answer-main"><h1 id="content">내 별자리</h1><p>이 브라우저에 저장한 실험 조건을 보려면 JavaScript를 켜 주세요.</p><a href="${pagePath()}">홈으로</a></main>`),
+  body: skip + serviceHeader('records') + app(`<main class="answer-main"><h1 id="content">내 별자리</h1><p>이 브라우저에 저장한 실험 조건을 보려면 JavaScript를 켜 주세요.</p><a href="${pagePath()}">홈으로</a></main>`),
 }));
 if (!service) {
   await writeFile(join(output, '404.html'), htmlPage({

@@ -13,7 +13,7 @@ import Link from 'next/link'
  */
 export default function QuestionNotFound() {
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-3xl flex-col justify-center px-5 py-20 sm:px-8">
+    <main id="main-content" tabIndex={-1} className="mx-auto flex min-h-[70vh] max-w-3xl flex-col justify-center px-5 py-20 sm:px-8">
       {/* 글 내용과 겹치는 정보가 없는 장식 — 낭독기에는 안 읽힌다 */}
       <Image
         src="/mascot/mole-digging.png"

@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from 'react'
 const KEY = 'pathfinder.library.appearance.v1'
 export function DeskAppearance() {
-  const ref = useRef<HTMLButtonElement>(null)
-  const [dark, setDark] = useState(false)
+  const ref = useRef<HTMLSelectElement>(null)
+  const [mode, setMode] = useState<'light' | 'dark' | ''>('')
   const [message, setMessage] = useState('')
   useEffect(() => {
     try {
@@ -12,7 +12,7 @@ export function DeskAppearance() {
         value?.version === 1 &&
         (value.mode === 'light' || value.mode === 'dark')
       ) {
-        setDark(value.mode === 'dark')
+        setMode(value.mode)
         ref.current
           ?.closest<HTMLElement>('.study-desk')
           ?.setAttribute('data-appearance', value.mode)
@@ -21,46 +21,30 @@ export function DeskAppearance() {
       /* The shelf defaults to light when preferences are unavailable. */
     }
   }, [])
-  function toggle() {
-    const mode = dark ? 'light' : 'dark'
-    setDark(!dark)
-    ref.current
-      ?.closest<HTMLElement>('.study-desk')
-      ?.setAttribute('data-appearance', mode)
+  function change(mode: 'light' | 'dark' | '') {
+    setMode(mode)
+    const desk = ref.current?.closest<HTMLElement>('.study-desk')
+    if (mode) desk?.setAttribute('data-appearance', mode)
+    else desk?.removeAttribute('data-appearance')
     try {
-      localStorage.setItem(KEY, JSON.stringify({ version: 1, mode }))
+      if (mode) localStorage.setItem(KEY, JSON.stringify({ version: 1, mode }))
+      else localStorage.removeItem(KEY)
       setMessage('')
     } catch {
-      setMessage('밝기는 바뀌었지만 다음 방문을 위한 설정은 저장하지 못했어요.')
+      setMessage('배경은 바뀌었지만 다음 방문을 위한 설정은 저장하지 못했어요.')
     }
   }
-  const label = dark ? '밝은 서재로 보기' : '어두운 서재로 보기'
   return (
     <div className="desk-appearance">
-      <button
-        ref={ref}
-        type="button"
-        onClick={toggle}
-        aria-label={label}
-        title={label}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          aria-hidden="true"
-        >
-          {dark ? (
-            <>
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-            </>
-          ) : (
-            <path d="M20 14a8.5 8.5 0 1 1-10-10 6.8 6.8 0 0 0 10 10Z" />
-          )}
-        </svg>
-      </button>
+      <label htmlFor="desk-appearance">자료 화면 배경</label>
+      <select ref={ref} id="desk-appearance" value={mode} onChange={event => {
+        const selected = event.target.value
+        change(selected === 'light' || selected === 'dark' ? selected : '')
+      }}>
+        <option value="">사이트 밝기 따르기</option>
+        <option value="light">밝은 배경</option>
+        <option value="dark">어두운 배경</option>
+      </select>
       {message && (
         <span role="status" className="desk-appearance-message">
           {message}

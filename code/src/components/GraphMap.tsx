@@ -51,6 +51,15 @@ const HUE: Record<string, string> = {
   모바일: '#5b95a8',
 }
 
+const compactCategory: Record<string, string> = {
+  데이터베이스: 'DB',
+  '언어 · 런타임': '언어',
+  '자료구조 · 알고리즘': '알고리즘',
+  '아키텍처 · 분산시스템': '아키텍처',
+  프론트엔드: '프론트',
+  '인프라 · 보안': '인프라',
+}
+
 function colorOf(category: string): string {
   return HUE[category] ?? '#7d8894'
 }
@@ -118,8 +127,8 @@ export function GraphMap({ data }: Props) {
   const neighbors = useMemo(() => buildGraphNeighborIndex(data), [data])
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-surface">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+    <main className="ss-map flex flex-col bg-surface" id="main-content" tabIndex={-1}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
         <div>
           <p className="text-[15px] font-bold">질문을 지식으로 잇기</p>
           <p className="text-[12px] text-faint">
@@ -151,29 +160,13 @@ export function GraphMap({ data }: Props) {
             </button>
           ))}
         </div>
-        {/*
-          지도의 유일한 출구다.
-
-          이 화면은 `fixed inset-0`이라 사이트 헤더가 안 보인다. 그래서 여기가
-          막히면 뒤로 가기 말고는 나갈 길이 없다.
-
-          전에는 `/questions`로 보냈다. 목록은 지도와 성격이 비슷한 옆 화면이라
-          "돌아간다"는 느낌이 아니었다. 홈으로 보내면 오늘의 질문과 목록·지도로
-          가는 길이 다 거기 있다.
-        */}
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center rounded-lg border border-line px-3 py-1.5 text-[13px] text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          홈으로
-        </Link>
         <noscript>
           <p className="w-full text-[13px] leading-relaxed text-muted">
             지도와 읽기 기록 정리에는 자바스크립트가 필요합니다.{' '}
             <a href="/questions" className="text-accent underline underline-offset-4">공개 질문 목록에서 읽기</a>
           </p>
         </noscript>
-      </header>
+      </div>
 
       <div className="relative min-h-0 flex-1">
         {view === 'map' ? (
@@ -203,7 +196,7 @@ export function GraphMap({ data }: Props) {
           }}
         />
       )}
-    </div>
+    </main>
   )
 }
 
@@ -649,6 +642,7 @@ function Layers({
             <button
               key={g.category}
               type="button"
+              aria-label={`${g.category} · 질문 ${g.count}개`}
               onClick={() => enter(g.category)}
               className="group pointer-events-none absolute -translate-x-1/2 text-center hover:text-accent focus-visible:outline-none"
               style={{ left: g.x, top: g.y - labelGap }}
@@ -657,10 +651,11 @@ function Layers({
               <p
                 className="whitespace-nowrap font-extrabold tracking-[-0.02em]"
                 style={{ fontSize: labelSize, lineHeight: 1.2 }}
+                aria-hidden="true"
               >
-                <span className="pointer-events-auto rounded-md group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent">{g.category}</span>
+                <span className="pointer-events-auto rounded-md group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent"><span className="ss-map-label-wide">{g.category}</span><span className="ss-map-label-compact">{compactCategory[g.category] ?? g.category}</span></span>
               </p>
-              <p className="text-faint" style={{ fontSize: labelSize * 0.62 }}>
+              <p className="text-faint" aria-hidden="true" style={{ fontSize: labelSize * 0.62 }}>
                 <span className="pointer-events-auto rounded-md group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent">{g.count}개</span>
               </p>
             </button>

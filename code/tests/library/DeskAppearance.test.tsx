@@ -9,21 +9,21 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 const subject = () => (
-  <div className="study-desk" data-appearance="light">
+  <div className="study-desk">
     <DeskAppearance />
   </div>
 )
 describe('서재의 밝기는 CS 설정과 따로 저장한다', () => {
-  it('서재는 밝게 시작하고 선택을 복원하며 기존 CS 테마를 바꾸지 않는다', async () => {
+  it('서재는 사이트 밝기를 따르고 따로 고른 배경을 복원한다', async () => {
     localStorage.setItem('csqt.theme', 'dark')
     document.documentElement.dataset.theme = 'dark'
     const view = render(subject())
     expect(
       view.container.firstElementChild?.getAttribute('data-appearance'),
-    ).toBe('light')
+    ).toBe(null)
     await userEvent
       .setup()
-      .click(screen.getByRole('button', { name: '어두운 서재로 보기' }))
+      .selectOptions(screen.getByRole('combobox', { name: '자료 화면 배경' }), 'dark')
     expect(
       view.container.firstElementChild?.getAttribute('data-appearance'),
     ).toBe('dark')
@@ -34,6 +34,9 @@ describe('서재의 밝기는 CS 설정과 따로 저장한다', () => {
     ).toBe('dark')
     expect(localStorage.getItem('csqt.theme')).toBe('dark')
     expect(document.documentElement.dataset.theme).toBe('dark')
+    await userEvent.selectOptions(screen.getByRole('combobox'), '')
+    expect(second.container.firstElementChild?.hasAttribute('data-appearance')).toBe(false)
+    expect(localStorage.getItem('csqt.theme')).toBe('dark')
   })
   it('저장이 거절돼도 화면의 밝기는 바꾸고 저장 한계를 알린다', async () => {
     vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
@@ -42,7 +45,7 @@ describe('서재의 밝기는 CS 설정과 따로 저장한다', () => {
     const view = render(subject())
     await userEvent
       .setup()
-      .click(screen.getByRole('button', { name: '어두운 서재로 보기' }))
+      .selectOptions(screen.getByRole('combobox', { name: '자료 화면 배경' }), 'dark')
     expect(
       view.container.firstElementChild?.getAttribute('data-appearance'),
     ).toBe('dark')

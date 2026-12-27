@@ -89,7 +89,7 @@ export default async function QuestionsPage({
   const filterChip = "relative shrink-0 rounded-full border px-3 py-1.5 text-[13px] transition-colors before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-4 pt-10 sm:px-8 sm:pt-16">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-5 pb-4 pt-10 sm:px-8 sm:pt-16">
       {/*
         누르는 자리를 손끝 크기로 키운다.
 

@@ -1,58 +1,24 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { PREVIOUS_SITE_ORIGIN, PUBLIC_SITE_ORIGIN } from '@/lib/site'
+import { useState } from 'react'
+import { savedStarsChanged } from './saved-stars-event'
 import {
   changeState,
   initialState,
   InvalidStarsError,
-  questionFor,
-  readSavedStars,
   saveStar,
-  storageKey,
   type CacheState,
-  type Star,
 } from '../../../orbit-search/src/model.js'
 
 const details = '/orbit/learn/cache/expiry'
-const starsPath = '/orbit/private#stars'
 const cacheQuestion = 'expiry'
 const displayValue = (value: CacheState['stored']) =>
   value === 'before' ? '10 MB' : value === 'after' ? '50 MB' : '아직 없음'
 
-function lastStarName(star: Star) {
-  return questionFor(star.topic, star.question)?.text
-}
-function starPath(star: Star) {
-  return `/orbit/private#learn/${star.topic}/${star.question}/saved`
-}
-
 export function CacheWorkbench() {
   const [state, setState] = useState(() => initialState('cache'))
-  const [lastStar, setLastStar] = useState<Star>()
-  const [onNewOrigin, setOnNewOrigin] = useState(false)
-  const [storageAvailable, setStorageAvailable] = useState(true)
   const [saveMessage, setSaveMessage] = useState('')
   const [face, setFace] = useState<'focus' | 'discovery' | 'success'>('focus')
-
-  useEffect(() => {
-    const refresh = () => {
-      const storage = readSavedStars(() => localStorage)
-      setLastStar(storage.entries.at(-1))
-      setStorageAvailable(storage.available)
-    }
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === storageKey || event.key === null) refresh()
-    }
-    refresh()
-    setOnNewOrigin(window.location.origin === PUBLIC_SITE_ORIGIN)
-    window.addEventListener('storage', onStorage)
-    window.addEventListener('pageshow', refresh)
-    return () => {
-      window.removeEventListener('storage', onStorage)
-      window.removeEventListener('pageshow', refresh)
-    }
-  }, [])
 
   const move = (action: 'edit' | 'expire' | 'request') => {
     const next = changeState('cache', state, action)
@@ -65,8 +31,7 @@ export function CacheWorkbench() {
   const save = () => {
     try {
       const changed = saveStar(localStorage, 'cache', cacheQuestion, state)
-      setLastStar(readSavedStars(() => localStorage).entries.at(-1))
-      setStorageAvailable(true)
+      if (changed) window.dispatchEvent(new Event(savedStarsChanged))
       setFace('success')
       setSaveMessage(changed ? '이 브라우저의 내 별자리에 담았어요.' : '같은 조건이 이미 내 별자리에 있어요.')
     } catch (error) {
@@ -103,14 +68,6 @@ export function CacheWorkbench() {
         <div className="sk-companion" aria-hidden="true">
           <img src={`/orbit/assets/loop-${face}.webp`} width="720" height="480" alt="" />
         </div>
-        <div className="sk-resume">
-          {lastStar ? (
-            <a href={starPath(lastStar)}><span>✦</span><div><strong>저장한 실험 이어하기</strong><small>{lastStarName(lastStar)}</small></div><span aria-hidden="true">→</span></a>
-          ) : (
-            <a href={starsPath}><span>✧</span><div><strong>내 별자리</strong><small>{!storageAvailable ? '저장 공간을 확인해 주세요' : '이 브라우저에 담은 조건'}</small></div><span aria-hidden="true">→</span></a>
-          )}
-        </div>
-        {onNewOrigin && !lastStar && <a className="sk-previous-star" href={`${PREVIOUS_SITE_ORIGIN}${starsPath}`} rel="noreferrer">이전 주소에 담은 별 열기 →</a>}
       </div>
       <section className="sk-workbench" id="experiment" aria-labelledby="sk-workbench-title" tabIndex={-1}>
         <header>
@@ -158,8 +115,12 @@ export function CacheWorkbench() {
           </div>
         </fieldset>
         <p className="sk-feedback" role="status">
-          {saveMessage} {face === 'success' && <a href={`/orbit/private#learn/cache/${cacheQuestion}/saved`}>저장한 조건 열기 →</a>}
+          {saveMessage} {face === 'success' && <>
+            <a href={`/orbit/private#learn/cache/${cacheQuestion}/saved`}>저장한 조건 열기 →</a>
+            <a href="/#my-learning">내 기록에서 복습하기 →</a>
+          </>}
         </p>
+        <a className="sk-workbench-next" href="/learn/web-request">응답을 보관하지 않았을 때 웹 요청이 가는 길 →</a>
         <noscript><p>이 실험을 하려면 JavaScript를 켜 주세요. <a href={details}>캐시의 원리 읽기 →</a></p></noscript>
       </section>
     </div>

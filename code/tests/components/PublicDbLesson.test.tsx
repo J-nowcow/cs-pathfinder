@@ -55,7 +55,7 @@ describe('public DB learning integration', () => {
     render(<DbConnectionsPage />)
     await screen.findByRole('heading', { name: 'DB 연결부터 살펴보기' })
     expect(screen.getByRole('heading', { name: 'DB 연결' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: '공부 자료' }).getAttribute('href')).toBe('/#desk-shelf-title')
+    expect(screen.getByRole('link', { name: '웹 요청에서 DB 조회까지' }).getAttribute('href')).toBe('/learn/web-request')
     expect(screen.getByRole('link', { name: '내 서재' }).getAttribute('href')).toBe('/learn/library')
     fireEvent.click(screen.getByRole('button', { name: '다음 장면' }))
     await userEvent.click(screen.getByRole('button', { name: '하던 학습으로 돌아가기' }))

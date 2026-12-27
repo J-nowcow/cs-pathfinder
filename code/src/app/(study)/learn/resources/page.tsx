@@ -7,8 +7,8 @@ export const metadata = learningMetadata('/learn/resources')
 
 export default function LearningResources() {
   return (
-    <StudyDesk section="resources" document>
-      <LearningSeo path="/learn/resources" />
+    <StudyDesk section="resources">
+      <LearningSeo path="/learn/resources" breadcrumbs={false} />
       <LearningAreas />
     </StudyDesk>
   )

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import { SavedExperiments } from '@/components/home/SavedExperiments'
 import { CacheWorkbench } from '@/components/home/CacheWorkbench'
 import { LearningSeo } from '@/components/library/LearningSeo'
 import { learningMetadata } from '@/lib/seo/learning'
-import { PREVIOUS_SITE_ORIGIN, SITE_DISPLAY_NAME } from '@/lib/site'
+import { SITE_DISPLAY_NAME } from '@/lib/site'
 import './starskein-home.css'
 
 const homeMetadata = learningMetadata('/')
@@ -32,21 +33,9 @@ export default function HomePage() {
   return (
     <div className="sk-home">
       <LearningSeo path="/" />
-      <a className="sk-skip" href="#main-content">본문으로 건너뛰기</a>
-      <header className="sk-header">
-        <div>
-          <a className="sk-brand" href="/" aria-current="page"><span aria-hidden="true">✦</span> {SITE_DISPLAY_NAME}</a>
-          <nav aria-label="주 메뉴">
-            <a href="#experiment">실험</a>
-            <a href="#questions">질문·연습</a>
-            <a href="#my-learning">내 기록</a>
-            <a href="#desk-shelf-title">자료</a>
-          </nav>
-        </div>
-      </header>
       <main className="sk-main" id="main-content" tabIndex={-1}>
         <CacheWorkbench />
-        <section className="sk-section" id="questions" aria-labelledby="sk-questions">
+        <section className="sk-section" id="questions" tabIndex={-1} aria-labelledby="sk-questions">
           <div className="sk-section-head">
             <h2 id="sk-questions">다른 질문도 직접 풀어보기</h2>
             <a href="/orbit">실험실에서 질문 6개 찾기 →</a>
@@ -83,18 +72,13 @@ export default function HomePage() {
             </section>
           </div>
         </section>
-        <section className="sk-section sk-records" id="my-learning" aria-labelledby="sk-records">
-          <div className="sk-section-head"><h2 id="sk-records">저장한 곳부터 이어가기</h2></div>
+        <section className="sk-section sk-records" id="my-learning" tabIndex={-1} aria-labelledby="sk-records">
+          <div className="sk-section-head"><h2 id="sk-records">내 기록</h2></div>
+          <SavedExperiments />
           <div className="sk-directory">
             <section>
-              <h3><a href="/orbit/private#stars">내 별자리 →</a></h3>
-              <p>실험에서 담은 조건을 다시 열어요. 같은 브라우저에서도 새 주소와 이전 주소의 별은 따로 보관돼요.</p>
-              <a className="sk-old-link" href={`${PREVIOUS_SITE_ORIGIN}/orbit/private#stars`} rel="noreferrer">이전 주소에 저장한 별 열기 →</a>
-            </section>
-            <section>
               <h3><a href="/learn/library">내 서재 →</a></h3>
-              <p>읽던 자료와 작성 중인 답안을 이어 봐요. 계정 저장을 쓰던 분은 이전 주소에서 이어갈 수 있어요.</p>
-              <a className="sk-old-link" href={`${PREVIOUS_SITE_ORIGIN}/learn/library`} rel="noreferrer">이전 주소의 서재 열기 →</a>
+              <p>이 브라우저에서 읽던 자료와 작성 중인 답안을 이어 봐요.</p>
             </section>
             <section>
               <h3><a href="/learn/progress">복습·기록 →</a></h3>
@@ -103,7 +87,6 @@ export default function HomePage() {
             <section>
               <h3><a href="/me">CS 학습 기록 →</a></h3>
               <p>읽은 CS 질문과 연습 기록을 봐요.</p>
-              <a className="sk-old-link" href={`${PREVIOUS_SITE_ORIGIN}/me`} rel="noreferrer">기존 계정과 기록 열기 →</a>
             </section>
           </div>
         </section>
@@ -121,6 +104,7 @@ export default function HomePage() {
             <a href="/terms">이용약관</a>
             <a href="/rss.xml">오늘의 질문 구독</a>
             <a href="https://github.com/J-nowcow/cs-pathfinder/issues">도움말·문의</a>
+            <a href="https://github.com/J-nowcow/cs-pathfinder">GitHub 저장소</a>
           </nav>
         </div>
       </footer>

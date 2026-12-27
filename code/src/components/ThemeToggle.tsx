@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 export const THEME_STORAGE_KEY = 'csqt.theme'
 
 /** `--surface`와 같아야 한다. 다르면 폰 주소창에 경계선이 생긴다 */
-const SURFACE = { light: '#fbf8f3', dark: '#191512' } as const
+const SURFACE = { light: '#f4f6fb', dark: '#12192a' } as const
 
 function applyTheme(dark: boolean) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'

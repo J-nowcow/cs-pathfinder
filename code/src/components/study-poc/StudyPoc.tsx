@@ -246,8 +246,8 @@ export function StudyPoc({ publicLesson = false }: { publicLesson?: boolean }) {
   const notes = activity === 'check' || activity === 'reflect' ? editor : <details className="sp-optional"><summary>메모 남기기</summary>{editor}</details>
 
   return <div className="study-poc" data-db-lesson-interactive={publicLesson || undefined}>
-    <a className="sp-skip" href="#sp-activity">학습 내용으로 건너뛰기</a>
-    <header className="sp-top"><a href="/" className="sp-brand">별타래</a><nav className="sp-public-nav" aria-label="학습 메뉴">{publicLesson ? <><a href="/#desk-shelf-title">공부 자료</a><a href="/learn/library">내 서재</a></> : <span className="sp-mode">커넥션 풀</span>}</nav></header>
+    {!publicLesson && <a className="sp-skip" href="#sp-activity">학습 내용으로 건너뛰기</a>}
+    {!publicLesson && <header className="sp-top"><a href="/" className="sp-brand">별타래</a><span className="sp-mode">커넥션 풀</span></header>}
     <div className="sp-shell">
       {session && !showStart && !showIntro && <div className="sp-session-header"><nav aria-label="현재 학습과 단계"><ol className="sp-steps">{order.map((id, index) => <li key={id}><button type="button" className="sp-step" aria-current={activity === id ? 'step' : undefined} onClick={() => goTo(id)}><span>{index + 1}</span>{LABELS[id]}</button></li>)}</ol></nav><details><summary>현재 질문</summary><p>{session.goal}</p></details></div>}
       {session && !showStart && !showIntro && activity !== 'explain' && <button type="button" className="sp-text-button sp-intro-entry" onClick={() => { setShowIntro(true); focusNext.current = true }}>DB 연결 처음 보기</button>}
@@ -263,6 +263,10 @@ export function StudyPoc({ publicLesson = false }: { publicLesson?: boolean }) {
           <ConnectedLearningFlow key="new-intro" onExperiment={start} experimentDisabled={!writeAllowed.current} />
           <details className="sp-optional" open={showStart && Boolean(session)}><summary>질문 바꾸기</summary><label className="sp-label" htmlFor="sp-goal">이번에 확인할 질문</label><input ref={goalInput} id="sp-goal" className="sp-input" value={goal} onChange={(event) => setGoal(event.target.value)} maxLength={200} /></details>
           {session && <button type="button" className="sp-text-button" onClick={() => setShowStart(false)}>하던 학습으로 돌아가기</button>}
+          {publicLesson && <div className="sp-actions">
+            <a href="/learn/web-request">웹 요청에서 DB 조회까지</a>
+            <a href="/learn/library">내 서재</a>
+          </div>}
         </> : <>
           <h1 className="sp-title" ref={heading} tabIndex={-1}>{TITLES[activity]}</h1>
           {activity === 'explain' && <ConnectedLearningFlow key={`explain-${session.id}`} onExperiment={() => goTo('experiment')} />}

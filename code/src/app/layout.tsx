@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { SITE_DISPLAY_NAME, SITE_NAME, siteUrl } from '@/lib/site'
+import { SiteHeader } from '@/components/SiteHeader'
 import './globals.css'
 
 const readingFont = localFont({
@@ -82,8 +83,8 @@ export const viewport: Viewport = {
    * 값은 `--surface`와 같아야 한다. 다르면 화면 위쪽에 경계선이 생긴다.
    */
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbf8f3' },
-    { media: '(prefers-color-scheme: dark)', color: '#191512' },
+    { media: '(prefers-color-scheme: light)', color: '#f4f6fb' },
+    { media: '(prefers-color-scheme: dark)', color: '#12192a' },
   ],
 }
 
@@ -118,6 +119,8 @@ export default function RootLayout({
         className={`${readingFont.variable} ${headingFont.variable} font-sans antialiased`}
       >
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+        <link rel="stylesheet" href="/site-shell.css" precedence="default" />
+        <SiteHeader />
         {children}
       </body>
     </html>

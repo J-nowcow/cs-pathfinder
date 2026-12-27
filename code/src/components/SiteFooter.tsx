@@ -36,6 +36,7 @@ export function SiteFooter() {
             <ul className="mt-3 space-y-2">
               <li><a href="/orbit" className={FOOTER_LINK}>실험실</a></li>
               <li><a href="/#my-learning" className={FOOTER_LINK}>학습 기록 모아보기</a></li>
+              <li><a href="https://github.com/J-nowcow/cs-pathfinder" className={FOOTER_LINK}>GitHub 저장소</a></li>
               <li>
                 <Link href="/cs" className={FOOTER_LINK}>
                   오늘의 질문

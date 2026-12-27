@@ -107,7 +107,7 @@ export default async function HomePage() {
   const jsonLd = learningJsonLd('/cs')!
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-4 pt-10 sm:px-8 sm:pt-16">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-5 pb-4 pt-10 sm:px-8 sm:pt-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}

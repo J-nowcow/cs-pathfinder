@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { StudyNavigation } from './StudyNavigation'
 import { TypographyPreferences } from './TypographyPreferences'
 import { ReadingPreferences } from './ReadingPreferences'
+import { DeskAppearance } from './DeskAppearance'
+import { DeskDisclosure } from './DeskDisclosure'
 
 export function StudyDesk({
   children,
@@ -27,101 +29,37 @@ export function StudyDesk({
   return (
     <div
       className={'study-library study-desk' + (reading ? ' desk-reading' : '') + (section === 'resources' ? ' desk-home' : '')}
-      data-appearance="light"
       data-typography="presentation"
     >
-      <header className="desk-header">
-        <Link href="/" className="desk-brand">
-          <span className="desk-brand-mark" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1Z" />
-              <path d="M12 6.5v14M6 9l3 .5m-3 3 3 .5m6-4 3-.5m-3 4 3-.5" />
-            </svg>
-          </span>
-          별타래
-        </Link>
-        <StudyNavigation section={section} />
-      </header>
+
       <div className="desk-layout">
-        {section !== 'resources' && <aside className="desk-sidebar">
-          <nav aria-label="내 공부 메뉴">
-            <Link href="/">별타래 홈</Link>
-            <Link href="/#my-learning">내 기록 전체</Link>
-            <Link href="/learn/resources">공부 자료</Link>
-            <Link
-              href="/learn/library"
-              aria-current={section === 'library' ? 'page' : undefined}
-              className={section === 'library' ? 'desk-current' : ''}
-            >
-              내 서재
-            </Link>
-            <Link
-              href="/learn/progress"
-              aria-current={section === 'progress' ? 'page' : undefined}
-              className={section === 'progress' ? 'desk-current' : ''}
-            >
-              복습·기록
-            </Link>
-            <Link href="/learn/cases" aria-current={section === 'cases' ? 'page' : undefined}>
-              사례로 판단 연습
-            </Link>
-            <span className="desk-nav-label">PM 이론</span>
-            <Link
-              href="/learn/pmp"
-              aria-current={section === 'pmp' ? 'page' : undefined}
-            >
-              프로젝트·제품 관리
-            </Link>
-            <Link
-              href="/learn/jira"
-              aria-current={section === 'jira' ? 'page' : undefined}
-            >
-              Jira 연습
-            </Link>
-            <span className="desk-nav-label">CS 이론</span>
-            <Link href="/questions">CS 질문·해설</Link>
-            <a href="/orbit">실험실</a>
-            <span className="desk-nav-label">자격증 대비</span>
-            <Link
-              href="/learn/engineer"
-              aria-current={section === 'engineer' ? 'page' : undefined}
-            >
-              정보관리기술사
-            </Link>
-            <Link
-              href="/learn/certificate"
-              aria-current={section === 'certificate' ? 'page' : undefined}
-            >
-              정보처리기사 이론
-            </Link>
-            <Link href="/learn/engineer#questions" className="desk-sub-link">
-              기출 찾아보기
-            </Link>
-          </nav>
-        </aside>}
-        <main className="desk-main">
+        <main className="desk-main" id="main-content">
           <div className="desk-pagebar">
-            {document ? (
-              <span className="desk-page-label">{name}</span>
-            ) : (
-              <h1>{name}</h1>
-            )}
-            <details className="desk-type-menu">
-              <summary>읽기 설정</summary>
-              <div>
-                <TypographyPreferences />
-                <ReadingPreferences />
-              </div>
-            </details>
+            <div>
+              {section !== 'resources' && <a className="desk-back" href={section === 'library' || section === 'progress' ? '/#my-learning' : '/learn/resources'}>
+                {section === 'library' || section === 'progress' ? '← 내 기록' : '← 공부 자료'}
+              </a>}
+              {document ? <span className="desk-page-label">{name}</span> : <h1 id={section === 'resources' ? 'desk-shelf-title' : undefined}>{name}</h1>}
+            </div>
+            <div className="desk-tools">
+              {section !== 'library' && section !== 'progress' && <StudyNavigation />}
+              <DeskDisclosure className="desk-type-menu" label="읽기 설정">
+                <div>
+                  <TypographyPreferences />
+                  <ReadingPreferences />
+                  <DeskAppearance />
+                </div>
+              </DeskDisclosure>
+            </div>
           </div>
+          {(section === 'library' || section === 'progress') && <nav className="desk-record-links" aria-label="기록 영역">
+            <a href="/orbit/private#stars">내 별자리</a>
+            <Link href="/learn/library" aria-current={section === 'library' ? 'page' : undefined}>내 서재</Link>
+            <Link href="/learn/progress" aria-current={section === 'progress' ? 'page' : undefined}>복습·기록</Link>
+            <Link href="/me" prefetch={false}>CS 학습 기록</Link>
+          </nav>}
           <div className="study-content desk-content">{children}</div>
           <footer className="desk-footer">
-            <p>{section === 'resources' ? '읽던 자료와 학습 기록은 내 서재에서 이어 볼 수 있습니다.' : '현재 브라우저에 저장된 학습 기록입니다.'}</p>
             <div className="flex gap-5">
               <Link href="/privacy">개인정보처리방침</Link>
               <Link href="/terms">이용약관</Link>

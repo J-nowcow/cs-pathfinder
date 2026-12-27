@@ -42,9 +42,10 @@ describe('작은 조작 요소의 터치 영역', () => {
     expect(board).toContain('className="min-h-11 rounded-lg')
   })
 
-  it('전체 질문 지도의 홈 링크도 손끝 높이를 확보한다', () => {
-    const source = read('src/components/GraphMap.tsx')
-    expect(source).toMatch(/href="\/"[\s\S]{0,180}className="inline-flex min-h-11/)
+  it('공통 홈과 탐색 링크는 손끝 높이를 확보한다', () => {
+    const css = read('public/site-shell.css')
+    expect(css).toMatch(/\.ss-brand \{[^}]+min-height: 44px/)
+    expect(css).toMatch(/\.ss-nav a \{[^}]+min-height: 44px/)
   })
 
   it('질문 지도 시트의 조작 요소는 키보드 초점을 표시한다', () => {

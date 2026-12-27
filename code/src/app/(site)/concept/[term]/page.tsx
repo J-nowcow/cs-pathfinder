@@ -40,7 +40,7 @@ export default async function ConceptPage({ params }: PageProps) {
   const search = `/questions?q=${encodeURIComponent(entry.term)}`
 
   return (
-    <main className="mx-auto max-w-[680px] px-5 py-10">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-[680px] px-5 py-10">
       <Link
         href={`/glossary#${encodeURIComponent(entry.term)}`}
         className="-my-3 inline-flex min-h-11 items-center text-[13px] text-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

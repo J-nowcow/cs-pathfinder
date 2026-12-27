@@ -1,8 +1,8 @@
 @font-face { font-family: Pretendard; src: url("./assets/PretendardVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
   color-scheme: light;
-  --ink: #171432; --muted: #50505c; --paper: #fdfcfb; --night: #15123b;
-  --mint: #a5ebd4; --accent: #0b5955; --accent-dark: #054b49;
+  --ink: #17213d; --muted: #495771; --paper: #f4f6fb; --night: #15123b;
+  --mint: #a5ebd4; --accent: #3045bc; --accent-dark: #263aa6;
   --line: #d8d7dd; --lilac: #edeafb; --gold: #ffc352;
   --gutter: clamp(24px, 4.45vw, 78px);
   font-family: Pretendard, "Apple SD Gothic Neo", sans-serif;
@@ -119,7 +119,7 @@ mark { background: #d1f8df; color: var(--ink); padding: .05em .25em; border-radi
 .control { border: 1px solid #324d69; border-radius: 9px; background-color: #fff; padding: 9px 14px; font-weight: 700; min-height: 44px; color: var(--accent-dark); line-height: 1.15; }
 .control:hover:not(:disabled), .delete-button:hover { background-color: #e6f5ee; }
 .control.primary { background-color: var(--accent); border-color: var(--accent); color: #fff; }
-.control.primary:hover:not(:disabled) { background-color: #064744; }
+.control.primary:hover:not(:disabled) { background-color: #25369c; }
 .control.light { background: transparent; border-color: #b5b2cb; }
 .control.save { display: inline-flex; align-items: center; gap: .35em; font-size: clamp(16px, 1.52vw, 25px); position: relative; flex: none; padding: 9px clamp(10px, 1.35vw, 24px); min-height: clamp(44px, 3.9vw, 66px); border-color: currentColor; border-radius: 13px; }
 .save .glyph { font-size: 1.45em; }
@@ -343,3 +343,21 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
 .nav button { appearance: none; background: none; border: none; font: inherit; color: inherit; cursor: pointer; min-height: 44px; padding: 0; }
 
 .site-storage-note { margin: 0 auto; max-width: 80rem; padding: 0 var(--gutter) 1.25rem; color: var(--muted); }
+
+.ss-header + #app .hero-content { padding-top: clamp(32px, 5vw, 88px); }
+.ss-header + #app .chart-content { padding-top: clamp(28px, 5vw, 76px); }
+.lab-answer-scene {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(64px, 7vw, 102px);
+  overflow: hidden;
+  background: var(--night);
+}
+@media (max-width: 600px) {
+  .lab-answer-scene { display: none; }
+}
+
+.lab-next { margin-top: 24px; padding: 16px; border: 1px solid #d5dcee; border-radius: 12px; background: #fff; }
+.lab-next h2 { font-size: 20px; margin-bottom: 8px; }
+.lab-next a { display: inline-flex; align-items: center; min-height: 44px; margin-inline-end: 16px; color: var(--accent-dark); font-weight: 700; gap: 5px; }
+.lab-next a:hover { text-decoration: underline; }

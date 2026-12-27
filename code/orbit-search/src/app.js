@@ -103,6 +103,10 @@ let notice = '';
 let removal = null;
 
 function header(page, answer = false) {
+  if (root === '/orbit/') {
+    return answer ? '<div class="lab-answer-scene dark">' + picture('sky', 'scene-art answer-sky') +
+      picture(faceArt[face], 'answer-flight') + '</div>' : '';
+  }
   const active = page === 'learn' ? 'home' : page;
   return '<header class="topbar dark ' + (answer ? 'answer-top' : '') + '">' +
     '<a class="brand" href="' + (root === '/orbit/' ? '/' : path()) + '" aria-label="별타래 홈">' + picture('icon-tail') + '<span>별타래</span></a>' +
@@ -157,6 +161,11 @@ function readStars() {
 function render(focus = false) {
   app.innerHTML = view.page === 'home' ? home() : view.page === 'learn' ? answer() : charts();
   const heading = view.page === 'learn' ? questionFor(view.topic, view.question).text : nav[view.page];
+  for (const link of document.querySelectorAll('.ss-nav [data-section]')) {
+    const active = location.pathname.startsWith('/orbit/private') ? 'records' : 'experiment';
+    if (link.dataset.section === active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
   document.title = view.page === 'home' ? siteName : pageTitle(heading);
   if (focus) {
     scrollTo(0, 0);
@@ -310,11 +319,13 @@ function answer() {
     (notice ? '<p class="save-notice">' + notice + '</p>' : '') + '</div>' +
     button('save', glyph('star') + ' ' + savedLabel + (face === 'success' ? portrait(faceArt.success, 'save-face') : ''),
       'control save' + (saved ? ' is-saved' : '')) + '</div>' +
+    '<section class="experiment">' + experiment(topic) + '</section>' +
     '<section class="answer-notes" aria-labelledby="principle"><h2 id="principle">어떻게 작동하나요?</h2><p>' +
     escape(note.principle) + '</p><p><strong>예시</strong> ' + escape(note.example) + '</p>' +
     '<p><strong>실험에서 확인하기</strong> ' + escape(note.steps) + '</p></section>' +
-    '<section class="experiment">' + experiment(topic) + '</section>' +
-    '<a class="related-link" href="' + answerURL(topic, related.id) + '">' + related.text + ' ' + glyph('arrow') + '</a></main>';
+    '<a class="related-link" href="' + answerURL(topic, related.id) + '">' + related.text + ' ' + glyph('arrow') + '</a>' +
+    (root === '/orbit/' && topic === 'cache' ? '<aside class="lab-next"><h2>웹 요청이 서버에 닿기까지</h2><p>앱이 보관한 응답을 쓸 수 없으면 서버에 요청을 보내요. 서버가 DB에서 값을 읽는 예시를 볼 수 있어요.</p><a href="/learn/web-request">웹 요청에서 DB 조회까지 ' + glyph('arrow') + '</a><a href="/learn/db-connections">DB 연결·잠금·대기 ' + glyph('arrow') + '</a></aside>' : '') +
+    '</main>';
 }
 
 const chartOverview = {
@@ -462,6 +473,10 @@ export function staticBody(prefix, topic, question) {
 export function start() {
   app = document.querySelector('#app');
   announcement = document.querySelector('#announcement');
+  try {
+    const theme = localStorage.getItem('csqt.theme');
+    document.documentElement.dataset.theme = theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  } catch { /* Static experiments still work with storage disabled. */ }
   document.body.classList.add('ready');
   app.addEventListener('submit', (event) => {
     if (event.target.id !== 'search') return;

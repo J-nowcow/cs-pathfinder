@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function GlossaryPage() {
   return (
-    <main className="mx-auto max-w-[680px] px-5 py-10">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-[680px] px-5 py-10">
       <h1 className="text-[24px] font-bold leading-[1.35]">용어 사전</h1>
       <p className="mt-3 text-[15px] leading-[1.75] text-muted">
         해설에 자주 나오는 용어를 한 문장씩 풀었습니다. 각 용어에서 그 개념을 묻는 면접 질문으로

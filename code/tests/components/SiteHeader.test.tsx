@@ -3,6 +3,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, screen, cleanup, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SiteHeader } from '@/components/SiteHeader'
+import navigation from '../../site-navigation.json'
 
 /**
  * 헤더의 바깥으로 나가는 두 곳.
@@ -29,6 +30,7 @@ vi.mock('@/lib/auth/client', () => ({
 afterEach(cleanup)
 
 describe('SiteHeader · 바깥 링크', () => {
+  beforeEach(() => { pathname = '/questions' })
   /*
    * 문의는 글자다.
    *
@@ -96,104 +98,31 @@ describe('SiteHeader · 바깥 링크', () => {
    * 새 창을 여는 링크에 noopener가 없으면 열린 쪽이 window.opener로 이 페이지를
    * 건드릴 수 있다.
    */
-  it('저장소는 새 탭에서 열되 opener를 끊는다', () => {
-    render(<SiteHeader />)
-    const repo = screen.getByLabelText('GitHub에서 보기 (별을 눌러주세요)')
-    expect(repo.getAttribute('target')).toBe('_blank')
-    expect(repo.getAttribute('rel')).toContain('noopener')
-    expect(repo.className).toContain('focus-visible:outline-2')
-  })
 })
 
-/**
- * 지금 있는 곳 표시.
- *
- * 홈을 `startsWith`로 판정하면 '/'가 모든 주소에 걸려 어디에 있든 홈이 켜진다.
- */
-describe('SiteHeader · 현재 위치', () => {
-  it('홈은 정확히 홈일 때만 켜진다', () => {
-    pathname = '/questions'
-    render(<SiteHeader />)
-    expect(screen.getByText('오늘의 질문').getAttribute('aria-current')).toBeNull()
-    expect(screen.getByText('질문 목록').getAttribute('aria-current')).toBe('page')
-  })
-
-  it('질문 화면에서도 하위 경로를 알아본다', () => {
-    pathname = '/map/db'
-    render(<SiteHeader />)
-    expect(screen.getByText('지도').getAttribute('aria-current')).toBe('page')
-  })
-
-  it('주요 화면 링크는 키보드 초점을 표시한다', () => {
-    pathname = '/questions'
-    render(<SiteHeader />)
-    expect(screen.getByText('질문 목록').className).toContain('focus-visible:outline-2')
-    expect(screen.getByRole('link', { name: '별타래 홈' }).className).toContain(
-      'focus-visible:outline-2',
-    )
-  })
-})
-
-/**
- * 폰에서 무엇을 세우고 무엇을 접는가.
- *
- * 재 보니 390px에서 쓸 수 있는 350px에 항목들이 366px을 달라고 하고 있었다.
- * 모자란 16px은 flex가 제일 덜 버티는 칸을 줄여 메우고 있었고, 그래서 GitHub
- * 아이콘이 36px에서 17px로 눌려 있었다 — 줄이 안 넘쳤으니 화면으로도 숫자로도
- * 안 잡히는 종류다.
- *
- * 그래서 계정을 넣으면서 둘을 접었다. **접었다는 사실 자체를 시험으로 못
- * 박는다.** 클래스 하나만 빠져도 폰에서 도로 눌리기 시작하는데 시험은
- * 통과하고 화면도 멀쩡해 보인다.
- */
-describe('SiteHeader · 폰에서 접는 것', () => {
-  beforeEach(() => {
-    pathname = '/'
-  })
-
-  it('용어 사전으로 가는 길이 있다', () => {
-    render(<SiteHeader />)
-    expect(screen.getByText('용어 사전').getAttribute('href')).toBe('/glossary')
-  })
-
-  /* 폰에서는 바닥글이 대신 든다(SiteFooter가 이미 걸고 있다) */
-  it('용어 사전은 sm 위에서만 세운다', () => {
-    render(<SiteHeader />)
-    expect(screen.getByText('용어 사전').className).toContain('hidden sm:block')
-  })
-
-  /* 폰에서 아주 사라지지는 않는다 — `문의`를 열면 첫 항목이 GitHub이다 */
-  it('저장소 아이콘도 sm 위에서만 세운다', () => {
-    render(<SiteHeader />)
-    const repo = screen.getByLabelText('GitHub에서 보기 (별을 눌러주세요)')
-    expect(repo.className).toContain('hidden')
-    expect(repo.className).toContain('sm:grid')
-  })
-
-  /**
-   * 계정은 폰에서도 남는다.
-   *
-   * 자리를 하나 내줘야 했을 때 뒤로 물러선 쪽이 저장소였다. 로그인은 기록을
-   * 다른 기기로 잇는 기능이고 저장소 링크는 권유다.
-   */
-  it('계정 자리는 폰에서도 남는다', () => {
-    render(<SiteHeader />)
-    expect(screen.getByRole('button', { name: 'Google로 로그인' }).className).not.toContain('hidden')
-  })
-
-  /* 붙은 채로 한 줄을 유지하는 것이 이 줄의 전제다 */
-  it('한 줄을 강제하는 클래스를 유지한다', () => {
+describe('SiteHeader · 공통 탐색', () => {
+  it.each([
+    ['/', null],
+    ['/questions', '질문·연습'],
+    ['/map', '질문·연습'],
+    ['/learn/web-request', '질문·연습'],
+    ['/learn/library', '내 기록'],
+    ['/me', '내 기록'],
+    ['/learn/certificate/keys', '자료'],
+  ])('%s에서 같은 메뉴와 해당 위치를 표시한다', (href, current) => {
+    pathname = href
     const { container } = render(<SiteHeader />)
-    const nav = container.querySelector('nav')!
-    expect(nav.className).toContain('flex-nowrap')
-    expect(nav.className).toContain('whitespace-nowrap')
+    const links = [...container.querySelectorAll('.ss-nav a')]
+    expect(links.map(a => [a.textContent, a.getAttribute('href')])).toEqual(
+      navigation.links.map(link => [link.label, link.href]),
+    )
+    expect(links.find(a => a.hasAttribute('aria-current'))?.textContent ?? null).toBe(current)
+    expect(screen.getByRole('link', { name: navigation.home }).getAttribute('href')).toBe('/')
   })
 
-  it('모든 화면 폭에서 서비스 이름과 주요 메뉴를 표시한다', () => {
+  it('CS 화면의 로그인 기능을 유지한다', () => {
+    pathname = '/questions'
     render(<SiteHeader />)
-    expect(screen.getByRole('link', { name: '별타래 홈' }).textContent).toBe('별타래')
-    for (const label of ['오늘의 질문', '질문 목록', '지도', '학습 기록']) {
-      expect(screen.getByText(label).className).toContain('shrink-0')
-    }
+    expect(screen.getByRole('button', { name: 'Google로 로그인' })).toBeTruthy()
   })
 })

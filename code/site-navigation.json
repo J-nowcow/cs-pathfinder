@@ -1,0 +1,11 @@
+{
+  "brand": "별타래 · StarSkein",
+  "home": "별타래 홈",
+  "label": "주 메뉴",
+  "links": [
+    { "id": "experiment", "href": "/orbit", "label": "실험" },
+    { "id": "questions", "href": "/#questions", "label": "질문·연습" },
+    { "id": "records", "href": "/#my-learning", "label": "내 기록" },
+    { "id": "resources", "href": "/learn/resources", "label": "자료" }
+  ]
+}
