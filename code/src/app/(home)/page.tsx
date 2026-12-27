@@ -34,6 +34,7 @@ export default function HomePage() {
   return (
     <div className="sk-home">
       <script src="/home-request.js" />
+      <script src="/home-bookmarks.js" />
       <LearningSeo path="/" />
       <main className="sk-main" id="main-content" tabIndex={-1}>
         <SavedStarsProvider>

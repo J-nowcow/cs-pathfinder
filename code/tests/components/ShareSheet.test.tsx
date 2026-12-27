@@ -86,7 +86,7 @@ describe('ShareSheet', () => {
 
   it('완료 화면의 주소 입력란에 이름을 붙인다', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response('{"url":"/t/shared-map"}', {
+      new Response('{"url":"/t/abcdef234567"}', {
         status: 200,
         headers: { 'content-type': 'application/json' },
       }),

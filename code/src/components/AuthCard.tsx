@@ -2,7 +2,9 @@
 
 import { useSyncExternalStore, useState } from 'react'
 import { authClient } from '@/lib/auth/client'
-import { PREVIOUS_SITE_ORIGIN, PUBLIC_SITE_ORIGIN } from '@/lib/site'
+import { rememberAccountReturn } from './AccountReturn'
+import { accountEntryHref } from '@/lib/account-return'
+import { PUBLIC_SITE_ORIGIN } from '@/lib/site'
 
 /**
  * 'confirming'은 확인을 묻는 중, 'working'은 보내는 중이다. 실패하면
@@ -184,12 +186,15 @@ export function AuthCard() {
       {onNewOrigin ? (
         <>
           <p className="mt-2 text-sm text-muted">Google로 로그인해 계정 기록을 보려면 이전 주소를 열어 주세요. 브라우저에 저장한 기록은 주소별로 따로 보관돼요.</p>
-          <a className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-medium" href={`${PREVIOUS_SITE_ORIGIN}/me#account`} rel="noreferrer">이전 주소에서 로그인 →</a>
+          <a className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-medium" href={accountEntryHref(window.location)} rel="noreferrer">이전 주소에서 로그인 →</a>
         </>
       ) : (
         <button
           type="button"
-          onClick={() => authClient.signIn.social({ provider: 'google', callbackURL: '/me' })}
+          onClick={() => {
+            rememberAccountReturn()
+            void authClient.signIn.social({ provider: 'google', callbackURL: '/me' })
+          }}
           className="mt-3 min-h-11 rounded-lg border border-line px-4 py-1.5 text-sm font-medium transition-colors hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
             Google로 로그인

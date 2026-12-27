@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { authClient } from '@/lib/auth/client'
-import { PREVIOUS_SITE_ORIGIN, PUBLIC_SITE_ORIGIN } from '@/lib/site'
+import { accountEntryHref } from '@/lib/account-return'
+import { PUBLIC_SITE_ORIGIN } from '@/lib/site'
 
 /**
  * 머리글의 계정 자리.
@@ -33,6 +34,11 @@ function PersonIcon() {
 
 /** 머리글의 다른 아이콘과 같은 규격. 폰에서만 한 칸 좁다 */
 const BUTTON = '-my-1.5 relative grid h-11 w-8 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-9'
+
+function signInEntry() {
+  const question = document.querySelector<HTMLElement>('[data-account-return-question]')?.dataset.accountReturnQuestion
+  return accountEntryHref(window.location, question)
+}
 
 export function AuthMenu() {
   const { data: session, isPending } = authClient.useSession()
@@ -85,7 +91,8 @@ export function AuthMenu() {
     if (window.location.origin === PUBLIC_SITE_ORIGIN) {
       return (
         <a
-          href={`${PREVIOUS_SITE_ORIGIN}/me#account`}
+          href={signInEntry()}
+          onClick={(event) => { event.currentTarget.href = signInEntry() }}
           aria-label="기존 주소에서 로그인"
           title="기존 주소에서 로그인"
           rel="noreferrer"

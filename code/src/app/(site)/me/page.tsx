@@ -4,6 +4,7 @@ import { ensureSeeded } from '@/lib/db/bootstrap'
 import { getDb } from '@/lib/db/client'
 import { kstToday } from '@/lib/daily/date'
 import { MePanel } from '@/components/MePanel'
+import { AccountReturn } from '@/components/AccountReturn'
 import { AuthCard } from '@/components/AuthCard'
 import { ResumeQuestionMaker } from '@/components/ResumeQuestionMaker'
 import { LearningSettings } from '@/components/LearningSettings'
@@ -76,6 +77,7 @@ export default async function MePage() {
       <section id="account" className="mt-10 scroll-mt-24" aria-labelledby="account-title">
         <h2 id="account-title" className="mb-3 text-lg font-semibold">계정</h2>
         <AuthCard />
+        <AccountReturn />
       </section>
 
       <section id="settings" className="mt-10 scroll-mt-24" aria-labelledby="settings-title">

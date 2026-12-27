@@ -10,7 +10,7 @@ export function LearningAreas() {
           aria-labelledby="purpose-cs"
         >
           <header>
-            <h3 id="purpose-cs">CS 이론</h3>
+            <h3 id="purpose-cs" className="scroll-mt-24">CS 이론</h3>
             <p>컴퓨터가 동작하는 원리</p>
             <BookArt kind="cs" />
           </header>
@@ -49,7 +49,7 @@ export function LearningAreas() {
           aria-labelledby="purpose-pm"
         >
           <header>
-            <h3 id="purpose-pm">PM 이론</h3>
+            <h3 id="purpose-pm" className="scroll-mt-24">PM 이론</h3>
             <p>프로젝트와 제품을 만드는 일</p>
             <BookArt kind="pmp" />
           </header>
@@ -76,7 +76,7 @@ export function LearningAreas() {
           aria-labelledby="purpose-certification"
         >
           <header>
-            <h3 id="purpose-certification">자격증 대비</h3>
+            <h3 id="purpose-certification" className="scroll-mt-24">자격증 대비</h3>
             <p>시험별 이론과 답안 연습</p>
             <BookArt kind="engineer" />
           </header>

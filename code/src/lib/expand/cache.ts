@@ -15,6 +15,7 @@ export type CachedNode = {
   question: string
   body: string
   identityScope: string
+  origin?: string
   primaryCategory: string
   /** data/tags.ts 통제 어휘 안. 무태그면 빈 배열 */
   tags: string[]
@@ -36,6 +37,7 @@ type NodeRow = {
   normalized_question: string
   body: string
   identity_scope: string
+  origin: string
   primary_category: string
   tags: string[] | null
   level: string | null
@@ -99,12 +101,12 @@ export async function loadNode(
 
   const nodes = isNumber(nodeId)
     ? await db.query<NodeRow>(
-        `select id, number, normalized_question, body, identity_scope, primary_category, tags, level
+        `select id, number, normalized_question, body, identity_scope, origin, primary_category, tags, level
          from qnode where number = $1 and status = 'ready'`,
         [Number(nodeId)],
       )
     : await db.query<NodeRow>(
-        `select id, number, normalized_question, body, identity_scope, primary_category, tags, level
+        `select id, number, normalized_question, body, identity_scope, origin, primary_category, tags, level
          from qnode where id = $1 and status = 'ready'`,
         [nodeId],
       )
@@ -128,6 +130,7 @@ export async function loadNode(
     question: n.normalized_question,
     body: n.body,
     identityScope: n.identity_scope,
+    origin: n.origin,
     primaryCategory: n.primary_category,
     tags: n.tags ?? [],
     level: n.level,

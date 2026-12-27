@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PreviousRecords } from '@/components/home/PreviousRecords'
 import { SavedDbExperiment } from '@/components/home/SavedDbExperiment'
 import { StudyDesk } from '@/components/library/StudyDesk'
 import { LibraryProgress } from '@/components/library/LibraryProgress'
@@ -15,6 +16,7 @@ export default function LibraryPage() {
     <StudyDesk section="library">
       <p className="desk-library-intro">읽던 자료와 내 기록을 이어 보세요.</p>
       <SavedDbExperiment />
+      <PreviousRecords />
       <LibraryProgress
         mode="shelf"
         questionTitles={Object.fromEntries(

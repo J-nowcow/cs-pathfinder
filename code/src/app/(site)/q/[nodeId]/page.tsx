@@ -89,6 +89,7 @@ export default async function ReadPage({ params }: { params: Promise<{ nodeId: s
     <>
       <script
         type="application/ld+json"
+        data-account-return-question={node.origin === 'batch' ? `/q/${node.id}` : undefined}
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <ReadingView initialNode={initial} initialQuota={{ used, limit }} />

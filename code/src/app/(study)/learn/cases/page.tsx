@@ -13,7 +13,7 @@ export default function CasesPage() {
   return <StudyDesk section="cases" document reading>
     <header className="desk-document-heading">
       <p className="study-meta">개발 · 프로젝트 · 제품</p>
-      <h1>같은 사실, 다른 역할의 판단</h1>
+      <h1 id="home-cases-heading" className="scroll-mt-24">같은 사실, 다른 역할의 판단</h1>
       <p>공개된 사례에서 근거를 찾고 내 판단을 설명해 보세요. 설명을 읽은 뒤 조건이 달라진 과제로 이어집니다.</p>
     </header>
     <section>

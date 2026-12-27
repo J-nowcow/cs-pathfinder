@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { JourneyState } from '@/lib/journey/types'
+import { shareLink } from '@/lib/tree/share-link'
 import { MAX_TITLE_LENGTH } from '@/lib/tree/title'
 
 /**
@@ -105,7 +106,12 @@ export function ShareSheet({ journey }: { journey: JourneyState }) {
         return
       }
 
-      setPhase({ kind: 'done', url: new URL(body.url, window.location.origin).toString() })
+      const url = shareLink(body?.url, window.location.origin)
+      if (!url) {
+        setPhase({ kind: 'failed', message: '공유 주소를 확인하지 못했어요. 다시 시도해 주세요.' })
+        return
+      }
+      setPhase({ kind: 'done', url })
     } catch {
       // 네트워크가 끊긴 경우다. 서버 사유가 없으니 지어내지 않는다
       setPhase({ kind: 'failed', message: '연결이 끊겼습니다. 잠시 뒤에 다시 시도해 주세요.' })

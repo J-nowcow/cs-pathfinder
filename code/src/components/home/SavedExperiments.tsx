@@ -1,9 +1,9 @@
 'use client'
 
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react'
-import { PREVIOUS_SITE_ORIGIN, PUBLIC_SITE_ORIGIN } from '@/lib/site'
 import { questionFor, readSavedStars, storageKey, type Star } from '../../../orbit-search/src/model.js'
 import { reviewChallenge } from '../../../orbit-search/src/review.js'
+import { PreviousRecords } from './PreviousRecords'
 import { SavedDbExperiment } from './SavedDbExperiment'
 import { savedStarsChanged } from './saved-stars-event'
 import './saved-experiments.css'
@@ -12,7 +12,6 @@ const StarsContext = createContext<ReturnType<typeof useSavedExperiments> | null
 
 function useSavedExperiments() {
   const [saved, setSaved] = useState<ReturnType<typeof readSavedStars>>()
-  const [newOrigin, setNewOrigin] = useState(false)
   const refresh = () => setSaved(readSavedStars(() => localStorage))
 
   useEffect(() => {
@@ -20,7 +19,6 @@ function useSavedExperiments() {
       if (event.key === storageKey || event.key === null) refresh()
     }
     refresh()
-    setNewOrigin(window.location.origin === PUBLIC_SITE_ORIGIN)
     window.addEventListener('storage', onStorage)
     window.addEventListener('pageshow', refresh)
     window.addEventListener(savedStarsChanged, refresh)
@@ -31,7 +29,7 @@ function useSavedExperiments() {
     }
   }, [])
 
-  return { saved, newOrigin, refresh }
+  return { saved, refresh }
 }
 
 export function SavedStarsProvider({ children }: { children: ReactNode }) {
@@ -68,7 +66,7 @@ function SavedRecords({ progress }: { progress: boolean }) {
   const titleId = useId()
   const records = useContext(StarsContext)
   if (!records) return null
-  const { saved, newOrigin, refresh } = records
+  const { saved, refresh } = records
   const latest = saved?.entries.at(-1)
   const recent = progress ? saved?.entries.findLast(canReview) : undefined
   return (
@@ -94,14 +92,7 @@ function SavedRecords({ progress }: { progress: boolean }) {
         <a className="sk-all-stars" href="/orbit/private#stars">{latest ? '다른 별 고르기' : '내 별자리 열기'} →</a>
       </div>
       <SavedDbExperiment className="sk-saved-db" />
-      {newOrigin && <details className="sk-legacy-note">
-        <summary>이전 주소에서 저장한 기록 찾기</summary>
-        <p>저장할 때 쓴 브라우저로 아래 링크를 열어 보세요.</p>
-        <a href={`${PREVIOUS_SITE_ORIGIN}/orbit/private#stars`} rel="noreferrer">캐시·Git·RAG 별 복습</a>
-        <a href={`${PREVIOUS_SITE_ORIGIN}/learn/library`} rel="noreferrer">읽던 자료와 연습 답안</a>
-        <a href={`${PREVIOUS_SITE_ORIGIN}/learn/progress`} rel="noreferrer">DB 연결 보충 실험과 복습 기록</a>
-        <a href={`${PREVIOUS_SITE_ORIGIN}/me#account`} rel="noreferrer">기존 계정과 CS 기록</a>
-      </details>}
+      <PreviousRecords />
     </section>
   )
 }
