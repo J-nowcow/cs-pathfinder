@@ -1,14 +1,16 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react'
 import { PREVIOUS_SITE_ORIGIN, PUBLIC_SITE_ORIGIN } from '@/lib/site'
-import { questionFor, readSavedStars, storageKey } from '../../../orbit-search/src/model.js'
+import { questionFor, readSavedStars, storageKey, type Star } from '../../../orbit-search/src/model.js'
+import { reviewChallenge } from '../../../orbit-search/src/review.js'
 import { SavedDbExperiment } from './SavedDbExperiment'
 import { savedStarsChanged } from './saved-stars-event'
 import './saved-experiments.css'
 
-export function SavedExperiments({ progress = false }: { progress?: boolean }) {
-  const titleId = useId()
+const StarsContext = createContext<ReturnType<typeof useSavedExperiments> | null>(null)
+
+function useSavedExperiments() {
   const [saved, setSaved] = useState<ReturnType<typeof readSavedStars>>()
   const [newOrigin, setNewOrigin] = useState(false)
   const refresh = () => setSaved(readSavedStars(() => localStorage))
@@ -29,7 +31,46 @@ export function SavedExperiments({ progress = false }: { progress?: boolean }) {
     }
   }, [])
 
+  return { saved, newOrigin, refresh }
+}
+
+export function SavedStarsProvider({ children }: { children: ReactNode }) {
+  const records = useSavedExperiments()
+  return <StarsContext.Provider value={records}>{children}</StarsContext.Provider>
+}
+
+function canReview(star: Star) {
+  return star.topic !== 'git' || reviewChallenge(star.topic, star.state) !== null
+}
+
+function reviewHref(star: Star) {
+  return `/orbit/private#learn/${star.topic}/${star.question}/saved/review`
+}
+
+export function HomeStarReview() {
+  const recent = useContext(StarsContext)?.saved?.entries.findLast(canReview)
+  if (!recent) return null
+  return (
+    <a className="sk-resume-star" href={reviewHref(recent)}>
+      <span className="sk-resume-icon" aria-hidden="true">✦</span>
+      <span><small>최근에 담은 별</small>{questionFor(recent.topic, recent.question)?.text}</span>
+      <strong>복습하기 <span aria-hidden="true">→</span></strong>
+    </a>
+  )
+}
+
+export function SavedExperiments({ progress = false }: { progress?: boolean }) {
+  if (progress) return <SavedStarsProvider><SavedRecords progress /></SavedStarsProvider>
+  return <SavedRecords progress={false} />
+}
+
+function SavedRecords({ progress }: { progress: boolean }) {
+  const titleId = useId()
+  const records = useContext(StarsContext)
+  if (!records) return null
+  const { saved, newOrigin, refresh } = records
   const latest = saved?.entries.at(-1)
+  const recent = progress ? saved?.entries.findLast(canReview) : undefined
   return (
     <section className="sk-saved" aria-labelledby={titleId}>
       <div className="sk-saved-main">
@@ -37,10 +78,9 @@ export function SavedExperiments({ progress = false }: { progress?: boolean }) {
         {saved?.partial && <p>일부 별을 읽지 못했어요. 읽은 별은 열 수 있어요.</p>}
         {latest ? (
           <>
-            <p>가장 최근에 담은 실험</p>
-            <a className="sk-latest" href={`/orbit/private#learn/${latest.topic}/${latest.question}/saved/review`}>
-              <span>{questionFor(latest.topic, latest.question)?.text} <strong>복습하기 →</strong></span>
-            </a>
+            {recent && <a className="sk-latest" href={reviewHref(recent)}>
+              <span>{questionFor(recent.topic, recent.question)?.text} <strong>복습하기 →</strong></span>
+            </a>}
             <a href={`/orbit/private#learn/${latest.topic}/${latest.question}/saved`}>저장한 실험 열기</a>
           </>
         ) : saved?.available === false ? (

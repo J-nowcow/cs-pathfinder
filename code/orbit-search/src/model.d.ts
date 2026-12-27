@@ -16,11 +16,11 @@ export type Star =
 export const topics: Record<Topic, {
   name: string
   description: string
-  questions: { id: string; text: string }[]
+  questions: { id: string; text: string; homeText?: string }[]
 }>
 export class InvalidStarsError extends Error {}
 export const storageKey: string
-export function questionFor(topic: Topic, id: string): { id: string; text: string } | undefined
+export function questionFor(topic: Topic, id: string): { id: string; text: string; homeText?: string } | undefined
 export function initialState(topic: 'cache'): CacheState
 export function initialState(topic: 'rag'): RagState
 export function initialState(topic: 'git'): GitState

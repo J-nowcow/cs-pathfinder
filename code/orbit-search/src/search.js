@@ -42,7 +42,7 @@ function words(text) {
 const questions = topicIds.flatMap(topic => topics[topic].questions.map(question => ({
   topic, question: question.id, title: question.text, kind: 'question',
   description: question.id === 'intro' ? topics[topic].description : '',
-  terms: question.aliases,
+  terms: question.homeText ? [question.homeText, ...question.aliases] : question.aliases,
 })));
 
 export function createSearch(items) {

@@ -77,6 +77,21 @@ describe('public learning search', () => {
     expect(locations(query)[0]).toBe(expected)
   })
 
+  it('indexes each home question and its original public question in the same place', () => {
+    for (const [topic, { questions }] of Object.entries(topics)) {
+      for (const { id, text, homeText } of questions) {
+        expect(locations(text)[0]).toBe(topic + '/' + id)
+        if (homeText) expect(locations(homeText)[0]).toBe(topic + '/' + id)
+      }
+    }
+  })
+
+  it.each(['RAG', 'AI가 옛날 답을 해요', '문서를 고쳤는데, AI는 왜 옛날 답을 할까?'])(
+    'finds the document update question in the first three results for %s', query => {
+      expect(locations(query).slice(0, 3)).toContain('rag/update')
+    },
+  )
+
   it.each(['', '?', '개념 질문', '공부 자료', '개념은'])('offers a narrower query for %j', query => {
     expect(search(query)).toEqual({ state: 'prompt', entries: [] })
   })

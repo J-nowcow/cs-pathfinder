@@ -5,7 +5,7 @@ export const topics = {
     url: 'https://aws.amazon.com/ko/what-is/retrieval-augmented-generation/',
     questions: [
       { id: 'intro', text: 'RAG가 뭐야?', aliases: ['rag', '검색 증강 생성', 'retrieval augmented generation', 'what is rag', 'rag가 뭔가요', 'rag란', 'rag란 무엇인가요', 'rag가 뭔데', 'rag가 뭐예요', 'rag가 무엇인가요', 'rag는 무엇인가요', 'rag 설명해 줘'] },
-      { id: 'update', text: '문서가 바뀌면 AI도 다시 학습시켜야 해?', aliases: ['rag 문서 갱신', 'rag 문서 업데이트', 'rag 다시 학습', '문서가 바뀌면 모델을 다시 학습시켜야 하나요', 'rag reindex', 'rag retraining'] },
+      { id: 'update', homeText: '문서를 고쳤는데 AI는 왜 옛날 답을 할까?', text: '문서가 바뀌면 AI도 다시 학습시켜야 해?', aliases: ['rag', 'AI가 옛날 답을 해요', 'AI가 이전 답을 보여 줘요', 'rag 문서 갱신', 'rag 문서 업데이트', 'rag 다시 학습', '문서가 바뀌면 모델을 다시 학습시켜야 하나요', 'rag reindex', 'rag retraining'] },
     ],
   },
   cache: {
@@ -13,8 +13,8 @@ export const topics = {
     source: 'MDN · HTTP 캐싱',
     url: 'https://developer.mozilla.org/ko/docs/Web/HTTP/Guides/Caching',
     questions: [
-      { id: 'intro', text: '캐시는 왜 빨라?', aliases: ['캐시', '캐싱', 'http 캐시', 'cache', 'caching', 'http cache', 'what is cache', '캐시가 뭐야', '캐시가 왜 빨라', '캐시는 왜 빠른가요', '캐시는 왜 빨라요', '캐시란', '캐시가 뭔가요', 'why is caching fast'] },
-      { id: 'expiry', text: '원본이 바뀌었는데 왜 옛 값이 보여?', aliases: ['캐시 만료', '캐시 옛 값', '캐시 원본 수정', 'cache expiry', 'cache expiration', '캐시 때문에 이전 값이 보이는 이유'] },
+      { id: 'intro', homeText: '같은 요청인데 두 번째는 왜 빠를까?', text: '캐시는 왜 빨라?', aliases: ['캐시', '캐싱', 'http 캐시', 'cache', 'caching', 'http cache', 'what is cache', '캐시가 뭐야', '캐시가 왜 빨라', '캐시는 왜 빠른가요', '캐시는 왜 빨라요', '캐시란', '캐시가 뭔가요', 'why is caching fast'] },
+      { id: 'expiry', homeText: '업로드 한도를 올렸는데 왜 그대로일까?', text: '원본이 바뀌었는데 왜 옛 값이 보여?', aliases: ['캐시 만료', '캐시 옛 값', '캐시 원본 수정', 'cache expiry', 'cache expiration', '캐시 때문에 이전 값이 보이는 이유'] },
     ],
   },
   git: {
@@ -23,7 +23,7 @@ export const topics = {
     url: 'https://git-scm.com/book/ko/v2/Git-브랜치-브랜치란-무엇인가',
     questions: [
       { id: 'intro', text: 'Git 브랜치는 어떻게 나뉘어?', aliases: ['git', 'git 브랜치', '브랜치', 'git branch', 'branch', 'what is a git branch', '깃', '깃 브랜치', '깃 브랜치란', 'git 브랜치가 뭐야', '브랜치는 어떻게 나뉘어', '브랜치란', 'git 브랜치란'] },
-      { id: 'main', text: 'feature에서 커밋하면 main도 움직여?', aliases: ['feature 커밋 main', 'git main 이동', 'git head', 'git commit', 'feature commit main', 'feature에서 커밋하면 main도 바뀌어', 'does committing to feature move main'] },
+      { id: 'main', homeText: '내 브랜치에 올린 커밋이 main도 바꿀까?', text: 'feature에서 커밋하면 main도 움직여?', aliases: ['feature 커밋 main', 'git main 이동', 'git head', 'git commit', 'feature commit main', 'feature에서 커밋하면 main도 바뀌어', 'does committing to feature move main'] },
     ],
   },
 };
