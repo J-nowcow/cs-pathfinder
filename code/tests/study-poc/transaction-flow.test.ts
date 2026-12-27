@@ -1,6 +1,6 @@
-import { comparisonFromHash, comparisonHash, DB_RESUME_HREF } from "@/components/study-poc/comparison-bookmark"
+import { comparisonFromHash, comparisonHash, DB_RESUME_HREF } from '@/components/study-poc/comparison-bookmark'
 import { describe, expect, it } from 'vitest'
-import { transactionFrames, type FlowOptions } from '@/components/study-poc/transaction-flow'
+import { FLOW_CHECKPOINT, transactionFrames, type FlowOptions } from '@/components/study-poc/transaction-flow'
 
 const variants: FlowOptions[] = [2, 3].flatMap((pool) => ['same', 'different'].flatMap((rows) => ['COMMIT', 'ROLLBACK'].map((ending) => ({ pool, rows, ending } as FlowOptions))))
 describe('connected transaction teaching model', () => {

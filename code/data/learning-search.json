@@ -35,13 +35,6 @@
     "article": false
   },
   {
-    "path": "/learn/pmp/sources",
-    "title": "PMP 출처와 시험 범위",
-    "description": "PMP 시험 범위의 공식 안내와 수업 참고 자료를 찾아봅니다.",
-    "parent": "/learn/pmp",
-    "article": false
-  },
-  {
     "path": "/learn/pmp/terms",
     "title": "PMP 용어집",
     "description": "PMP 용어의 뜻을 확인하고 연결된 수업에서 개념과 사례를 함께 읽습니다.",
@@ -921,6 +914,13 @@
     "title": "공부 자료",
     "description": "프로젝트·제품 관리와 Jira, 웹·DB, 정보관리기술사와 정보처리기사의 개념과 연습 자료를 찾아요.",
     "parent": "/",
+    "article": false
+  },
+  {
+    "path": "/learn/pmp/sources",
+    "title": "PMP 출처와 시험 범위",
+    "description": "PMI의 시험 범위 안내와 PMP 수업의 참고 자료를 모았습니다.",
+    "parent": "/learn/pmp",
     "article": false
   }
 ]

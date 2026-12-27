@@ -30,5 +30,5 @@ export function SavedDbExperiment() {
     }
   }, [])
 
-  return saved ? <p><a className="underline underline-offset-4" href={DB_RESUME_HREF}>저장한 DB 연결 학습 이어 하기 →</a></p> : null
+  return saved ? <p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={DB_RESUME_HREF}>저장한 DB 연결 학습 이어서 열기 →</a></p> : null
 }

@@ -27,14 +27,14 @@ export function PmpScheduleLab() {
           </label>
         ))}
       </div>
-      <p id="schedule-help" className="study-meta">기간은 1~100일 사이의 정수로 입력하세요. 바꾼 기간은 이 화면에서만 유지됩니다.</p>
+      <p id="schedule-help" className="study-meta">기간은 1~100일 사이의 정수로 입력하세요. 바꾼 기간은 지금 실습에만 적용됩니다.</p>
       <div className="pmp-float-presets">
         <button type="button" onClick={() => setInput(fields)}>처음 기간으로 되돌리기</button>
       </div>
       {result ? (
         <>
           <figure className="pmp-float-figure">
-            <svg viewBox="0 0 336 155" role="img" aria-label="A 다음에 B와 C를 나란히 진행하고, 둘 다 끝나면 D를 시작합니다.">
+            <svg viewBox="0 0 336 155" role="img" aria-label="A가 끝나면 B와 C를 동시에 시작합니다. 둘 다 끝나야 D를 시작합니다.">
               <path className={result.rows.B.tf === 0 ? 'is-critical' : 'has-float'} d="M74 75 L131 38 M202 38 L260 75" />
               <path className={result.rows.C.tf === 0 ? 'is-critical' : 'has-float'} d="M74 81 L131 118 M202 118 L260 81" />
               {([[38, 78, 'A'], [166, 38, 'B'], [166, 118, 'C'], [296, 78, 'D']] as const).map(([x, y, id]) => (
@@ -54,7 +54,7 @@ export function PmpScheduleLab() {
           </div>
           <p>두 경로 중 더 오래 걸리는 쪽이 완료일을 정합니다. 길이가 같으면 한쪽만 줄여도 완료일은 그대로입니다.</p>
         </>
-      ) : <p role="status">각 기간에 1~100일 사이의 정수를 입력하면 결과가 나옵니다.</p>}
+      ) : <p role="status">모든 기간을 1~100일 사이의 정수로 입력하면 일정을 다시 계산합니다.</p>}
     </section>
   )
 }

@@ -15,9 +15,13 @@ describe('public learning search', () => {
     ['isolation levels', '/learn/engineer/transactions'],
     ['웹 요청이 DB까지 어떻게 가나요?', '/learn/web-request'],
     ['요청이 서버까지 어떻게 가요', '/learn/web-request'],
+    ['요청이 어떻게 서버까지 가', '/learn/web-request'],
+    ['서버까지 요청은 어떻게 가나요', '/learn/web-request'],
     ['서버까지 웹 요청이 가는지', '/learn/web-request'],
     ['웹   요청 흐름', '/learn/web-request'],
     ['깃허브 이전', '/learn/cases/github-migration-2026'],
+    ['깃허브를 이전했어요', '/learn/cases/github-migration-2026'],
+    ['깃허브 이전하는 방법', '/learn/cases/github-migration-2026'],
     ['이전을 깃허브에서', '/learn/cases/github-migration-2026'],
     ['GitHub', '/learn/cases/github-migration-2026'],
     ['디비   연결', '/learn/db-connections'],
@@ -60,7 +64,7 @@ describe('public learning search', () => {
     expect(search('보관 보관').entries).toEqual([])
   })
 
-  it.each(['캐시 충돌 방지', 'Jira 관리자 권한 복구', '동시성 잠금 공격 복제', '라이다 오차 보정', '비공개 답안', '서', '가', '웹 요청 건축', '깃허브 배우 이전'])('avoids invented matches for %s', query => {
+  it.each(['캐시 충돌 방지', 'Jira 관리자 권한 복구', '동시성 잠금 공격 복제', '라이다 오차 보정', '비공개 답안', '서', '가', '웹 요청 건축', '깃허브 배우 이전', '깃허브를 우회했어요', '요청이 어떻게 화성까지 가', '서버실로 가'])('avoids invented matches for %s', query => {
     expect(search(query)).toEqual({ state: 'empty', entries: [] })
   })
 

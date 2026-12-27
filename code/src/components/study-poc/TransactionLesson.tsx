@@ -104,14 +104,14 @@ export function TransactionLesson({ onBack, onExperiment, experimentDisabled = f
       <section className="sp-flow-db" aria-label="DB의 행 잠금"><h3>DB · counters 표</h3><p className="sp-flow-db-note">행은 자료 한 건입니다. id는 행을 구분하는 번호, value는 저장된 숫자입니다.</p><div className="sp-flow-db-content" key={`${position}-${options.pool}-${options.rows}-${options.ending}`}>{visibleRows.map((row) => { const lock = frame.locks.find((item) => item.row === row); const owner = frame.connections.find((item) => item.request === lock?.owner); const waiters = frame.connections.filter((item) => item.row === row && item.state === 'lock-wait'); return <div className="sp-flow-row" key={row}><strong>id = {row}</strong><p>확정 값 <b>{frame.committed[row]}</b></p><p>{lock ? `${lock.owner} 잠금 보유` : '보유한 잠금 없음'}</p>{owner?.pendingValue != null && <small>{lock!.owner} 미확정 값 {owner.pendingValue}</small>}{waiters.length > 0 && <p className="sp-flow-lock-wait">{waiters.map((item) => `${item.request}(${item.id})`).join(', ')} 잠금 기다림</p>}</div> })}<p className="sp-flow-change">R1의 변경: {{ none: '아직 없음', pending: '미확정', committed: '확정됨', 'rolled-back': '취소됨' }[frame.r1Change]}</p></div></section>
     </div>
     <p className="sp-intro-caption" role="status" aria-live="polite" aria-atomic="true"><span>{position + 1} / {frames.length}</span>{frame.caption}</p>
+    {checkpoint && publicLesson && <div className="sp-related">
+        <p>연결을 빌려도 다른 작업이 같은 행을 잠갔다면 기다려야 해요. 두 작업이 서로의 잠금을 기다리면 어떻게 될까요?</p>
+        <a href={CONCURRENCY_PATH + comparisonHash(options, position)} onClick={rememberComparison}>동시성 그림에서 확인하기 →</a>
+        <p className="sp-meta">동시성 그림에서 돌아오면 지금 장면과 조건이 다시 열려요. 이 비교는 보충 실험 기록에 저장되지 않아요.</p>
+      </div>}
     <div className="sp-intro-controls"><button type="button" className="sp-secondary" disabled={reducedMotion} onClick={() => { if (last) setPosition(0); else if (checkpoint) setPosition(position + 1); setMotionPaused(playing); setPlaying(!playing) }}>{playing ? '일시정지' : last ? '처음부터 재생' : '재생'}</button><button type="button" className="sp-text-button" onClick={() => { setPlaying(false); setMotionPaused(false); setPosition(0) }}>다시 보기</button><div className="sp-intro-step-controls"><button type="button" className="sp-secondary" disabled={position === 0} onClick={() => step(-1)}>이전 장면</button><button type="button" className="sp-secondary" onClick={last ? focusRowPrediction : () => step(1)}>{last ? '다른 상황 예측하기' : '다음 장면'}</button></div></div>
     {reducedMotion && <p className="sp-intro-help">동작 줄이기 설정이 켜져 있습니다. 이전·다음 장면 버튼으로 살펴보세요.</p>}
     {position >= FLOW_CHECKPOINT && <>
-      {checkpoint && publicLesson && <div className="sp-optional">
-        <p>연결이 있어도 먼저 잡힌 행 잠금이 풀릴 때까지 기다릴 수 있습니다. 두 작업이 서로의 잠금을 기다리면 어떻게 될까요?</p>
-        <a className="sp-secondary" href={CONCURRENCY_PATH + comparisonHash(options, position)} onClick={rememberComparison}>동시성 그림에서 확인하기 →</a>
-        <p className="sp-meta">이 링크로 오가면 지금 장면을 다시 볼 수 있어요. 보충 실험 기록과는 따로 움직여요.</p>
-      </div>}
       {checkpoint && !hasCompared && <details className="sp-flow-question" open><summary>새 조건 예측</summary><Prediction id="sp-predict-pool" title="처음 본 조건에서 예측 · R1이 7번 행을 잠그고 R2가 같은 행을 기다립니다. 풀 상한만 2개에서 3개로 늘리면 R3는?" choices={FIRST_CHOICES} onReveal={() => setPoolPredictionReviewed(true)} explanation="R3는 C3를 빌린 뒤 7번 행의 잠금을 기다립니다. R1이 트랜잭션을 끝내면 이 예시에서는 R2의 UPDATE가 이어지며 R3는 R2의 종료를 기다립니다." /></details>}
       {(poolPredictionReviewed || rowPredictionReviewed) && <div className="sp-flow-comparison"><button type="button" className="sp-secondary" aria-expanded={compare} aria-controls="sp-flow-options" onClick={toggleComparison}>조건을 바꿔 비교하기</button></div>}
     </>}

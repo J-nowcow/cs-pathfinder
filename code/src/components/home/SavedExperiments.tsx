@@ -52,8 +52,8 @@ export function SavedExperiments({ progress = false }: { progress?: boolean }) {
           <p>아직 담은 별이 없어요. <a href={progress ? '/#experiment' : '#experiment'}>실험에서 조건을 바꿔 첫 별을 담아 보세요.</a></p>
         )}
         <a className="sk-all-stars" href="/orbit/private#stars">{latest ? '다른 별 고르기' : '내 별자리 열기'} →</a>
+        <SavedDbExperiment />
       </div>
-      <SavedDbExperiment />
       {newOrigin && <details className="sk-legacy-note">
         <summary>이전 주소에서 공부한 기록 열기</summary>
         <p>별과 학습 기록은 저장할 때 쓴 브라우저에서 이전 주소를 열면 찾을 수 있어요.</p>

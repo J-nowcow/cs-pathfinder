@@ -14,7 +14,6 @@ add('/cs','CS 면접 공부','하루에 질문 하나. 꼬리에 꼬리를 무�
 add('/learn/web-request','웹 요청에서 DB 조회까지','조회 요청이 앱 코드와 DB를 거쳐 응답으로 돌아오는 흐름을 살펴봅니다. 서버 코드를 바꾸며 두 연결의 사용 상태를 비교합니다.','/',True)
 add('/learn/db-connections','DB 연결·잠금·대기','연결 재사용부터 트랜잭션과 행 잠금까지 살펴보고 풀 크기와 수정할 행을 바꾸며 대기 위치를 비교합니다.','/',True)
 add('/learn/pmp','프로젝트 관리·PMP 학습 목차','PMP 개념·사례·계산 실습을 14장·74수업으로 읽습니다. 독립 자습 자료이며 PMI 공식 교재나 공인 교육시간 과정은 아닙니다.','/learn/resources')
-add('/learn/pmp/sources','PMP 출처와 시험 범위','PMP 시험 범위의 공식 안내와 수업 참고 자료를 찾아봅니다.','/learn/pmp')
 add('/learn/pmp/terms','PMP 용어집','PMP 용어의 뜻을 확인하고 연결된 수업에서 개념과 사례를 함께 읽습니다.','/learn/pmp')
 add('/learn/engineer','정보관리기술사 개념·기출 목차','24개 핵심 주제의 개념·비교·답안 연습과 60회차 기출 위치 색인.','/learn/resources')
 add('/learn/certificate','정보처리기사 이론·출제기준 목차',f"2027–2029 큐넷 출제기준의 필기 4과목·실기 목차와 현재 제공하는 {len(certificate['lessons'])}개 기초 이론 수업. 요구사항·DB·SQL·데이터 전환·테스트·IPv4·입력 검증·동기 예외 처리의 일부 개념을 다루며 전체 시험 대비 과정은 아닙니다.",'/learn/resources')
@@ -28,6 +27,7 @@ for n in pmp['cases']:add('/learn/pmp/case/'+n['id'],case_titles.get(n['id'],n['
 for n in read('data/engineer-guides.json'):add('/learn/engineer/'+n['id'],n['title'],n['definition'],'/learn/engineer',True)
 for n in certificate['lessons']:add('/learn/certificate/'+n['id'],n['title'],n['lead'],'/learn/certificate',True)
 add('/learn/resources','공부 자료','프로젝트·제품 관리와 Jira, 웹·DB, 정보관리기술사와 정보처리기사의 개념과 연습 자료를 찾아요.','/')
+add('/learn/pmp/sources','PMP 출처와 시험 범위','PMI의 시험 범위 안내와 PMP 수업의 참고 자료를 모았습니다.','/learn/pmp')
 assert len({n['path'] for n in pages})==len(pages)
 assert all(n['description'] and not any(c in n['description'] for c in '<>') for n in pages)
 # Approved copy changes can be made without changing preserved lesson sources.

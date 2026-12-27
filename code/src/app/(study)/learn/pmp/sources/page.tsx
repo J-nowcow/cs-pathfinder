@@ -13,7 +13,7 @@ const official = new Set(['exam', 'eco', 'pmbok8'])
 export default function PmpSources() {
   return (
     <LibraryShell eyebrow="PMP · 참고 자료" title="PMP 출처와 시험 범위"
-      description="시험 범위의 공식 안내와 수업을 만들 때 참고한 자료를 모았습니다.">
+      description="PMI의 시험 범위 안내와 PMP 수업의 참고 자료를 모았습니다.">
       <LearningSeo path="/learn/pmp/sources" />
       <p><Link href="/learn/pmp">PMP 학습 목차로 돌아가기 →</Link></p>
       <section className="pmp-source-list" aria-labelledby="pmp-official">
@@ -25,7 +25,7 @@ export default function PmpSources() {
       </section>
       <section className="pmp-source-list" aria-labelledby="pmp-task-links">
         <h2 id="pmp-task-links">시험 항목에서 수업 찾기</h2>
-        <p>2026년 7월 시험 범위를 바탕으로 만든 학습용 색인입니다. 항목의 세부 내용은 PMI의 시험 범위 문서에서 확인할 수 있어요.</p>
+        <p>2026년 7월 시험 범위의 항목을 관련 수업에 연결했습니다. 각 항목의 세부 내용은 PMI의 시험 범위 문서에서 확인하세요.</p>
         {Object.entries(pmpCourse.tasks).map(([prefix, tasks]) => (
           <details key={prefix} className="pmp-chapter">
             <summary>{domains[prefix as keyof typeof domains]}</summary>
@@ -40,7 +40,7 @@ export default function PmpSources() {
       </section>
       <section className="pmp-source-list" aria-labelledby="pmp-reading-sources">
         <h2 id="pmp-reading-sources">수업 참고 자료</h2>
-        <p>{pmpCourse.asof} 수업에 기록된 출처입니다. 발행 시점과 열람 조건은 자료마다 다릅니다.</p>
+        <p>{pmpCourse.asof}에 정리한 수업 출처입니다. 발행 시점과 열람 조건은 자료마다 다릅니다.</p>
         <ul>{pmpCourse.sources.filter((source) => !official.has(source.id)).map((source) => (
           <li key={source.id}><a href={source.url}>{source.title} ↗</a><p>{source.note}</p></li>
         ))}</ul>

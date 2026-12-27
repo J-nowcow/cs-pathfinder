@@ -338,3 +338,21 @@
 .sp-intro-heading h2:focus { outline: none; }
 
 .sp-public-nav { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--sp-muted); }
+
+.sp-related {
+  max-width: 46rem;
+  margin-block: .85rem;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.sp-related a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  font-weight: 650;
+}
+.sp-related .sp-meta { margin-block: 0; }

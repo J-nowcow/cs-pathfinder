@@ -87,9 +87,9 @@ function header(page, answer = false) {
 }
 
 const connectedExperiments = [
-  ['/learn/web-request', '웹 요청 따라가기', '요청을 보내고 서버가 DB에서 값을 읽어 오는 과정을 봐요.'],
-  ['/learn/db-connections', 'DB 연결과 잠금 비교하기', '연결을 기다리는 경우와 행 잠금을 기다리는 경우를 비교해요. 보충 실험은 이 브라우저에 저장돼요.'],
-  ['/learn/engineer/concurrency', '동시성 그림에서 순서 바꾸기', '두 작업이 서로의 잠금을 기다리게 되는 순서를 찾아봐요.'],
+  ['/learn/web-request', '웹 요청 따라가기', '조회 요청을 보내고 서버가 DB에서 값을 읽어 오는 과정을 봐요.'],
+  ['/learn/db-connections', 'DB 연결과 잠금 비교하기', '풀의 연결 수를 바꿔 요청이 어디서 기다리는지 비교해요. 보충 실험 조건은 이 브라우저에서 다시 열 수 있어요.'],
+  ['/learn/engineer/concurrency', '동시성 그림에서 순서 바꾸기', '두 작업의 잠금 순서를 바꿔 서로를 기다리는 경우를 찾아봐요.'],
 ];
 
 function connectedActivityList() {

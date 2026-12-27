@@ -85,7 +85,7 @@ describe('sitemap', () => {
     const { GET } = await import('@/app/(study)/learn/sitemap.xml/route')
     const xml = await GET().text()
     const urls = [...map.map((m) => m.url), ...Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1])]
-    expect(urls.filter((url) => new URL(url).pathname.startsWith('/learn'))).toHaveLength(129)
+    expect(urls.filter((url) => new URL(url).pathname.startsWith('/learn'))).toHaveLength(130)
     expect(new Set(urls).size).toBe(urls.length)
     expect(urls).toContain('https://example.test/cs')
     expect(urls).toContain('https://example.test/learn/resources')
@@ -93,6 +93,7 @@ describe('sitemap', () => {
     expect(urls).toContain('https://example.test/learn/web-request')
     expect(urls.filter(url => new URL(url).pathname === '/')).toHaveLength(1)
     expect(urls).not.toContain('https://example.test/learn')
+    expect(urls).toContain('https://example.test/learn/pmp/sources')
     expect(urls).toContain('https://example.test/learn/pmp/n74')
     expect(urls).toContain('https://example.test/learn/certificate/keys')
     expect(urls).toContain('https://example.test/learn/certificate/requirements-traceability')
