@@ -1273,6 +1273,16 @@ summary::-webkit-details-marker {
     padding: 26px;
   }
 }
+@media (max-width: 430px) {
+  .desk-focus:not(.desk-start) {
+    grid-template-columns: minmax(0, 1fr) 72px;
+    padding: 18px;
+  }
+  .desk-focus:not(.desk-start) > .desk-primary {
+    grid-column: 1 / -1;
+    gap: 12px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .desk-book-cover:hover,
   .desk-book-cover:active {

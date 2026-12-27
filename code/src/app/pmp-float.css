@@ -11,6 +11,9 @@
   gap: 16px;
   margin: 24px 0;
 }
+#schedule-lab .pmp-float-inputs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
+}
 .pmp-float-inputs label {
   display: grid;
   gap: 8px;
