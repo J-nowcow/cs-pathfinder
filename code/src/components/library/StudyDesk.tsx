@@ -1,8 +1,6 @@
 import Link from 'next/link'
 import { StudyNavigation } from './StudyNavigation'
-import { TypographyPreferences } from './TypographyPreferences'
-import { ReadingPreferences } from './ReadingPreferences'
-import { DeskAppearance } from './DeskAppearance'
+import { ReadingOptions } from './ReadingOptions'
 import { DeskDisclosure } from './DeskDisclosure'
 
 export function StudyDesk({
@@ -44,11 +42,7 @@ export function StudyDesk({
             <div className="desk-tools">
               {section !== 'library' && section !== 'progress' && <StudyNavigation />}
               <DeskDisclosure className="desk-type-menu" label="읽기 설정">
-                <div>
-                  <TypographyPreferences />
-                  <ReadingPreferences />
-                  <DeskAppearance />
-                </div>
+                <ReadingOptions />
               </DeskDisclosure>
             </div>
           </div>
