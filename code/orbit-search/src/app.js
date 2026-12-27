@@ -1,5 +1,5 @@
 import { notes } from './notes.js';
-import { topics, topicIds, questionFor, storageKey, initialState, changeState, readSavedStars, saveStar, removeTopicStars, searchProject, gitPointers, cacheExpiryPath, cacheFromHomeFragment, cacheState } from './model.js';
+import { topics, topicIds, questionFor, storageKey, initialState, changeState, readSavedStars, savedStarForTopic, saveStar, removeTopicStars, searchProject, gitPointers, cacheExpiryPath, cacheFromHomeFragment, cacheState } from './model.js';
 
 import { reviewChallenge } from './review.js';
 import { createSearch } from './search.js';
@@ -340,7 +340,9 @@ function answer() {
   const current = questionFor(topic, question);
   const note = notes[topic][question];
   const related = item.questions.find((entry) => entry.id !== question);
-  const saved = readStars().entries.find((entry) => entry.topic === topic && entry.question === question);
+  const { entries } = readStars();
+  const saved = entries.find((entry) => entry.topic === topic && entry.question === question);
+  const relatedStar = savedStarForTopic(entries, topic, related.id);
   const savedLabel = saved && JSON.stringify(saved.state) === JSON.stringify(state) ? '내 별에 담았어요' : saved ? '내 별 조건 갱신' : '내 별에 담기';
   return header('learn', true) + '<main class="answer-main"><div class="answer-intro">' +
     '<a class="text-link home-link" href="' + path() + '">' + glyph('back') + '실험 목록으로</a>' +
@@ -359,7 +361,11 @@ function answer() {
     '<section class="answer-notes" aria-labelledby="principle"><h2 id="principle">어떻게 작동하나요?</h2><p>' +
     escape(note.principle) + '</p><p><strong>예시</strong> ' + escape(note.example) + '</p>' +
     '<p><strong>실험에서 확인하기</strong> ' + escape(note.steps) + '</p></section>' +
-    '<a class="related-link" href="' + answerURL(topic, related.id) + '">' + related.text + ' ' + glyph('arrow') + '</a>' +
+    '<div class="answer-next"><a class="related-link" href="' + answerURL(topic, related.id) + '">' + escape(related.text) + ' ' + glyph('arrow') + '</a>' +
+    '<p class="answer-next-meta">새 예시로 시작해요.</p>' +
+    (view.saved ? '' : '<a class="text-link related-saved-link"' + (relatedStar
+      ? ' href="' + answerURL(topic, relatedStar.question, true) + '"' : ' hidden') + '>별에 담은 조건 열기 <span>' +
+      (relatedStar && relatedStar.question !== related.id ? escape(questionFor(topic, relatedStar.question).text) : '') + '</span></a>') + '</div>' +
     (root === '/orbit/' && topic === 'cache' ? '<aside class="lab-next"><h2>웹 요청이 서버에 닿기까지</h2><p>앱이 보관한 응답을 쓸 수 없으면 서버에 요청을 보내요. 서버가 DB에서 값을 읽는 예시를 볼 수 있어요.</p><a href="/learn/web-request">웹 요청에서 DB 조회까지 ' + glyph('arrow') + '</a><a href="/learn/db-connections">DB 연결·잠금·대기 ' + glyph('arrow') + '</a></aside>' : '') +
     '</main>';
 }
@@ -408,7 +414,22 @@ function checkReview(form) {
 
 function refreshAnswerStar() {
   const { topic, question } = view;
-  const current = readStars().entries.find(entry => entry.topic === topic && entry.question === question);
+  const { entries } = readStars();
+  const relatedLink = app.querySelector('.related-saved-link');
+  if (relatedLink) {
+    const related = topics[topic].questions.find(entry => entry.id !== question);
+    const star = savedStarForTopic(entries, topic, related.id);
+    if (star) {
+      relatedLink.href = answerURL(topic, star.question, true);
+      relatedLink.querySelector('span').textContent = star.question === related.id ? '' : questionFor(topic, star.question).text;
+    } else {
+      if (relatedLink === document.activeElement) app.querySelector('.related-link')?.focus({ preventScroll: true });
+      relatedLink.removeAttribute('href');
+      relatedLink.querySelector('span').textContent = '';
+    }
+    relatedLink.hidden = !star;
+  }
+  const current = entries.find(entry => entry.topic === topic && entry.question === question);
   if (JSON.stringify(current) === JSON.stringify(lastSeenStar)) return;
   lastSeenStar = current;
   const link = app.querySelector('.saved-review-link');

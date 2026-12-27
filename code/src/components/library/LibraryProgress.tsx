@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { OpenBookArt } from './BookArt'
 import pmpTitles from '../../../data/pmp-library.json'
+import { kstToday } from '@/lib/daily/date'
 import { readLibraryProgress, type ProgressItem } from '@/lib/library/progress'
 import { LIBRARY_EVENT } from '@/lib/library/storage'
 import {
@@ -33,14 +33,12 @@ export function LibraryProgress({
       typeof readLibraryProgress
     > | null>(null),
     [message, setMessage] = useState('')
+  function refresh() {
+    setView(scope.ready ? readLibraryProgress({
+      getItem: (key) => (scope.storage ?? window.localStorage).getItem(key),
+    }) : null)
+  }
   useEffect(() => {
-    if (!scope.ready) { setView(null); return }
-    const refresh = () =>
-      setView(
-        readLibraryProgress({
-          getItem: (key) => (scope.storage ?? window.localStorage).getItem(key),
-        }),
-      )
     refresh()
     const events = [
       'storage',
@@ -170,7 +168,6 @@ export function LibraryProgress({
   const previous = view.recent.slice(1)
   const focus = latest ? (
     <section className="desk-focus" aria-label="이어서 공부할 내용">
-      <OpenBookArt />
       <p className="desk-kicker">마지막으로 공부한 내용</p>
       <p className="desk-focus-meta">
         {latest.track}
@@ -246,7 +243,6 @@ export function LibraryProgress({
         )}
         {latest ? focus : (
           <section className="desk-shelf-empty" aria-labelledby="shelf-empty-heading">
-            <OpenBookArt />
             <h2 id="shelf-empty-heading">서재에서 읽은 수업이 아직 없어요.</h2>
             <p>수업을 읽거나 답안을 쓰면 여기서 이어 볼 수 있어요. 저장한 실험 조건은 <a href="/orbit/private#stars">내 별자리</a>에서 찾아보세요.</p>
             <a href="/learn/resources" className="desk-primary">공부 자료 둘러보기 →</a>
@@ -284,8 +280,8 @@ export function LibraryProgress({
       {focus}
       <section className="desk-section" aria-labelledby="desk-review-heading">
         <div className="desk-section-heading">
-          <h2 id="desk-review-heading">복습할 내용</h2>
-          <span>{view.due.length}개</span>
+          <h2 id="desk-review-heading">지금 할 수 있는 복습</h2>
+          <span>{view.unavailable ? `확인한 항목 ${view.due.length}개` : `${view.nextReviewOn === kstToday() ? '지금' : '오늘'} ${view.due.length}개`}</span>
         </div>
         {view.due.length ? (
           <>
@@ -298,8 +294,15 @@ export function LibraryProgress({
             )}
           </>
         ) : (
-          <p className="desk-empty">예정된 복습이 없습니다.</p>
+          <p className="desk-empty">{view.unavailable
+            ? '복습 일정을 모두 확인하지 못했어요.'
+            : view.nextReviewOn ? '지금 열 수 있는 복습은 없어요.' : '정해진 복습 일정이 없어요.'}</p>
         )}
+        {view.unavailable && <button type="button" className={libraryButton} onClick={refresh}>복습 기록 다시 읽기</button>}
+        {view.nextReviewOn && <p className="desk-review-date">
+          {view.unavailable ? '확인한 다음 복습일' : '다음 복습일'} <time dateTime={view.nextReviewOn}>{view.nextReviewOn}</time>
+        </p>}
+        <a className="desk-review-link" href="/me#answer-records">CS 답변 기록과 복습 날짜 보기 →</a>
       </section>
       {!!previous.length && (
         <section className="desk-section" aria-labelledby="desk-recent-heading">

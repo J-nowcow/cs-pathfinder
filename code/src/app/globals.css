@@ -1029,17 +1029,17 @@ summary::-webkit-details-marker {
 }
 .desk-focus:not(.desk-start) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px;
-  gap: 0 24px;
-  padding: 30px 32px;
-  background: var(--resume-paper);
-  border: 1px solid var(--resume-line);
-  border-radius: 18px;
-  margin-bottom: 36px;
+  gap: 6px;
+  padding: clamp(16px, 2.5vw, 24px);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 12px;
+  margin-bottom: 20px;
 }
-.desk-focus:not(.desk-start) > :not(.desk-open-book) {
-  grid-column: 1;
-}
+.desk-review-date { margin-block: 12px 0; }
+.desk-review-link { display: inline-flex; align-items: center; min-height: 44px; }
+.desk-section h2[id] { scroll-margin-top: 90px; }
 .desk-open-book {
   grid-column: 2;
   grid-row: 1 / span 5;
@@ -1054,7 +1054,7 @@ summary::-webkit-details-marker {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
   font-size: 13px;
   letter-spacing: 0.02em;
 }
@@ -1068,10 +1068,10 @@ summary::-webkit-details-marker {
 }
 .study-content .desk-focus .desk-focus-meta {
   font-size: 13px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 .study-content .desk-focus .desk-resume-title {
-  font-size: clamp(28px, 2.6vw, 38px);
+  font-size: clamp(20px, 2.4vw, 28px);
   line-height: 1.35;
   font-weight: 750;
 }
@@ -1079,16 +1079,15 @@ summary::-webkit-details-marker {
   justify-self: start;
   font-size: 16px;
   min-height: 47px;
-  margin-top: 24px;
-  gap: 36px;
+  margin-top: 6px;
+  gap: 16px;
   padding: 12px 20px;
   border-radius: 8px;
-  box-shadow: 0 4px 8px #6b321010;
 }
 .desk-focus .desk-draft-preview {
-  margin-top: 20px;
-  padding-left: 14px;
-  border-color: var(--resume-line);
+  margin-top: 6px;
+  padding-left: 10px;
+  border-color: var(--line);
 }
 .study-content .desk-focus .desk-draft-preview p {
   font-size: 16px;
@@ -1266,21 +1265,6 @@ summary::-webkit-details-marker {
   .desk-layout {
     gap: 24px;
     padding-top: 24px;
-  }
-  .desk-focus:not(.desk-start) {
-    grid-template-columns: minmax(0, 1fr) 125px;
-    gap: 0 12px;
-    padding: 26px;
-  }
-}
-@media (max-width: 430px) {
-  .desk-focus:not(.desk-start) {
-    grid-template-columns: minmax(0, 1fr) 72px;
-    padding: 18px;
-  }
-  .desk-focus:not(.desk-start) > .desk-primary {
-    grid-column: 1 / -1;
-    gap: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

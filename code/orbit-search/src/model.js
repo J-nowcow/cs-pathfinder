@@ -135,6 +135,11 @@ export function readSavedStars(storage) {
   }
 }
 
+export function savedStarForTopic(entries, topic, question) {
+  const matches = entries.filter(entry => entry.topic === topic);
+  return matches.find(entry => entry.question === question) ?? matches.at(-1);
+}
+
 function writableEntries(storage) {
   return storedEntries(storage.getItem(storageKey), { requireValid: true }).entries;
 }

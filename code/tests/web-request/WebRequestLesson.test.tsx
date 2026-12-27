@@ -3,14 +3,15 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import WebRequestPage, { dynamic, metadata } from '@/app/learn/web-request/page'
+import { storageKey } from '../../orbit-search/src/model.js'
 import { WebRequestLesson } from '@/components/web-request/WebRequestLesson'
 
 const clock = () => screen.getByRole('slider', { name: /현재 장면/ })
 function end() { fireEvent.change(clock(), { target: { value: (clock() as HTMLInputElement).max } }) }
 function send() { fireEvent.click(screen.getByRole('button', { name: /조회 요청 보내기|두 번째 요청 보내기/ })) }
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers() })
+afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); vi.useRealTimers() })
 describe('web request lesson', () => {
-  it('serves static canonical no-JS content without reading or writing records or requesting services', () => {
+  it('serves static canonical no-JS content without server-side storage access or client-side writes and requests', () => {
     const get = vi.spyOn(Storage.prototype, 'getItem'); const set = vi.spyOn(Storage.prototype, 'setItem'); const fetcher = vi.spyOn(globalThis, 'fetch')
     const html = renderToStaticMarkup(<WebRequestPage />)
     expect(dynamic).toBe('force-static')
@@ -18,8 +19,9 @@ describe('web request lesson', () => {
     expect(html).toContain('data-web-request-interactive="true"')
     expect(html).toContain('.wr-lesson[data-web-request-interactive]{display:none!important}')
     expect(html).toContain('<noscript>'); expect(html).toContain('GET /counters/7'); expect(html).toContain('WHERE id = 7')
+    expect(get).not.toHaveBeenCalled()
     render(<WebRequestLesson />); send(); end()
-    expect(get).not.toHaveBeenCalled(); expect(set).not.toHaveBeenCalled(); expect(fetcher).not.toHaveBeenCalled()
+    expect(set).not.toHaveBeenCalled(); expect(fetcher).not.toHaveBeenCalled()
   })
   it('shows each boundary, receives two new responses on W1 and keeps C1 in the pool after web close', () => {
     render(<WebRequestLesson />); send()
@@ -49,23 +51,46 @@ describe('web request lesson', () => {
     expect(screen.getByText('return HTTP(200, {"version": 1})')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: '필요하다' }))
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '두 구간을 확인해 본다.' } })
-    fireEvent.click(screen.getByRole('button', { name: '이유 확인하고 코드 비교하기' }))
-    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'DB에서 값 읽기' }))
-    expect(screen.getByText(/이 \/version 코드는 DB를 읽지 않아/)).toBeTruthy()
-    const constant = screen.getByRole('radio', { name: '코드의 고정값 0 보내기' }); constant.focus(); fireEvent.click(constant)
-    expect(document.activeElement).toBe(constant)
+    fireEvent.click(screen.getByRole('button', { name: '예측과 이유 확인하기' }))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: '이 코드에는 DB 연결 C1이 필요 없어요' }))
+    const feedback = screen.getByRole('region', { name: '이 코드에는 DB 연결 C1이 필요 없어요' })
+    expect(feedback.textContent).toContain('요청과 응답은 웹 연결 W1')
+    expect(feedback.textContent).toContain('두 구간을 확인해 본다.')
+    expect(screen.queryByRole('radio', { name: '코드의 고정값 0 보내기' })).toBeNull()
+    expect(screen.getByLabelText('실행 횟수').textContent).toContain('보낸 SELECT 1')
+    fireEvent.click(within(feedback).getByRole('button', { name: '고정값 보내는 코드 열기' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '조회 요청 보내기' }))
+    expect(screen.getByRole('radio', { name: '코드의 고정값 0 보내기' })).toHaveProperty('checked', true)
+    expect(screen.getByLabelText('실행 횟수').textContent).toContain('보낸 HTTP 요청 0')
     send(); end()
-    expect(screen.getByLabelText('실행 횟수').textContent).toContain('보낸 SELECT 0')
+    const counts = screen.getByLabelText('실행 횟수').textContent
+    expect(counts).toContain('보낸 HTTP 요청 1')
+    expect(counts).toContain('C1 대여 0')
+    expect(counts).toContain('보낸 SELECT 0')
     expect(screen.getByRole('region', { name: 'DB 조회' }).textContent).toContain('이 코드는 DB를 조회하지 않습니다')
     cleanup(); render(<WebRequestLesson />); send(); end()
-    fireEvent.click(screen.getByRole('button', { name: '예측 건너뛰고 비교하기' }))
-    expect(screen.getByRole('radio', { name: '코드의 고정값 0 보내기' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '예측 건너뛰기' }))
+    expect(screen.queryByText(/내 예측/)).toBeNull()
+    expect(screen.queryByRole('radio', { name: '코드의 고정값 0 보내기' })).toBeNull()
+    expect(screen.getByRole('button', { name: '고정값 보내는 코드 열기' })).toBeTruthy()
+  })
+  it('distinguishes the new cache example from a valid cache star even when another topic was saved later', () => {
+    localStorage.setItem(storageKey, JSON.stringify([
+      { topic: 'cache', question: 'expiry', state: { origin: 'after', stored: 'before', fresh: true, requests: 1, result: 'cache' } },
+      { topic: 'git', question: 'intro', state: { commits: 3 } },
+    ]))
+    render(<WebRequestLesson />)
+    expect(screen.getByRole('link', { name: /별에 담은 조건 열기/ }).getAttribute('href')).toBe('/orbit/private#learn/cache/expiry/saved')
+    expect(screen.getByRole('link', { name: /응답 캐시 새 예시/ }).getAttribute('href')).toBe('/orbit/learn/cache/expiry')
+    localStorage.setItem(storageKey, '{"bad":true}')
+    fireEvent(window, new StorageEvent('storage', { key: storageKey }))
+    expect(screen.queryByRole('link', { name: /별에 담은 조건 열기/ })).toBeNull()
   })
   it('does not offer a no-op close or comparison from a historical received frame', () => {
     render(<WebRequestLesson />); send(); end(); send(); end()
     fireEvent.change(clock(), { target: { value: '8' } })
     expect(screen.queryByRole('button', { name: '웹 연결 W1만 닫기' })).toBeNull()
-    expect(screen.queryByRole('button', { name: '예측 건너뛰고 비교하기' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '예측 건너뛰기' })).toBeNull()
   })
   it('plays a finite trace, pauses motion and timers, and cleans up when leaving', () => {
     vi.useFakeTimers(); const view = render(<WebRequestLesson />); send()

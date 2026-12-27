@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Grass } from '@/components/Grass'
@@ -32,7 +32,7 @@ type View = {
   needsReview: number
   streak: number
   next: Candidate[]
-  drafts: Array<Candidate & { updatedAt: string; reviewStatus?: AnswerReviewStatus }>
+  drafts: Array<Candidate & { updatedAt: string; reviewStatus?: AnswerReviewStatus; nextReviewOn?: string }>
   dueReviews: DueReview[]
   trackReviewed: number
 }
@@ -67,6 +67,14 @@ function DueReviewList({ reviews, today }: { reviews: DueReview[]; today: string
 
 export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary }) {
   const [view, setView] = useState<View | null>(null)
+  const hasLoaded = view !== null
+  const answerRecords = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (hasLoaded && window.location.hash === '#answer-records') {
+      answerRecords.current?.scrollIntoView?.()
+    }
+  }, [hasLoaded])
 
   useEffect(() => {
     const compute = () => {
@@ -74,14 +82,18 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
       const answerPractice = loadAnswerPractice()
       const today = todayKst()
       const candidatesById = new Map(all.map((candidate) => [candidate.id, candidate]))
-      const drafts = Object.entries(answerPractice.drafts)
-        .sort(([, a], [, b]) => b.updatedAt.localeCompare(a.updatedAt))
-        .flatMap(([nodeId, draft]) => {
-          const candidate = candidatesById.get(nodeId)
-          return candidate
-            ? [{ ...candidate, updatedAt: draft.updatedAt, reviewStatus: answerPractice.reviews[nodeId]?.status }]
-            : []
-        })
+      const answerIds = new Set([...Object.keys(answerPractice.drafts), ...Object.keys(answerPractice.reviews)])
+      const drafts = [...answerIds].flatMap((nodeId) => {
+        const candidate = candidatesById.get(nodeId)
+        const draft = answerPractice.drafts[nodeId]
+        const review = answerPractice.reviews[nodeId]
+        return candidate ? [{
+          ...candidate,
+          updatedAt: draft?.updatedAt ?? review.reviewedAt,
+          reviewStatus: review?.status,
+          nextReviewOn: review?.nextReviewOn,
+        }] : []
+      })
       const dueReviews = Object.entries(answerPractice.reviews)
         .flatMap(([nodeId, review]) => {
           const candidate = candidatesById.get(nodeId)
@@ -156,6 +168,32 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
   const firstDueReviews = view.dueReviews.slice(0, 5)
   const remainingDueReviews = view.dueReviews.slice(5)
 
+  const answerRows = [...view.drafts]
+    .sort((a, b) => Number(b.reviewStatus === 'needs-review') - Number(a.reviewStatus === 'needs-review')
+      || (a.nextReviewOn ?? '9999').localeCompare(b.nextReviewOn ?? '9999')
+      || b.updatedAt.localeCompare(a.updatedAt))
+    .map((draft) => (
+      <li key={draft.id}>
+        <Link
+          href={`/q/${draft.number}`}
+          className="block rounded-lg border border-line bg-raised p-3 no-underline transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span className="text-[12px] text-faint">
+            {draft.category} ·{' '}
+            {draft.reviewStatus === 'needs-review'
+              ? '다시 볼 답'
+              : draft.reviewStatus === 'understood'
+                ? '설명할 수 있음'
+                : '아직 비교하지 않음'}
+          </span>
+          <span className="mt-1 block text-[15px]">{draft.question}</span>
+          {draft.nextReviewOn && <span className="mt-1 block text-[13px] text-muted">
+            복습일 <time dateTime={draft.nextReviewOn}>{draft.nextReviewOn}</time>
+          </span>}
+        </Link>
+      </li>
+    ))
+
   return (
     <div className="flex flex-col gap-8">
       <section>
@@ -229,47 +267,26 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
         </section>
       )}
 
-      {view.drafts.length > 0 && (
-        <section>
-          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">답변 기록</h2>
-            {view.needsReview > 0 && (
-              <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[12px] font-medium text-accent">
-                다시 볼 답 {view.needsReview}개
-              </span>
-            )}
-          </div>
-          <p className="mb-3 text-sm text-muted">
-            다시 볼 답을 먼저 모았습니다. 질문을 열면 초안을 이어 쓸 수 있습니다.
-          </p>
-          <ul className="flex list-none flex-col gap-2 p-0">
-            {[...view.drafts]
-              .sort((a, b) => Number(b.reviewStatus === 'needs-review') - Number(a.reviewStatus === 'needs-review'))
-              .slice(0, 5)
-              .map((draft) => (
-                <li key={draft.id}>
-                  <Link
-                    href={`/q/${draft.number}`}
-                    className="block rounded-lg border border-line bg-raised p-3 no-underline transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <span className="text-[12px] text-faint">
-                      {draft.category} ·{' '}
-                      {draft.reviewStatus === 'needs-review'
-                        ? '다시 볼 답'
-                        : draft.reviewStatus === 'understood'
-                          ? '설명할 수 있음'
-                          : '아직 비교하지 않음'}
-                    </span>
-                    <span className="mt-1 block text-[15px]">{draft.question}</span>
-                  </Link>
-                </li>
-              ))}
-          </ul>
-          {view.drafts.length > 5 && (
-            <p className="mt-2 text-[13px] text-faint">복습 우선 5개를 표시합니다. 전체 {view.drafts.length}개</p>
+      <section ref={answerRecords} id="answer-records" className="scroll-mt-24" aria-labelledby="answer-records-title">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="answer-records-title" className="text-lg font-semibold">답변 기록</h2>
+          {view.needsReview > 0 && (
+            <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[12px] font-medium text-accent">
+              다시 볼 답 {view.needsReview}개
+            </span>
           )}
-        </section>
-      )}
+        </div>
+        {answerRows.length ? <>
+          <p className="mb-3 text-sm text-muted">다시 볼 답부터 보여 줘요. 질문을 열면 저장한 초안을 이어 쓸 수 있어요.</p>
+          <ul className="flex list-none flex-col gap-2 p-0">{answerRows.slice(0, 5)}</ul>
+          {answerRows.length > 5 && (
+            <details className="mt-3">
+              <summary className="cursor-pointer text-sm font-medium">다른 답변 기록 {answerRows.length - 5}개 더 보기</summary>
+              <ul className="mt-2 flex list-none flex-col gap-2 p-0">{answerRows.slice(5)}</ul>
+            </details>
+          )}
+        </> : <p className="text-sm text-muted">이 브라우저에 저장한 CS 답안이나 복습 일정이 없어요.</p>}
+      </section>
 
       <section>
         <h2 className="mb-3 text-lg font-semibold">숫자</h2>

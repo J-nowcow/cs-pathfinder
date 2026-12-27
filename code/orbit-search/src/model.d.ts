@@ -34,6 +34,7 @@ export function changeState(topic: 'rag', state: RagState, action: 'before' | 'a
 export function gitPointers(state: GitState): { main: string; feature: string }
 export function searchProject(version: RagState['document']): { command: string }
 export function readSavedStars(storage: () => Pick<Storage, 'getItem'>): { entries: Star[]; available: boolean; partial?: true }
+export function savedStarForTopic(entries: Star[], topic: Topic, question?: string): Star | undefined
 type StarStorage = Pick<Storage, 'getItem' | 'setItem'>
 export function saveStar(storage: StarStorage, topic: 'cache', question: string, state: CacheState): boolean
 export function saveStar(storage: StarStorage, topic: 'rag', question: string, state: RagState): boolean

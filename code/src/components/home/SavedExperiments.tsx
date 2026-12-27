@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react'
-import { questionFor, readSavedStars, storageKey, type Star } from '../../../orbit-search/src/model.js'
+import { questionFor, readSavedStars, savedStarForTopic, storageKey, type Star, type Topic } from '../../../orbit-search/src/model.js'
 import { reviewChallenge } from '../../../orbit-search/src/review.js'
 import { PreviousRecords } from './PreviousRecords'
 import { SavedDbExperiment } from './SavedDbExperiment'
@@ -47,6 +47,17 @@ function canReview(star: Star) {
 
 function reviewHref(star: Star) {
   return `/orbit/private#learn/${star.topic}/${star.question}/saved/review`
+}
+
+export function SavedTopicExperiment({ topic, className }: { topic: Topic; className?: string }) {
+  const { saved } = useSavedExperiments()
+  const star = saved && savedStarForTopic(saved.entries, topic)
+  if (!star) return null
+  return <p className={className}>
+    <a href={`/orbit/private#learn/${star.topic}/${star.question}/saved`}>
+      별에 담은 조건 열기 · {questionFor(star.topic, star.question)?.text} →
+    </a>
+  </p>
 }
 
 export function HomeStarReview() {

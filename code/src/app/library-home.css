@@ -68,11 +68,10 @@
 .study-content .desk-home-return p { margin: 0; font-size: 16px; line-height: 1.8; color: var(--muted); }
 .desk-home-return > a { font-size: 16px; font-weight: 600; color: var(--d0); padding: 12px 0; }
 .study-content .desk-library-intro { margin: 0 0 28px; color: var(--muted); font-size: 17px; }
-.desk-shelf-empty { padding: 36px 24px; border: 1px solid var(--line); border-radius: 16px; text-align: center; }
-.desk-shelf-empty .desk-open-book { width: 150px; margin: 0 auto 14px; }
+.desk-shelf-empty { padding: 18px; border: 1px solid var(--line); border-radius: 12px; }
 .study-content .desk-shelf-empty h2 { margin: 0 0 14px; font-size: 25px; font-weight: 700; }
 .study-content .desk-shelf-empty p { margin: 0; font-size: 16px; color: var(--muted); line-height: 1.8; }
-.desk-shelf-empty .desk-primary { margin-top: 24px; font-size: 16px; }
+.desk-shelf-empty .desk-primary { margin-top: 12px; font-size: 16px; }
 .desk-shelf-actions { display: flex; flex-wrap: wrap; gap: 24px; padding: 26px 0; color: var(--d0); font-size: 16px; }
 .desk-home-actions a:focus-visible, .desk-home-return > a:focus-visible, .desk-shelf-actions a:focus-visible {
   outline: 2px solid var(--d0);

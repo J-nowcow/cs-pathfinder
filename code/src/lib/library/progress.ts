@@ -64,10 +64,15 @@ export function readLibraryProgress(
   }
   const journey = deserializeJourney(get(JOURNEY_STORAGE_KEY)),
     streak = deserializeStreak(get(STREAK_STORAGE_KEY)),
-    answers = deserializeAnswerPractice(
-      get(ANSWER_PRACTICE_STORAGE_KEY) ??
-        get(LEGACY_ANSWER_PRACTICE_STORAGE_KEY),
-    )
+    answerSource = get(ANSWER_PRACTICE_STORAGE_KEY) ??
+      get(LEGACY_ANSWER_PRACTICE_STORAGE_KEY),
+    answers = deserializeAnswerPractice(answerSource)
+  if (answerSource) {
+    const { version, drafts, reviews } = object(answerSource)
+    if ((version !== 1 && version !== 2) ||
+        (drafts != null && (typeof drafts !== 'object' || Array.isArray(drafts))) ||
+        (reviews != null && (typeof reviews !== 'object' || Array.isArray(reviews)))) unavailable = true
+  }
   let library = emptyLibrary()
   try {
     library = readLibraryStrict({ getItem: get })
@@ -103,6 +108,12 @@ export function readLibraryProgress(
   const today = kstToday(now)
   const due: ProgressItem[] = [],
     recent: ProgressItem[] = []
+  let nextReviewOn: string | null = null
+  function schedule(item: ProgressItem, ready: boolean) {
+    if (!item.due) return
+    if (ready) due.push(item)
+    else if (!nextReviewOn || item.due < nextReviewOn) nextReviewOn = item.due
+  }
   let certificateEntries: ReturnType<typeof readCertificate>['entries'] = {}
   try {
     certificateEntries = readCertificate(get(CERTIFICATE_KEY)).entries
@@ -121,28 +132,28 @@ export function readLibraryProgress(
     }))
     .sort((a, b) => (b.at ?? '').localeCompare(a.at ?? ''))
   recent.push(...certificateRecent)
-  due.push(...certificateRecent.filter((e) => e.due && e.due <= today))
+  for (const item of certificateRecent) schedule(item, Boolean(item.due && item.due <= today))
   for (const [id, a] of Object.entries(answers.reviews))
-    if (nodeId(id) && a.nextReviewOn <= today)
-      due.push({
+    if (nodeId(id))
+      schedule({
         id: 'cs:' + id,
         track: 'CS',
         title: titles.get(id) ?? 'CS 답안 복습',
         href: '/q/' + encodeURIComponent(id),
         at: a.reviewedAt,
         due: a.nextReviewOn,
-      })
+      }, a.nextReviewOn <= today)
   for (const [id, raw] of Object.entries(reviews)) {
     const v = raw as { due?: unknown }
-    if (nodes.has(id) && stamp(v?.due) && Date.parse(v.due) <= now.getTime())
-      due.push({
+    if (nodes.has(id) && stamp(v?.due))
+      schedule({
         id: 'pmp:' + id,
         track: 'PMP',
         title: nodes.get(id)!,
         href: pmpLessonHref(id),
         at: null,
         due: kstToday(new Date(v.due)),
-      })
+      }, Date.parse(v.due) <= now.getTime())
   }
   for (const [id, e] of Object.entries(library.entries)) {
     const item = {
@@ -156,7 +167,7 @@ export function readLibraryProgress(
       ...(e.due ? { due: e.due } : {}),
     }
     recent.push(item)
-    if (e.due && e.due <= today) due.push(item)
+    schedule(item, Boolean(e.due && e.due <= today))
   }
   for (const x of pSeen.slice(0, 10))
     recent.push({
@@ -282,6 +293,7 @@ export function readLibraryProgress(
     cards,
     due: due.sort((a, b) => (a.due ?? '').localeCompare(b.due ?? '')),
     recent: recent.sort((a, b) => (b.at ?? '').localeCompare(a.at ?? '')),
+    nextReviewOn,
     unavailable,
     missionCount: libraryItems.filter((x) => x.track === 'jira').length,
   }

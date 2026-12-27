@@ -487,7 +487,7 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
 
 :root[data-theme='dark'] .control { border-color: #8798bf; }
 .review-choice span { min-width: 0; overflow-wrap: anywhere; }
-.saved-review-link[hidden], .answer-saved-change[hidden] { display: none; }
+.saved-review-link[hidden], .answer-saved-change[hidden], .related-saved-link[hidden] { display: none; }
 .answer-saved-change { color: var(--muted); margin-block: 6px; }
 
 .search-results {
@@ -552,3 +552,7 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
 .connected-activities a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .16em; }
 .connected-activities a .glyph { width: 1em; height: 1em; flex: none; }
 .connected-activities p { margin: 0; color: var(--muted); line-height: 1.45; }
+
+.answer-next-meta { color: var(--muted); margin: .45rem 0; }
+.related-saved-link:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .65rem; min-height: 44px; }
+.related-saved-link span { font-weight: 400; }

@@ -56,7 +56,8 @@
 .wr-prediction fieldset { border: 0; padding: 0; margin: 16px 0; }
 .wr-prediction legend { font-size: 15px; font-weight: 650; }
 .wr-prediction fieldset label { display: inline-flex; align-items: baseline; gap: 6px; margin: 8px 20px 8px 0; font-size: 14px; }
-.wr-reason { white-space: pre-wrap; }
+.wr-reason { max-block-size: 5rem; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 14px; border-inline-start: 2px solid var(--sp-line); padding-inline-start: 10px; }
+.wr-reason p { margin: 0; }
 .wr-comparison { margin: 0 0 12px; padding: 9px 14px; border: 1px solid var(--sp-line); border-radius: 6px; }
 .wr-comparison legend { font-size: 12px; font-weight: 650; }
 .wr-comparison label { display: inline-flex; gap: 6px; align-items: baseline; margin-right: 20px; font-size: 13px; }
@@ -85,3 +86,36 @@
 
 @keyframes wr-downward { from { top: 0; opacity: 1; } 85% { opacity: 1; } to { top: calc(100% - 20px); opacity: 0; } }
 @keyframes wr-upward { from { top: calc(100% - 20px); opacity: 1; } 85% { opacity: 1; } to { top: 0; opacity: 0; } }
+
+.wr-feedback h2 { scroll-margin-top: 90px; }
+.wr-feedback > p { margin-block: 10px; }
+.wr-feedback > .sp-actions { margin-block: 12px; }
+.wr-saved-experiment { margin-block: 12px; }
+.wr-saved-experiment a { display: inline-flex; align-items: center; min-height: 44px; }
+
+:root[data-theme='dark'] .wr-lesson {
+  --sp-ink: var(--ink);
+  --sp-muted: var(--muted);
+  --sp-line: var(--line);
+  --sp-accent: var(--d0);
+  color-scheme: dark;
+  background: var(--surface);
+}
+
+:root[data-theme='dark'] .wr-lesson :is(.wr-scene, .wr-code, .wr-token, .wr-http, .wr-prediction pre, .sp-secondary, .sp-textarea) {
+  background: var(--raised);
+}
+:root[data-theme='dark'] .wr-lesson .wr-code li[data-active=true] { background: var(--accent-soft); }
+:root[data-theme='dark'] .wr-lesson :is(.sp-secondary, .sp-textarea) { border-color: var(--sp-muted); }
+:root[data-theme='dark'] .wr-lesson .sp-secondary:hover:not(:disabled) { background: var(--accent-soft); }
+:root[data-theme='dark'] .wr-lesson .sp-primary:not(:disabled) {
+  background: var(--d0);
+  border-color: var(--d0);
+  color: var(--surface);
+}
+:root[data-theme='dark'] .wr-lesson .sp-primary:hover:not(:disabled) { background: var(--ink); }
+:root[data-theme='dark'] .wr-lesson :is(.sp-primary, .sp-secondary):disabled {
+  background: var(--raised);
+  border-color: var(--sp-line);
+  color: var(--sp-muted);
+}

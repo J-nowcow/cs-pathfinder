@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { MePanel } from '@/components/MePanel'
 import {
   saveAnswerPractice,
@@ -28,6 +28,8 @@ describe('학습 기록의 답변 초안', () => {
     const link = archive.querySelector('a')
     expect(link?.getAttribute('href')).toBe('/q/7')
     expect(archive.querySelector('span')?.textContent).toContain('다시 볼 답')
+    expect(archive.id).toBe('answer-records')
+    expect(archive.querySelector('time')?.dateTime).toBe('2026-08-14')
     expect(screen.getByText('다시 볼 답 1개')).toBeTruthy()
     expect(screen.getByText('오늘 복습')).toBeTruthy()
     expect(screen.getByText('1/2문제 자기 점검')).toBeTruthy()
@@ -52,7 +54,21 @@ describe('학습 기록의 답변 초안', () => {
     render(<MePanel all={all} />)
 
     await waitFor(() => expect(screen.getByText('오늘 복습')).toBeTruthy())
-    expect(screen.getByText('밀린 복습 2문제 더 보기')).toBeTruthy()
-    expect(screen.getByText('복습 질문 7')).toBeTruthy()
+    const due = screen.getByRole('heading', { name: '오늘 복습' }).closest('section')!
+    expect(within(due).getByText('밀린 복습 2문제 더 보기')).toBeTruthy()
+    expect(within(due).getByText('복습 질문 7').closest('a')?.getAttribute('href')).toBe('/q/7')
+    const archive = screen.getByRole('region', { name: '답변 기록' })
+    const more = within(archive).getByText('다른 답변 기록 2개 더 보기').closest('details')
+    expect(more?.querySelector('a[href="/q/7"]')).toBeTruthy()
+  })
+  it('includes a scheduled question without presenting it as a written draft', async () => {
+    const draft = updateAnswerDraft(emptyAnswerPractice(), 'q1', '합성 답변', '2026-12-28T10:59:00Z')
+    const reviewed = markAnswerReview(draft, 'q1', 'needs-review', '2026-12-28T11:00:00Z')
+    saveAnswerPractice(updateAnswerDraft(reviewed, 'q1', '', '2026-12-28T11:01:00Z'))
+    render(<MePanel all={[{ id: 'q1', number: 7, question: '멱등성이 필요한 이유는?', category: '분산시스템' }]} />)
+    await waitFor(() => expect(screen.getByText('답변 기록')).toBeTruthy())
+    const records = document.getElementById('answer-records')!
+    expect(records.querySelector('a')?.getAttribute('href')).toBe('/q/7')
+    expect(records.querySelector('time')?.dateTime).toBe('2026-12-29')
   })
 })

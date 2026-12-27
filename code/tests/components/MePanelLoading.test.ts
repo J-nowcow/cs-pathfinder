@@ -21,7 +21,7 @@ describe('MePanel 로딩 상태', () => {
     expect(source).toContain("k: '답변해 본 질문'")
     expect(source).toContain('sm:grid-cols-4')
     expect(source).toContain('답변 기록')
-    expect(source).toContain('질문을 열면 초안을 이어 쓸 수 있습니다')
+    expect(source).toContain('질문을 열면 저장한 초안을 이어 쓸 수 있어요.')
     expect(source).toContain('답변 초안은 로그인해도')
   })
 })
