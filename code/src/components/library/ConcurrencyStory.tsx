@@ -1,6 +1,7 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { DB_LESSON_PATH, comparisonFromHash, comparisonHash } from '@/components/study-poc/comparison-bookmark'
+import { useEffect, useId, useState } from 'react'
 
 /** Two exclusive resources; these are explanatory snapshots, not a DB simulator. */
 export function DeadlockLab() {
@@ -212,6 +213,16 @@ function ConcurrencyCheck() {
 }
 
 export function ConcurrencyStory() {
+  const [returnHash, setReturnHash] = useState('')
+  useEffect(() => {
+    function update() {
+      const comparison = comparisonFromHash(location.hash)
+      setReturnHash(comparison ? comparisonHash(comparison.options, comparison.position) : '')
+    }
+    update()
+    window.addEventListener('hashchange', update)
+    return () => window.removeEventListener('hashchange', update)
+  }, [])
   return (
     <article
       className="concept-story"
@@ -229,6 +240,10 @@ export function ConcurrencyStory() {
           얻으려는데 이미 상대가 잡고 있습니다.
         </p>
         <DeadlockLab />
+        <p>그림에서 바꾼 순서는 이 화면에서만 유지돼요.</p>
+        <a className="story-back-link font-semibold underline underline-offset-4" href={DB_LESSON_PATH + returnHash}>
+          {returnHash ? '비교하던 DB 잠금 장면으로 돌아가기' : 'DB 연결과 행 잠금 실험 열기'} →
+        </a>
         <p>
           문제는 단순히 오래 기다린다는 데 있지 않습니다.{' '}
           <strong>

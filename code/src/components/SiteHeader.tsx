@@ -16,7 +16,8 @@ function currentSection(path: string, hash: string) {
     return undefined
   }
   if (path === '/me' || /^\/learn\/(library|progress)(\/|$)/.test(path)) return 'records'
-  if (/^\/(cs|questions|map|glossary|concept|q|t|learn\/(cases|web-request|db-connections))(\/|$)/.test(path)) return 'questions'
+  if (['/learn/web-request', '/learn/db-connections', '/learn/engineer/concurrency'].includes(path)) return 'experiment'
+  if (/^\/(cs|questions|map|glossary|concept|q|t|learn\/cases)(\/|$)/.test(path)) return 'questions'
   if (path.startsWith('/learn/')) return 'resources'
   return undefined
 }

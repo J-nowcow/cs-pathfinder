@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { CONCURRENCY_PATH, comparisonHash, type comparisonFromHash } from './comparison-bookmark'
 import { LearningPath } from './LearningPath'
 import { DEFAULT_FLOW_OPTIONS, FLOW_CHECKPOINT, transactionFrames, type FlowConnection, type FlowOptions } from './transaction-flow'
 
@@ -21,21 +22,21 @@ function Prediction({ id, title, choices, explanation, onReveal }: { id: string;
   return <fieldset className="sp-flow-prediction"><legend>{title}</legend><div>{choices.map((label, index) => <label key={label}><input type="radio" name={id} checked={choice === index} onChange={() => { setChoice(index); setRevealed(false) }} />{label}</label>)}</div><button type="button" className="sp-secondary" disabled={choice === null} onClick={() => { setRevealed(true); onReveal?.() }}>선택과 이유 확인</button>{revealed && <p role="status" className="sp-flow-feedback">{explanation}</p>}</fieldset>
 }
 
-export function TransactionLesson({ onBack, onExperiment, experimentDisabled = false }: { onBack: () => void; onExperiment?: () => void; experimentDisabled?: boolean }) {
+export function TransactionLesson({ onBack, onExperiment, experimentDisabled = false, comparison }: { onBack: () => void; comparison?: ReturnType<typeof comparisonFromHash>; onExperiment?: () => void; experimentDisabled?: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const optionsBar = useRef<HTMLDivElement>(null)
   const rowPredictionTarget = useRef<HTMLDivElement>(null)
   const focusHeadingNext = useRef(false)
   const focusOptionsNext = useRef(false)
   useEffect(() => { heading.current?.focus() }, [])
-  const [options, setOptions] = useState<FlowOptions>(DEFAULT_FLOW_OPTIONS)
-  const [position, setPosition] = useState(0)
+  const [options, setOptions] = useState<FlowOptions>(comparison?.options ?? DEFAULT_FLOW_OPTIONS)
+  const [position, setPosition] = useState(comparison?.position ?? 0)
   const [playing, setPlaying] = useState(false)
   const [motionPaused, setMotionPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
-  const [compare, setCompare] = useState(false)
-  const [hasCompared, setHasCompared] = useState(false)
-  const [poolPredictionReviewed, setPoolPredictionReviewed] = useState(false)
+  const [compare, setCompare] = useState(Boolean(comparison))
+  const [hasCompared, setHasCompared] = useState(Boolean(comparison))
+  const [poolPredictionReviewed, setPoolPredictionReviewed] = useState(Boolean(comparison))
   const [rowPredictionReviewed, setRowPredictionReviewed] = useState(false)
   const frames = useMemo(() => transactionFrames(options), [options])
   const frame = frames[position]
@@ -80,6 +81,13 @@ export function TransactionLesson({ onBack, onExperiment, experimentDisabled = f
   }
   function changeOptions(next: Partial<FlowOptions>) { setPlaying(false); setMotionPaused(false); setOptions((current) => ({ ...current, ...next })) }
   function keyboard(event: KeyboardEvent<HTMLElement>) { if (event.target instanceof HTMLButtonElement && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) { event.preventDefault(); step(event.key === 'ArrowLeft' ? -1 : 1) } }
+  function rememberComparison() {
+    try {
+      history.replaceState({ ...history.state, dbComparison: comparisonHash(options, position) }, '')
+    } catch {
+      // The public fragment can still carry the comparison back from the next lesson.
+    }
+  }
   const current = position < 2 ? 2 : position < FLOW_CHECKPOINT ? 3 : 4
   const visibleRows = options.rows === 'same' ? [7] : [7, 8, 9]
   return <section className="sp-flow" aria-label="트랜잭션과 락의 학습" onKeyDown={keyboard}>
@@ -99,11 +107,16 @@ export function TransactionLesson({ onBack, onExperiment, experimentDisabled = f
     <div className="sp-intro-controls"><button type="button" className="sp-secondary" disabled={reducedMotion} onClick={() => { if (last) setPosition(0); else if (checkpoint) setPosition(position + 1); setMotionPaused(playing); setPlaying(!playing) }}>{playing ? '일시정지' : last ? '처음부터 재생' : '재생'}</button><button type="button" className="sp-text-button" onClick={() => { setPlaying(false); setMotionPaused(false); setPosition(0) }}>다시 보기</button><div className="sp-intro-step-controls"><button type="button" className="sp-secondary" disabled={position === 0} onClick={() => step(-1)}>이전 장면</button><button type="button" className="sp-secondary" onClick={last ? focusRowPrediction : () => step(1)}>{last ? '다른 상황 예측하기' : '다음 장면'}</button></div></div>
     {reducedMotion && <p className="sp-intro-help">동작 줄이기 설정이 켜져 있습니다. 이전·다음 장면 버튼으로 살펴보세요.</p>}
     {position >= FLOW_CHECKPOINT && <>
+      {checkpoint && <div className="sp-optional">
+        <p>연결이 있어도 먼저 잡힌 행 잠금이 풀릴 때까지 기다릴 수 있습니다. 두 작업이 서로의 잠금을 기다리면 어떻게 될까요?</p>
+        <a className="sp-secondary" href={CONCURRENCY_PATH + comparisonHash(options, position)} onClick={rememberComparison}>동시성 그림에서 확인하기 →</a>
+        <p className="sp-meta">이 링크로 오가면 지금 장면을 다시 볼 수 있어요. 보충 실험 기록과는 따로 움직여요.</p>
+      </div>}
       {checkpoint && !hasCompared && <details className="sp-flow-question" open><summary>새 조건 예측</summary><Prediction id="sp-predict-pool" title="처음 본 조건에서 예측 · R1이 7번 행을 잠그고 R2가 같은 행을 기다립니다. 풀 상한만 2개에서 3개로 늘리면 R3는?" choices={FIRST_CHOICES} onReveal={() => setPoolPredictionReviewed(true)} explanation="R3는 C3를 빌린 뒤 7번 행의 잠금을 기다립니다. R1이 트랜잭션을 끝내면 이 예시에서는 R2의 UPDATE가 이어지며 R3는 R2의 종료를 기다립니다." /></details>}
       {(poolPredictionReviewed || rowPredictionReviewed) && <div className="sp-flow-comparison"><button type="button" className="sp-secondary" aria-expanded={compare} aria-controls="sp-flow-options" onClick={toggleComparison}>조건을 바꿔 비교하기</button></div>}
     </>}
     {last && <><div ref={rowPredictionTarget}><Prediction id="sp-predict-row" title="완료된 장면과 별개의 새 상황입니다. R1은 7번 행을 잠그고 있고 42번 행에는 다른 잠금이 없습니다. C2를 빌린 R2가 42번 행을 UPDATE하면?" choices={SECOND_CHOICES} onReveal={() => setRowPredictionReviewed(true)} explanation="R2는 42번 행의 UPDATE를 진행할 수 있으며 C2는 앱이 반납할 때까지 사용 중입니다." /></div>{onExperiment && <div className="sp-actions"><button type="button" className="sp-secondary" disabled={experimentDisabled} onClick={onExperiment}>요청 수와 풀 크기 보충 실험 →</button></div>}</>}
-    <details className="sp-optional"><summary>예시의 조건과 근거</summary><p>PostgreSQL의 Read Committed에서 키가 아닌 value 열을 수정합니다. 다른 경합·트리거·외래 키 영향·오류·시간 초과는 제외합니다. 이 실행 예시는 R2가 먼저 잠금을 얻는 순서를 택했으며 잠금 대기의 일반적인 선입선출 보장을 뜻하지 않습니다.</p><p>COMMIT은 변경을 확정하고 ROLLBACK은 변경을 취소하며 이 트랜잭션의 잠금을 풉니다. 앱의 연결 반납은 별도 동작입니다. 일반 SELECT는 이 UPDATE의 행 잠금 때문에 보통 같은 방식으로 기다리지 않습니다.</p><p>장면·조건·예측 선택은 화면을 벗어나면 초기화됩니다. 기존 학습 메모는 그대로 보관됩니다.</p><ul><li><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html">PostgreSQL · 트랜잭션</a></li><li><a href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS">PostgreSQL · 행 잠금</a></li><li><a href="https://node-postgres.com/features/transactions">node-postgres · 같은 연결의 트랜잭션</a></li></ul></details>
+    <details className="sp-optional"><summary>예시의 조건과 근거</summary><p>PostgreSQL의 Read Committed에서 키가 아닌 value 열을 수정합니다. 다른 경합·트리거·외래 키 영향·오류·시간 초과는 제외합니다. 이 실행 예시는 R2가 먼저 잠금을 얻는 순서를 택했으며 잠금 대기의 일반적인 선입선출 보장을 뜻하지 않습니다.</p><p>COMMIT은 변경을 확정하고 ROLLBACK은 변경을 취소하며 이 트랜잭션의 잠금을 풉니다. 앱의 연결 반납은 별도 동작입니다. 일반 SELECT는 이 UPDATE의 행 잠금 때문에 보통 같은 방식으로 기다리지 않습니다.</p><p>동시성 그림 링크를 이용하면 비교 장면과 조건을 이어 봅니다. 예측 선택과 재생은 그 화면에서만 유지됩니다. 학습 메모는 별도로 보관됩니다.</p><ul><li><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html">PostgreSQL · 트랜잭션</a></li><li><a href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS">PostgreSQL · 행 잠금</a></li><li><a href="https://node-postgres.com/features/transactions">node-postgres · 같은 연결의 트랜잭션</a></li></ul></details>
     <button type="button" className="sp-text-button" onClick={onBack}>연결과 풀 다시 보기</button>
   </section>
 }

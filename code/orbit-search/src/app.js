@@ -55,6 +55,8 @@ let face = 'focus';
 let draft = '';
 let searched = false;
 let draftWrite;
+let lastDraftWrite = -Infinity;
+const draftWriteInterval = 500;
 const historyWrites = [];
 const pendingDraftKey = id => 'starskein.search.pending.' + id;
 let searchCatalog = createSearch([]);
@@ -84,6 +86,19 @@ function header(page, answer = false) {
     ).join('') + '</nav></header>';
 }
 
+const connectedExperiments = [
+  ['/learn/web-request', '웹 요청 따라가기', '요청을 보내고 서버가 DB에서 값을 읽어 오는 과정을 봐요.'],
+  ['/learn/db-connections', 'DB 연결과 잠금 비교하기', '연결을 기다리는 경우와 행 잠금을 기다리는 경우를 비교해요. 보충 실험은 이 브라우저에 저장돼요.'],
+  ['/learn/engineer/concurrency', '동시성 그림에서 순서 바꾸기', '두 작업이 서로의 잠금을 기다리게 되는 순서를 찾아봐요.'],
+];
+
+function connectedActivityList() {
+  return '<section class="connected-activities" aria-labelledby="connected-activities-title">' +
+    '<h3 id="connected-activities-title">웹 요청에서 DB 대기까지</h3><ul>' +
+    connectedExperiments.map(([href, label, description]) => '<li><a href="' + href + '">' +
+      label + ' ' + glyph('arrow') + '</a><p>' + description + '</p></li>').join('') + '</ul></section>';
+}
+
 function home() {
   return '<div class="hero dark">' + '<picture class="hero-picture"><source media="(max-width: 600px)" srcset="' + path(art.portrait) + '">' + picture('hero', 'scene-art hero-art') + '</picture>' + header('home') +
     '<main class="hero-content">' + title('오늘은 뭐가 궁금해요?') +
@@ -103,7 +118,7 @@ function home() {
         '<div class="activity-copy"><strong class="activity-title">' + item.questions[0].text +
         '<span class="activity-arrow desktop-arrow">' + glyph('arrow') + '</span></strong><p>' + item.description + '</p></div>' +
         '<span class="activity-arrow mobile-arrow">' + glyph('arrow') + '</span></a>';
-    }).join('') + '</div></section>' +
+    }).join('') + '</div>' + (root === '/orbit/' ? connectedActivityList() : '') + '</section>' +
     (root === '/' ? '' : '<p class="site-storage-note">다른 주소에 저장한 조건은 저장할 때 쓴 브라우저에서 그 주소를 다시 열면 내 별자리에서 확인할 수 있어요. 실험 조건은 주소마다 따로 저장돼요.</p>') +
     '<section class="question-index" id="map" aria-labelledby="question-index"><h2 id="question-index">예시 질문</h2><ul>' +
     topicIds.flatMap((topic) => topics[topic].questions.map((question) =>
@@ -605,7 +620,9 @@ function writeSearchHistory() {
   while (historyWrites[0] <= now - 30000) historyWrites.shift();
   const existingId = history.state?.labSearch?.id;
   const id = existingId ?? crypto.randomUUID();
+  const saved = history.state?.labSearch;
   const entry = { id, draft, searched };
+  if (saved?.draft === draft && saved?.searched === searched) return;
   if (historyWrites.length >= 80) {
     keepPendingDraft(existingId, entry);
     draftWrite = setTimeout(writeSearchHistory, historyWrites[0] + 30001 - now);
@@ -614,6 +631,7 @@ function writeSearchHistory() {
   try {
     history.replaceState({ ...history.state, labSearch: entry }, '');
     historyWrites.push(now);
+    lastDraftWrite = now;
   } catch (error) {
     if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
     keepPendingDraft(existingId, entry);
@@ -633,6 +651,12 @@ function keepPendingDraft(id, entry) {
   } catch {
     // Keep the current field usable even with storage disabled.
   }
+}
+
+function scheduleSearchDraft() {
+  const remaining = draftWriteInterval - (performance.now() - lastDraftWrite);
+  if (remaining <= 0) writeSearchHistory();
+  else if (draftWrite === undefined) draftWrite = setTimeout(writeSearchHistory, remaining);
 }
 
 function flushSearchDraft() {
@@ -682,7 +706,7 @@ export function start(loadCatalog) {
     draft = value;
     searched = false;
     app.querySelector('#search-results').hidden = true;
-    writeSearchHistory();
+    scheduleSearchDraft();
   }
   app.addEventListener('compositionstart', (event) => {
     if (event.target.id === 'search') composing = true;
@@ -720,6 +744,12 @@ export function start(loadCatalog) {
     const targetingSearch = location.hash === '#search';
     sync(!targetingSearch);
     if (targetingSearch && view.page === 'home') app.querySelector(searched ? '#result-heading' : '#search')?.focus();
+  });
+  window.navigation?.addEventListener('navigate', (event) => {
+    if (event.navigationType !== 'replace') flushSearchDraft();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushSearchDraft();
   });
   addEventListener('pagehide', flushSearchDraft);
   addEventListener('pageshow', (event) => {

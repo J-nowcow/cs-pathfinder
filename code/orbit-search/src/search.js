@@ -7,14 +7,18 @@ const filler = new Set([
   '왜', '뭐', '무슨', '어떤', '무엇', '어떻게', '뭐야', '뭐예요', '뭐에요', '뭔가요',
   '무엇인가요', '무엇인지', '알려줘', '설명해줘', '알려', '설명해', '줘', '주세요',
   '읽기', '원리', '찾기', '찾아줘', '싶어요', '가나요', '하는', '되는', '보는',
-  '가요', '가는지', '가죠', '가는데요', '가는',
+  '가', '가요', '가는지', '가죠', '가는데요', '가는', '가나', '갔나요',
   'what', 'why', 'how', 'is', 'are', 'do', 'does', 'work', 'works', 'explain', 'please', 'the', 'a', 'an',
 ]);
 const broad = new Set(['기술', '자료', '질문', '실험', '학습', '공부', '수업', '연습', '개념', '설명']);
+const verbEnding = /(?<=[가-힣]{2})(?:했어요|했나요|했는데요|했는데|했습니다|했는지|하는지|하나요|해요|하면|했다|했어)$/u;
 const particle = /(?:까지|으로|에서는|에서|에는|이라면|이란|이라서|와는|과는|란|로|와|과|에|도|만|은|는|을|를|이|가|의)$/u;
 
 function stem(word) {
-  if (/[가-힣]$/u.test(word) && word.length > 2) return word.replace(particle, '');
+  if (/[가-힣]$/u.test(word) && word.length > 2) {
+    const base = word.replace(verbEnding, '');
+    return base === word ? word.replace(particle, '') : base;
+  }
   if (word.length < 4) return word;
   if (/(?:ches|shes|xes|zes|sses)$/.test(word)) return word.slice(0, -2);
   if (/ies$/.test(word)) return word.slice(0, -3) + 'y';

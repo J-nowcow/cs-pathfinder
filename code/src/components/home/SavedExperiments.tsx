@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react'
 import { PREVIOUS_SITE_ORIGIN, PUBLIC_SITE_ORIGIN } from '@/lib/site'
 import { questionFor, readSavedStars, storageKey } from '../../../orbit-search/src/model.js'
+import { SavedDbExperiment } from './SavedDbExperiment'
 import { savedStarsChanged } from './saved-stars-event'
 import './saved-experiments.css'
 
@@ -52,6 +53,7 @@ export function SavedExperiments({ progress = false }: { progress?: boolean }) {
         )}
         <a className="sk-all-stars" href="/orbit/private#stars">{latest ? '다른 별 고르기' : '내 별자리 열기'} →</a>
       </div>
+      <SavedDbExperiment />
       {newOrigin && <details className="sk-legacy-note">
         <summary>이전 주소에서 공부한 기록 열기</summary>
         <p>별과 학습 기록은 저장할 때 쓴 브라우저에서 이전 주소를 열면 찾을 수 있어요.</p>

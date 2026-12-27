@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DB_LESSON_ANSWER, DB_LESSON_TITLE } from './lesson-copy'
+import { DB_RESUME_HASH } from './comparison-bookmark'
 import { ConnectedLearningFlow } from './ConnectedLearningFlow'
 import { ACTIVITIES, WORKSPACE_KEY, validateProposal, type ActivityId, type ExperimentParams, type Proposal, type Session, type Workspace } from '@/lib/study-poc/contract'
 import { createSession, emptyWorkspace, simulateQueue, submitAttempt, updateSession, type SessionPatch } from '@/lib/study-poc/model'
@@ -106,6 +107,10 @@ export function StudyPoc({ publicLesson = false }: { publicLesson?: boolean }) {
       const state = result.state ?? emptyWorkspace()
       workspaceRef.current = state
       setWorkspace(state)
+      if (publicLesson && location.hash === DB_RESUME_HASH && result.state?.currentSessionId) {
+        setShowStart(false)
+        focusNext.current = true
+      }
       writeAllowed.current = result.status === 'ready' && Boolean(locks())
       if (result.status !== 'ready') { setStorageMessage('저장된 학습을 읽을 수 없습니다. 기존 기록은 변경하지 않았습니다.'); setUnreadableRaw(result.raw) }
       else if (!locks()) setStorageMessage('이 브라우저에서는 저장할 수 없습니다. 기록을 읽거나 백업할 수 있습니다.')
