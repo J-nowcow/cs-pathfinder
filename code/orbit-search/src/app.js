@@ -230,7 +230,7 @@ function paintSearch(focus = false) {
 }
 
 function showSearch(query) {
-  draft = query;
+  draft = query.slice(0, 180);
   searched = true;
   writeSearchHistory();
   showResults(true);
@@ -619,7 +619,7 @@ function writeSearchHistory() {
   const now = performance.now();
   while (historyWrites[0] <= now - 30000) historyWrites.shift();
   const existingId = history.state?.labSearch?.id;
-  const id = existingId ?? crypto.randomUUID();
+  const id = existingId ?? crypto.randomUUID?.();
   const saved = history.state?.labSearch;
   const entry = { id, draft, searched };
   if (saved?.draft === draft && saved?.searched === searched) return;
@@ -637,6 +637,7 @@ function writeSearchHistory() {
     keepPendingDraft(existingId, entry);
     return;
   }
+  if (!id) return;
   try {
     sessionStorage.removeItem(pendingDraftKey(id));
   } catch {
@@ -702,6 +703,7 @@ export function start(loadCatalog) {
     editSearchDraft(event.target.value);
   });
   function editSearchDraft(value) {
+    value = value.slice(0, 180);
     if (value === draft) return;
     draft = value;
     searched = false;
@@ -725,6 +727,7 @@ export function start(loadCatalog) {
   });
   app.addEventListener('focusout', (event) => {
     if (event.target.id === 'search') {
+      if (!composing) editSearchDraft(event.target.value);
       composing = false;
       composingEnter = false;
       flushSearchDraft();

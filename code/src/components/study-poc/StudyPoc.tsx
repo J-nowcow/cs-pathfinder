@@ -260,12 +260,12 @@ export function StudyPoc({ publicLesson = false }: { publicLesson?: boolean }) {
         {storageMessage && <p className="sp-warning" role="alert">{storageMessage}</p>}
         {!workspace && !publicLesson ? <p role="status">저장된 학습을 불러오는 중입니다.</p> : showIntro ? <>
           <h1 className="sp-title" ref={heading} tabIndex={-1}>{DB_LESSON_TITLE}</h1>
-          <ConnectedLearningFlow key={`revisit-${session?.id}`} />
+          <ConnectedLearningFlow publicLesson={publicLesson} key={`revisit-${session?.id}`} />
           <button type="button" className="sp-secondary" onClick={() => { setShowIntro(false); focusNext.current = true }}>하던 학습으로 돌아가기</button>
         </> : !session || showStart ? <>
           <h1 className="sp-title" ref={heading} tabIndex={-1}>{DB_LESSON_TITLE}</h1>
           {publicLesson && <p>{DB_LESSON_ANSWER}</p>}
-          <ConnectedLearningFlow key="new-intro" onExperiment={start} experimentDisabled={!writeAllowed.current} />
+          <ConnectedLearningFlow publicLesson={publicLesson} key="new-intro" onExperiment={start} experimentDisabled={!writeAllowed.current} />
           <details className="sp-optional" open={showStart && Boolean(session)}><summary>질문 바꾸기</summary><label className="sp-label" htmlFor="sp-goal">이번에 확인할 질문</label><input ref={goalInput} id="sp-goal" className="sp-input" value={goal} onChange={(event) => setGoal(event.target.value)} maxLength={200} /></details>
           {session && <button type="button" className="sp-text-button" onClick={() => setShowStart(false)}>하던 학습으로 돌아가기</button>}
           {publicLesson && <div className="sp-actions">
@@ -274,7 +274,7 @@ export function StudyPoc({ publicLesson = false }: { publicLesson?: boolean }) {
           </div>}
         </> : <>
           <h1 className="sp-title" ref={heading} tabIndex={-1}>{TITLES[activity]}</h1>
-          {activity === 'explain' && <ConnectedLearningFlow key={`explain-${session.id}`} onExperiment={() => goTo('experiment')} />}
+          {activity === 'explain' && <ConnectedLearningFlow publicLesson={publicLesson} key={`explain-${session.id}`} onExperiment={() => goTo('experiment')} />}
           {activity === 'compare' && <><div className="sp-table-wrap"><table className="sp-table"><caption>연결 방식 비교</caption><thead><tr><th scope="col">비교할 것</th><th scope="col">요청마다 새 연결</th><th scope="col">풀에서 재사용</th></tr></thead><tbody><tr><th scope="row">연결 준비</th><td>요청마다 반복할 수 있음</td><td>유지 중인 연결을 다시 사용</td></tr><tr><th scope="row">동시 작업 수</th><td>별도 제한이 필요함</td><td>최대 연결 수로 제한함</td></tr><tr><th scope="row">추가로 확인할 것</th><td>생성 비용·전체 연결 수</td><td>연결 대기·느린 질의·반납 누락</td></tr></tbody></table></div><p className="sp-answer-line">질의 실행 시간과 대기는 따로 확인해야 합니다.</p></>}
           {activity === 'experiment' && session && simulation && <>
             <ModelConditions requests={session.experiment.requests} dbCapacity={session.experiment.dbCapacity} />

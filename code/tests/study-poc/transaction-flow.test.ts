@@ -1,3 +1,4 @@
+import { comparisonFromHash, comparisonHash, DB_RESUME_HREF } from "@/components/study-poc/comparison-bookmark"
 import { describe, expect, it } from 'vitest'
 import { transactionFrames, type FlowOptions } from '@/components/study-poc/transaction-flow'
 
@@ -54,5 +55,22 @@ describe('connected transaction teaching model', () => {
     expect(frames[8].connections[0]).toMatchObject({ request: 'R3', transaction: 'open', sql: 'BEGIN' })
     expect(frames[9].connections[0].state).toBe('holding')
     expect(frames.every((frame) => frame.connections.every((connection) => connection.state !== 'lock-wait'))).toBe(true)
+  })
+})
+
+describe('returning to a synthetic comparison', () => {
+  it('round-trips only predefined experiment conditions and frames', () => {
+    const options = { pool: 3, rows: 'same', ending: 'COMMIT' } as const
+    const position = FLOW_CHECKPOINT
+    const restored = comparisonFromHash(comparisonHash(options, position))
+    expect(restored).toEqual({ options, position })
+    expect(transactionFrames(restored!.options)[restored!.position].connections[2].state).toBe('lock-wait')
+  })
+
+  it('rejects other hashes, out-of-range frames and unexpected input', () => {
+    for (const hash of ['#resume-study', '#compare=1.same.COMMIT.5', '#compare=3.same.COMMIT.99', '#compare=3.same.COMMIT.0', '#compare=3.same.COMMIT.5.extra', null]) {
+      expect(comparisonFromHash(hash)).toBeNull()
+    }
+    expect(DB_RESUME_HREF).toBe('/learn/db-connections#resume-study')
   })
 })
