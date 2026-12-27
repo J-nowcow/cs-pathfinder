@@ -18,7 +18,8 @@
   color: var(--ss-ink);
   font-family: StarSkein UI, system-ui, sans-serif;
 }
-:root[data-theme='dark'] .ss-header {
+:root[data-theme='dark'] .ss-header,
+body:has(.study-desk[data-appearance='dark']) .ss-header {
   --ss-paper: #17213d;
   --ss-ink: #f0f2fb;
   --ss-accent: #b8c4ff;
@@ -119,4 +120,36 @@
 @media (max-width: 360px) {
   .ss-brand { font-size: 16px; }
   .ss-header-inner { column-gap: 4px; }
+}
+
+body:has(.study-desk[data-appearance='light']) .ss-header {
+  --ss-paper: #fff;
+  --ss-ink: #17213d;
+  --ss-accent: #3045bc;
+  --ss-line: #d5dcee;
+  --ss-selection: #edf0ff;
+}
+.ss-theme-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ss-ink);
+  cursor: pointer;
+}
+.ss-theme-button:hover { background: var(--ss-selection); }
+.ss-theme-button::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: url("/site-moon.svg") center / contain no-repeat;
+}
+:root[data-theme='dark'] .ss-theme-button::before {
+  mask-image: url("/site-sun.svg");
 }

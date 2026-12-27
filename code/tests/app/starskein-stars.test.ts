@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { changeState, initialState, InvalidStarsError, readSavedStars, saveStar, storageKey } from '../../orbit-search/src/model.js'
+import { changeState, initialState, InvalidStarsError, readSavedStars, removeTopicStars, saveStar, storageKey } from '../../orbit-search/src/model.js'
 
 describe('StarSkein experiment stars', () => {
   it('opens the legacy state and keeps one entry per question across home saves', () => {
@@ -26,6 +26,17 @@ describe('StarSkein experiment stars', () => {
       available: true,
       entries: [old, { topic: 'cache', question: 'expiry', state: updated }],
     })
+  })
+
+  it('preserves a damaged list when a valid older star can still be read', () => {
+    const git = { topic: 'git', question: 'main', state: { commits: 2 } }
+    const raw = JSON.stringify([git, { topic: 'rag', question: 'intro', state: null }])
+    const storage = { getItem: () => raw, setItem: vi.fn() }
+    expect(readSavedStars(() => storage)).toEqual({ entries: [git], available: true, partial: true })
+    expect(() => saveStar(storage, 'cache', 'expiry', initialState('cache'))).toThrow(InvalidStarsError)
+    expect(() => removeTopicStars(storage, 'git')).toThrow(InvalidStarsError)
+    expect(storage.setItem).not.toHaveBeenCalled()
+    expect(readSavedStars(() => ({ getItem: () => '[{}]' }))).toEqual({ entries: [], available: false })
   })
 
   it('preserves unreadable legacy storage and leaves the experiment usable', () => {

@@ -50,7 +50,7 @@ export function changeState(topic, state, action) {
       return { ...state, stored: state.origin, fresh: true, requests: state.requests + 1, result: 'server' };
     }
   }
-  if (topic === 'git' && action === 'commit') return { commits: state.commits + 1 };
+  if (topic === 'git' && action === 'commit' && state.commits < Number.MAX_SAFE_INTEGER) return { commits: state.commits + 1 };
   return state;
 }
 
@@ -73,7 +73,7 @@ function trustedState(topic, state) {
 
 export class InvalidStarsError extends Error {}
 
-function storedEntries(raw) {
+function storedEntries(raw, { requireValid = false } = {}) {
   let entries;
   try {
     entries = JSON.parse(raw ?? '[]');
@@ -82,30 +82,72 @@ function storedEntries(raw) {
   }
   if (!Array.isArray(entries)) throw new InvalidStarsError('Invalid stars list');
   const unique = new Map();
+  let damaged = false;
   for (const entry of entries) {
-    if (!entry || !topicIds.includes(entry.topic) || !questionFor(entry.topic, entry.question)) continue;
-    const state = trustedState(entry.topic, entry.state);
-    if (state) unique.set(entry.topic + '/' + entry.question, { topic: entry.topic, question: entry.question, state });
+    const validQuestion = entry && topicIds.includes(entry.topic) && questionFor(entry.topic, entry.question);
+    const state = validQuestion && trustedState(entry.topic, entry.state);
+    if (!state) {
+      if (requireValid) throw new InvalidStarsError('Invalid saved entry');
+      damaged = true;
+      continue;
+    }
+    unique.set(entry.topic + '/' + entry.question, { topic: entry.topic, question: entry.question, state });
   }
-  return [...unique.values()];
+  return { entries: [...unique.values()], damaged };
 }
 
 export function updateEntry(entries, topic, question, state) {
-  return storedEntries(JSON.stringify([...entries.filter((entry) => entry.topic !== topic || entry.question !== question), { topic, question, state }]));
+  const next = [...entries.filter((entry) => entry.topic !== topic || entry.question !== question), { topic, question, state }];
+  return storedEntries(JSON.stringify(next)).entries;
 }
 
 export function readSavedStars(storage) {
   try {
-    return { entries: storedEntries(storage().getItem(storageKey)), available: true };
+    const { entries, damaged } = storedEntries(storage().getItem(storageKey));
+    if (damaged && entries.length === 0) return { entries, available: false };
+    return damaged ? { entries, available: true, partial: true } : { entries, available: true };
   } catch {
     return { entries: [], available: false };
   }
 }
 
+function writableEntries(storage) {
+  return storedEntries(storage.getItem(storageKey), { requireValid: true }).entries;
+}
+
+export function removeTopicStars(storage, topic) {
+  const entries = writableEntries(storage);
+  storage.setItem(storageKey, JSON.stringify(entries.filter(entry => entry.topic !== topic)));
+}
+
 export function saveStar(storage, topic, question, state) {
-  const entries = storedEntries(storage.getItem(storageKey));
+  const entries = writableEntries(storage);
   const saved = entries.find((entry) => entry.topic === topic && entry.question === question);
   if (JSON.stringify(saved?.state) === JSON.stringify(state)) return false;
   storage.setItem(storageKey, JSON.stringify(updateEntry(entries, topic, question, state)));
   return true;
+}
+
+const documents = {
+  before: '개발 서버를 시작하려면 npm run dev를 실행하세요.',
+  after: '개발 서버를 시작하려면 pnpm dev를 실행하세요.',
+};
+
+export function searchProject(version) {
+  const index = [
+    { title: 'README.md · 실행', text: documents[version], terms: ['프로젝트', '실행', '시작'] },
+    { title: 'README.md · 테스트', text: '테스트 모음은 npm test로 실행하세요.', terms: ['테스트', '실행'] },
+    { title: 'CONTRIBUTING.md · 변경 제출', text: '변경 사항은 별도 브랜치에 커밋하세요.', terms: ['변경', '브랜치'] },
+  ];
+  const query = '이 프로젝트 어떻게 실행해?';
+  const ranked = index.map((entry) => ({
+    ...entry, score: entry.terms.filter((term) => query.includes(term)).length,
+  })).sort((left, right) => right.score - left.score);
+  const selected = ranked[0];
+  const command = selected.text.match(/(?:npm run|pnpm) dev/)[0];
+  return { ...selected, command, query, document: documents[version] };
+}
+
+export function gitPointers(state) {
+  return { main: 'C1', feature: 'C' + (state.commits + 1) };
 }

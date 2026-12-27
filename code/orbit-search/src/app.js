@@ -1,5 +1,7 @@
 import { notes } from './notes.js';
-import { topics, topicIds, questionFor, storageKey, initialState, changeState, readSavedStars, saveStar } from './model.js';
+import { topics, topicIds, questionFor, storageKey, initialState, changeState, readSavedStars, saveStar, removeTopicStars, searchProject, gitPointers } from './model.js';
+
+import { reviewChallenge } from './review.js';
 
 export { topics } from './model.js';
 
@@ -46,28 +48,6 @@ function findQuestion(query) {
   return { candidates: matches };
 }
 
-const documents = {
-  before: '개발 서버를 시작하려면 npm run dev를 실행하세요.',
-  after: '개발 서버를 시작하려면 pnpm dev를 실행하세요.',
-};
-
-function searchProject(version) {
-  const index = [
-    { title: 'README.md · 실행', text: documents[version], terms: ['프로젝트', '실행', '시작'] },
-    { title: 'README.md · 테스트', text: '테스트 모음은 npm test로 실행하세요.', terms: ['테스트', '실행'] },
-    { title: 'CONTRIBUTING.md · 변경 제출', text: '변경 사항은 별도 브랜치에 커밋하세요.', terms: ['변경', '브랜치'] },
-  ];
-  const query = '이 프로젝트 어떻게 실행해?';
-  const ranked = index.map((entry) => ({
-    ...entry, score: entry.terms.filter((term) => query.includes(term)).length,
-  })).sort((left, right) => right.score - left.score);
-  const selected = ranked[0];
-  const command = selected.text.match(/(?:npm run|pnpm) dev/)[0];
-  return { ...selected, command, query, document: documents[version] };
-}
-
-
-
 let app;
 let announcement;
 const icons = {
@@ -85,8 +65,8 @@ const escape = (text) => String(text).replace(/[&<>"']/g, (char) => ({ '&': '&am
 const picture = (name, cssClass = '') => '<img class="' + cssClass + '" src="' + path(art[name]) + '" alt="">';
 const sprite = (topic, cssClass = '') => '<span class="sprite ' + topic + ' ' + cssClass + '" aria-hidden="true">' + picture('objects') + '</span>';
 export const questionPath = (topic, question) => 'learn/' + topic + '/' + question + '/';
-const answerURL = (topic, question, saved = false) => saved
-  ? path('private/#learn/' + topic + '/' + question + '/saved')
+const answerURL = (topic, question, saved = false, review = false) => saved
+  ? path('private/#learn/' + topic + '/' + question + '/saved' + (review ? '/review' : ''))
   : path(questionPath(topic, question));
 const currentTopic = (value) => topicIds.includes(value) ? value : null;
 const title = (value) => '<h1 tabindex="-1" id="content">' + escape(value) + '</h1>';
@@ -101,6 +81,9 @@ let draft = '';
 let evidenceOpen = false;
 let notice = '';
 let removal = null;
+let reviewState;
+let reviewStorageAvailable;
+let lastSeenStar;
 
 function header(page, answer = false) {
   if (root === '/orbit/') {
@@ -117,10 +100,10 @@ function header(page, answer = false) {
 }
 
 function home() {
-  return '<div class="hero dark">' + '<picture><source media="(max-width: 600px)" srcset="' + path(art.portrait) + '">' + picture('hero', 'scene-art hero-art') + '</picture>' + header('home') +
+  return '<div class="hero dark">' + '<picture class="hero-picture"><source media="(max-width: 600px)" srcset="' + path(art.portrait) + '">' + picture('hero', 'scene-art hero-art') + '</picture>' + header('home') +
     '<main class="hero-content">' + title('오늘은 뭐가 궁금해요?') +
     '<form data-js class="search" id="search" role="search"><label>' + glyph('search') +
-    '<span class="sr-only">기술 이름이나 질문</span><input type="search" name="question" aria-describedby="search-scope" placeholder="기술 이름이나 질문을 입력하세요" maxlength="180" autocomplete="off" value="' + escape(draft) + '" required></label>' +
+    '<span class="sr-only">기술 이름이나 질문</span><input type="search" name="question" aria-describedby="search-scope" placeholder="기술 이름이나 질문 검색" maxlength="180" autocomplete="off" value="' + escape(draft) + '" required></label>' +
     '<button aria-label="검색">' + glyph('arrow') + '</button></form>' +
     '<p id="search-scope" class="search-scope">RAG, 캐시, Git 브랜치의 예시 질문 6개를 찾을 수 있어요. 답변은 미리 준비해 뒀어요.</p>' +
     '<div id="search-results" class="search-results" hidden></div></main>' + wave + '</div>' +
@@ -142,10 +125,10 @@ function home() {
 
 function route() {
   const localPath = location.pathname.slice(root.length).replace(/\/?index\.html$/, '/');
-  const legacy = location.hash.slice(1);
-  const [page, topic, question, mode] = (legacy || localPath).split('/');
+  const legacy = location.hash.replace(/^#\/?/, '');
+  const [page, topic, question, mode, action] = (legacy || localPath).split('/');
   if (page === 'learn' && currentTopic(topic) && questionFor(topic, question)) {
-    return { page, topic, question, saved: mode === 'saved' };
+    return { page, topic, question, saved: mode === 'saved', review: mode === 'saved' && action === 'review' };
   }
   if (page === 'map' || page === 'stars') return { page, topic: currentTopic(topic) };
   const [, routeTopic, routeQuestion] = localPath.split('/');
@@ -159,14 +142,14 @@ function readStars() {
   return readSavedStars(() => localStorage);
 }
 function render(focus = false) {
-  app.innerHTML = view.page === 'home' ? home() : view.page === 'learn' ? answer() : charts();
+  app.innerHTML = view.page === 'home' ? home() : view.review ? review() : view.page === 'learn' ? answer() : charts();
   const heading = view.page === 'learn' ? questionFor(view.topic, view.question).text : nav[view.page];
   for (const link of document.querySelectorAll('.ss-nav [data-section]')) {
-    const active = location.pathname.startsWith('/orbit/private') ? 'records' : 'experiment';
+    const active = view.page === 'stars' || view.saved ? 'records' : 'experiment';
     if (link.dataset.section === active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
-  document.title = view.page === 'home' ? siteName : pageTitle(heading);
+  document.title = view.page === 'home' ? siteName : pageTitle(view.review ? '복습 · ' + heading : heading);
   if (focus) {
     scrollTo(0, 0);
     document.querySelector('#content').focus({ preventScroll: true });
@@ -176,12 +159,12 @@ function sync(focus = false) {
   const prior = view;
   view = route();
   if ((view.page === 'stars' || view.saved) && location.pathname !== path('private/')) {
-    location.replace(path('private/' + location.hash));
+    location.replace(path('private/') + location.search + location.hash);
     return;
   }
-  if (view.page === 'learn' && !view.saved && location.hash.startsWith('#learn/')) {
+  if (view.page === 'learn' && !view.saved && /^#\/?learn\//.test(location.hash)) {
     // Request the real page so its first HTML and metadata match the question.
-    location.replace(answerURL(view.topic, view.question));
+    location.replace(answerURL(view.topic, view.question) + location.search);
     return;
   }
   notice = '';
@@ -191,9 +174,13 @@ function sync(focus = false) {
   face = 'focus';
   state = null;
   if (view.page === 'learn') {
-    const stored = view.saved && readStars().entries.find((entry) => entry.topic === view.topic && entry.question === view.question);
+    const storage = readStars();
+    lastSeenStar = storage.entries.find(entry => entry.topic === view.topic && entry.question === view.question);
+    const stored = view.saved ? lastSeenStar : undefined;
     state = stored ? stored.state : initialState(view.topic);
-    if (view.saved && !stored) notice = '저장한 조건을 읽을 수 없어 처음 조건으로 열었어요.';
+    reviewState = stored?.state;
+    reviewStorageAvailable = storage.available && !storage.partial;
+    if (view.saved && !view.review && !stored) notice = '저장한 조건을 읽을 수 없어 처음 조건으로 열었어요.';
   }
   const changingStar = ['map', 'stars'].includes(view.page) && view.page === prior?.page;
   render(focus && !changingStar);
@@ -260,7 +247,7 @@ function cacheExperiment() {
     '<li>이 실험에서는 유효기간이 끝난 뒤 다시 요청하면 서버에서 새 응답을 받아요.</li></ol>');
 }
 function gitExperiment() {
-  const feature = 'C' + (state.commits + 1);
+  const { feature } = gitPointers(state);
   const graphNodes = state.commits === 0
     ? '<span class="commit-node main-node">C1</span><span class="pointer main-pointer">main</span><span class="pointer feature-pointer">HEAD → feature</span>'
     : '<span class="commit-node main-node">C1</span><span class="pointer main-pointer">main</span>' +
@@ -316,7 +303,10 @@ function answer() {
     '<p class="direct-answer">' + escape(note.answer[0]) + '<mark>' + escape(note.answer[1]) + '</mark>' + escape(note.answer[2]) + '</p>' +
     '<div class="source-row"><a class="text-link" href="' + (note.url ?? item.url) + '" target="_blank" rel="noopener noreferrer">' + escape(note.source ?? item.source) + ' ' + glyph('external') +
     '<span class="sr-only"> (새 탭)</span></a>' +
-    (notice ? '<p class="save-notice">' + notice + '</p>' : '') + '</div>' +
+    (notice ? '<p class="save-notice">' + notice + '</p>' : '') +
+    '<p class="answer-saved-change" hidden>다른 탭에서 별이 바뀌었어요. 이 화면의 조건은 그대로예요.</p></div>' +
+    (view.saved ? '<a class="text-link saved-review-link" href="' + answerURL(topic, question, true, true) +
+      '"' + (saved ? '' : ' hidden') + '>이 조건으로 복습하기 ' + glyph('arrow') + '</a>' : '') +
     button('save', glyph('star') + ' ' + savedLabel + (face === 'success' ? portrait(faceArt.success, 'save-face') : ''),
       'control save' + (saved ? ' is-saved' : '')) + '</div>' +
     '<section class="experiment">' + experiment(topic) + '</section>' +
@@ -326,6 +316,83 @@ function answer() {
     '<a class="related-link" href="' + answerURL(topic, related.id) + '">' + related.text + ' ' + glyph('arrow') + '</a>' +
     (root === '/orbit/' && topic === 'cache' ? '<aside class="lab-next"><h2>웹 요청이 서버에 닿기까지</h2><p>앱이 보관한 응답을 쓸 수 없으면 서버에 요청을 보내요. 서버가 DB에서 값을 읽는 예시를 볼 수 있어요.</p><a href="/learn/web-request">웹 요청에서 DB 조회까지 ' + glyph('arrow') + '</a><a href="/learn/db-connections">DB 연결·잠금·대기 ' + glyph('arrow') + '</a></aside>' : '') +
     '</main>';
+}
+
+function review() {
+  const { topic, question } = view;
+  const current = questionFor(topic, question);
+  const back = '<a class="text-link" href="' + path('private/#stars/') + topic + '">' + glyph('back') + '내 별자리</a>';
+  const lead = '<main class="answer-main lab-review">' + back + title('저장한 실험 복습') + '<p class="lab-review-question">' +
+    escape(current.text) + '</p>';
+  if (!reviewState) {
+    const message = reviewStorageAvailable
+      ? '이 질문에 담은 별이 없어요. 내 별자리에서 다른 질문을 고르거나 이 실험을 열어 보세요.'
+      : '이 브라우저에 담은 별을 읽지 못했어요. 저장 설정을 확인한 뒤 다시 읽어 보세요.';
+    return lead + '<p>' + message + '</p>' + button('retry-review', '저장한 조건 다시 읽기') +
+      ' <a class="text-link" href="' + answerURL(topic, question) + '">실험 열기</a></main>';
+  }
+  const challenge = reviewChallenge(topic, reviewState);
+  if (!challenge) return lead + '<p>이 조건에서는 커밋을 더 추가할 수 없어요.</p><a class="text-link" href="' +
+    answerURL(topic, question, true) + '">저장한 실험 열기</a></main>';
+  const related = topics[topic].questions.find(entry => entry.id !== question);
+  return lead + '<div class="review-update" hidden><p>다른 탭에서 별이 바뀌었어요. 지금 풀고 있는 조건은 그대로예요.</p>' +
+    button('retry-review', '새로 저장한 조건 읽기') + '</div><div class="lab-review-sheet"><p class="review-context">' + escape(challenge.context) + '</p><p>' +
+    escape(challenge.scenario) + '</p><form id="star-review">' +
+    (challenge.switchLabel ? '<label class="review-switch"><input type="checkbox" name="variant"> ' + challenge.switchLabel + '</label>' : '') +
+    '<fieldset><legend>결과 예상하기</legend>' + challenge.choices.map((choice, index) =>
+      '<label class="review-choice"><input type="radio" name="guess" value="' + index + '" required> <span>' + escape(choice) + '</span></label>',
+    ).join('') + '</fieldset><button type="submit" class="control primary">' + challenge.action +
+    '</button><div class="review-result" hidden><p></p><a class="text-link" href="' +
+    answerURL(topic, related.id) + '">다음 질문 · ' + escape(related.text) + ' ' + glyph('arrow') + '</a></div></form></div>' +
+    '<a class="text-link" href="' + answerURL(topic, question, true) + '">저장한 실험 열기 ' + glyph('arrow') + '</a></main>';
+}
+
+function checkReview(form) {
+  const challenge = reviewChallenge(view.topic, reviewState);
+  if (!challenge || !form.elements.guess.value) return;
+  const guess = challenge.choices[Number(form.elements.guess.value)];
+  const result = challenge.run(Boolean(form.elements.variant?.checked));
+  const output = form.querySelector('.review-result');
+  output.hidden = false;
+  const message = (guess === result.answer ? '예상과 같아요. ' : '예상과 달라요. ') +
+    result.answer + '. ' + result.reason;
+  output.querySelector('p').textContent = message;
+  announce(message);
+}
+
+function refreshAnswerStar() {
+  const { topic, question } = view;
+  const current = readStars().entries.find(entry => entry.topic === topic && entry.question === question);
+  if (JSON.stringify(current) === JSON.stringify(lastSeenStar)) return;
+  lastSeenStar = current;
+  const link = app.querySelector('.saved-review-link');
+  if (link) {
+    if (!current && link === document.activeElement) app.querySelector('#content')?.focus({ preventScroll: true });
+    link.hidden = !current;
+  }
+  const label = app.querySelector('[data-action="save"]');
+  label.classList.toggle('is-saved', Boolean(current));
+  label.innerHTML = glyph('star') + ' ' + (current
+    ? JSON.stringify(current.state) === JSON.stringify(state) ? '내 별에 담았어요' : '내 별 조건 갱신'
+    : '내 별에 담기');
+  if (view.saved) {
+    app.querySelector('.answer-saved-change').hidden = false;
+    announce('다른 탭에서 별이 바뀌었어요.');
+  }
+}
+
+function refreshReview() {
+  const storage = readStars();
+  const saved = storage.entries.find(entry => entry.topic === view.topic && entry.question === view.question);
+  const available = storage.available && !storage.partial;
+  const changed = available !== reviewStorageAvailable || JSON.stringify(saved?.state) !== JSON.stringify(reviewState);
+  const update = app.querySelector('.review-update');
+  if (update) {
+    if (changed && update.hidden) announce('다른 탭에서 별이 바뀌었어요.');
+    update.hidden = !changed;
+    return;
+  }
+  if (changed) sync(true);
 }
 
 const chartOverview = {
@@ -364,7 +431,9 @@ function starPanel(topic, mine, entries) {
     (mine ? glyph('star') : '<span class="map-spark" aria-hidden="true">✦</span>') + ' ' + item.name + '</h2>' +
     '<div class="panel-body"><h3>' + (mine ? '저장한 질문' : chartOverview[topic]) + '</h3>' +
     '<ul class="question-list">' + questions.map((question) =>
-      '<li><a href="' + answerURL(topic, question.id, mine) + '">' + question.text + ' ' + glyph('arrow') + '</a></li>',
+      '<li><a href="' + answerURL(topic, question.id, mine) + '">' + question.text + ' ' + glyph('arrow') + '</a>' +
+      (mine ? '<a class="star-review-link" href="' + answerURL(topic, question.id, true, true) + '" aria-label="' +
+        escape(question.text + ' 복습하기') + '">복습하기</a>' : '') + '</li>',
     ).join('') + '</ul>' +
     (mine ? '' : '<div class="connections"><h3>이어지는 개념</h3>' +
       Object.entries(connections[topic]).map(([id, explanation]) =>
@@ -384,7 +453,9 @@ function charts() {
   const subtitle = mine ? glyph('lock') + ' 이 브라우저에만 저장돼요' : '개념을 골라 어떤 원리로 이어지는지 살펴보세요.';
   return '<div class="chart dark ' + (mine ? 'personal' : 'public-map') + '">' + picture('sky', 'scene-art chart-sky') + header(view.page) +
     '<main class="chart-content' + (selected ? '' : ' empty-chart') + '"><div class="chart-left">' + title(nav[view.page]) +
-    '<p class="chart-subtitle">' + subtitle + '</p>' + (selected ? starSelector(ids, mine, selected) : '') + '</div>' +
+    '<p class="chart-subtitle">' + subtitle + '</p>' +
+    (storage.partial ? '<p class="chart-subtitle">일부 별을 읽지 못했어요. 읽은 별은 열 수 있어요.</p>' : '') +
+    (selected ? starSelector(ids, mine, selected) : '') + '</div>' +
     (selected ? starPanel(selected, mine, storage.entries) :
       '<section class="empty-card"><h2>' + (storage.available ? '아직 담은 별이 없어요' : '저장한 별을 읽을 수 없어요') + '</h2><p>' +
       (storage.available ? '기술을 실험해 보고 다시 보고 싶은 질문을 별에 담아 보세요.' : '이 브라우저에서 기기 저장 공간을 사용할 수 있는지 확인해 주세요.') +
@@ -406,6 +477,7 @@ function save() {
   try {
     const { topic, question } = view;
     if (saveStar(localStorage, topic, question, state)) face = 'success';
+    lastSeenStar = readStars().entries.find(entry => entry.topic === topic && entry.question === question);
     notice = '조건을 담았어요. <a href="' + path('private/#stars/') + view.topic + '">내 별자리에서 보기 ' + glyph('arrow') + '</a>';
     announce('이 브라우저에 실험 조건을 담았어요.');
   } catch {
@@ -417,9 +489,7 @@ function save() {
 }
 function deleteStar() {
   try {
-    const storage = readStars();
-    if (!storage.available) throw new Error('Unavailable storage');
-    localStorage.setItem(storageKey, JSON.stringify(storage.entries.filter((entry) => entry.topic !== removal)));
+    removeTopicStars(localStorage, removal);
     removal = null;
     notice = '별을 지웠어요.';
     announce(notice);
@@ -447,7 +517,10 @@ function experimentAction(action) {
   const status = {
     rag: () => (action === 'index' ? '검색 자료를 갱신했어요. ' : '') + searchProject(state.indexed).command + '를 실행하세요.',
     cache: () => '마지막 응답 ' + cacheValue(state.stored) + '. 서버 요청 ' + state.requests + '회.',
-    git: () => 'main이 가리키는 커밋은 C1입니다. feature가 가리키는 커밋은 C' + (state.commits + 1) + '입니다.',
+    git: () => {
+      const { main, feature } = gitPointers(state);
+      return 'main이 가리키는 커밋은 ' + main + ', feature가 가리키는 커밋은 ' + feature + '예요.';
+    },
   };
   announce(status[view.topic]());
   document.querySelector('.experiment').innerHTML = experiment(view.topic);
@@ -473,18 +546,28 @@ export function staticBody(prefix, topic, question) {
 export function start() {
   app = document.querySelector('#app');
   announcement = document.querySelector('#announcement');
-  try {
-    const theme = localStorage.getItem('csqt.theme');
-    document.documentElement.dataset.theme = theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  } catch { /* Static experiments still work with storage disabled. */ }
   document.body.classList.add('ready');
   app.addEventListener('submit', (event) => {
+    if (event.target.id === 'star-review') {
+      event.preventDefault();
+      checkReview(event.target);
+      return;
+    }
     if (event.target.id !== 'search') return;
     event.preventDefault();
     draft = event.target.elements.question.value.trim();
     if (draft) search(draft);
   });
   app.addEventListener('input', (event) => {
+    if (event.target.form?.id === 'star-review') {
+      const output = app.querySelector('.review-result');
+      output.hidden = true;
+      output.querySelector('p').textContent = '';
+      if (event.target.name !== 'guess') {
+        for (const choice of event.target.form.elements.guess) choice.checked = false;
+      }
+      return;
+    }
     if (event.target.name !== 'question') return;
     draft = event.target.value;
     document.querySelector('#search-results').hidden = true;
@@ -495,10 +578,36 @@ export function start() {
   });
   addEventListener('hashchange', () => sync(true));
   addEventListener('pageshow', (event) => {
-    if (event.persisted) clearFace();
+    if (!event.persisted) return;
+    if (view.page === 'stars') render();
+    else if (view.review) refreshReview();
+    else {
+      clearFace();
+      if (view.page === 'learn') refreshAnswerStar();
+    }
+  });
+
+  addEventListener('storage', event => {
+    if (event.key !== storageKey && event.key !== null) return;
+    if (view.page === 'stars') {
+      const wasFocused = app.contains(document.activeElement);
+      const href = document.activeElement?.getAttribute('href');
+      render();
+      if (wasFocused) ([...app.querySelectorAll('a')].find(link => link.getAttribute('href') === href) ||
+        app.querySelector('#content'))?.focus({ preventScroll: true });
+    }
+    if (view.review) refreshReview();
+    else if (view.page === 'learn') refreshAnswerStar();
   });
 
   app.addEventListener('click', (event) => {
+    if (view.review) {
+      if (event.target.closest('[data-action="retry-review"]')) {
+        sync(true);
+        announce(reviewState ? '저장한 조건을 다시 읽었어요.' : '저장한 조건을 열지 못했어요.');
+      }
+      return;
+    }
     if (view.page === 'learn' && event.target.closest('.evidence summary')) clearFace();
     const target = event.target.closest('[data-action]');
     if (!target || target.disabled) return;

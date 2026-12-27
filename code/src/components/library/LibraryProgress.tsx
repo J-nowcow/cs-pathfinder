@@ -199,8 +199,8 @@ export function LibraryProgress({
     </section>
   ) : (
     <section className="desk-focus desk-start" aria-label="공부 시작하기">
-      <p className="desk-kicker">처음 방문했나요?</p>
-      <h2 className="desk-resume-title">공부할 자료를 고르세요.</h2>
+      <p className="desk-kicker">읽기와 답안 기록</p>
+      <h2 className="desk-resume-title">이어서 읽을 자료가 아직 없어요.</h2>
       <p className="desk-start-note">
         자료를 읽거나 답안을 쓰면 다음에 여기서 이어볼 수 있습니다.
       </p>

@@ -1,11 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { savedStarsChanged } from './saved-stars-event'
 import {
   changeState,
   initialState,
   InvalidStarsError,
+  readSavedStars,
+  storageKey,
   saveStar,
   type CacheState,
 } from '../../../orbit-search/src/model.js'
@@ -19,6 +21,28 @@ export function CacheWorkbench() {
   const [state, setState] = useState(() => initialState('cache'))
   const [saveMessage, setSaveMessage] = useState('')
   const [face, setFace] = useState<'focus' | 'discovery' | 'success'>('focus')
+
+  useEffect(() => {
+    if (face !== 'success') return
+    function refresh() {
+      const entry = readSavedStars(() => localStorage).entries.find(star =>
+        star.topic === 'cache' && star.question === cacheQuestion,
+      )
+      if (JSON.stringify(entry?.state) !== JSON.stringify(state)) {
+        setFace('focus')
+        setSaveMessage('다른 탭에서 저장한 별이 바뀌었어요.')
+      }
+    }
+    function fromStorage(event: StorageEvent) {
+      if (event.key === storageKey || event.key === null) refresh()
+    }
+    window.addEventListener('storage', fromStorage)
+    window.addEventListener('pageshow', refresh)
+    return () => {
+      window.removeEventListener('storage', fromStorage)
+      window.removeEventListener('pageshow', refresh)
+    }
+  }, [face, state])
 
   const move = (action: 'edit' | 'expire' | 'request') => {
     const next = changeState('cache', state, action)
@@ -56,15 +80,15 @@ export function CacheWorkbench() {
   const responseReason = state.result === 'idle'
     ? '아직 요청을 보내지 않았어요.'
     : state.result === 'cache'
-      ? '앱이 보관하던 응답을 다시 썼어요.'
+      ? '앱이 기기에 보관한 응답(캐시)을 다시 썼어요.'
       : '서버에서 설정값을 읽어 응답을 보관했어요.'
 
   return (
     <div className="sk-stage">
       <div className="sk-story">
         <p className="sk-tag">개발하다 생긴 궁금증을 작은 실험으로</p>
-        <h1 id="sk-title">값을 바꿨는데 <br />왜 그대로일까?</h1>
-        <p className="sk-dek">앱이 예전 업로드 한도를 보여 줄 때가 있어요. 요청을 보내고 서버 값을 바꿔 이유를 찾아봐요.</p>
+        <h1 id="sk-title">업로드 한도를 올렸는데 왜 그대로일까?</h1>
+        <p className="sk-dek">먼저 앱이 사용할 업로드 한도를 요청해 보세요. 서버 값을 올린 뒤 같은 요청을 다시 보내면 앱에 언제 반영되는지 볼 수 있어요.</p>
         <div className="sk-companion" aria-hidden="true">
           <img src={`/orbit/assets/loop-${face}.webp`} width="720" height="480" alt="" />
         </div>
@@ -72,7 +96,7 @@ export function CacheWorkbench() {
       <section className="sk-workbench" id="experiment" aria-labelledby="sk-workbench-title" tabIndex={-1}>
         <header>
           <div>
-            <p className="sk-example">캐시 실험 · 예시 API</p>
+            <p className="sk-example">업로드 한도 실험</p>
             <h2 id="sk-workbench-title">앱이 본 업로드 한도</h2>
           </div>
         </header>
@@ -82,7 +106,7 @@ export function CacheWorkbench() {
           <button className="sk-request" onClick={() => move('request')}>요청 보내기 <span aria-hidden="true">→</span></button>
           <dl className="sk-readouts">
             <div>
-              <dt>서버 설정</dt>
+              <dt>서버가 정한 한도</dt>
               <dd>{displayValue(state.origin)}</dd>
             </div>
             <div>
@@ -94,8 +118,11 @@ export function CacheWorkbench() {
             </div>
           </dl>
           <div className="sk-output" role="status" aria-atomic="true">
-            <span>마지막 응답</span>
+            <span>앱에 표시된 한도</span>
             <strong>{displayValue(state.stored)}</strong>
+            {state.result !== 'idle' && <span className="sk-request-route">
+              {state.result === 'server' ? '서버까지 다녀왔어요' : '기기 안에서 응답했어요'}
+            </span>}
             <p>{responseReason} <span className="sk-count">서버 요청 {state.requests}회</span></p>
           </div>
 
@@ -117,7 +144,7 @@ export function CacheWorkbench() {
         <p className="sk-feedback" role="status">
           {saveMessage} {face === 'success' && <>
             <a href={`/orbit/private#learn/cache/${cacheQuestion}/saved`}>저장한 조건 열기 →</a>
-            <a href="/#my-learning">내 기록에서 복습하기 →</a>
+            <a href={`/orbit/private#learn/cache/${cacheQuestion}/saved/review`}>이 조건으로 복습하기 →</a>
           </>}
         </p>
         <a className="sk-workbench-next" href="/learn/web-request">응답을 보관하지 않았을 때 웹 요청이 가는 길 →</a>

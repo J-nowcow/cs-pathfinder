@@ -1,6 +1,7 @@
 {
   "brand": "별타래 · StarSkein",
   "home": "별타래 홈",
+  "theme": "사이트 전체 어두운 모드",
   "label": "주 메뉴",
   "links": [
     { "id": "experiment", "href": "/orbit", "label": "실험" },

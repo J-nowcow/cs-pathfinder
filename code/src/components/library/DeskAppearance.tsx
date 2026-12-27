@@ -37,7 +37,7 @@ export function DeskAppearance() {
   return (
     <div className="desk-appearance">
       <label htmlFor="desk-appearance">자료 화면 배경</label>
-      <select ref={ref} id="desk-appearance" value={mode} onChange={event => {
+      <select ref={ref} id="desk-appearance" aria-describedby="desk-appearance-scope" value={mode} onChange={event => {
         const selected = event.target.value
         change(selected === 'light' || selected === 'dark' ? selected : '')
       }}>
@@ -45,6 +45,7 @@ export function DeskAppearance() {
         <option value="light">밝은 배경</option>
         <option value="dark">어두운 배경</option>
       </select>
+      <p id="desk-appearance-scope">공부 자료와 기록 화면에서만 적용돼요.</p>
       {message && (
         <span role="status" className="desk-appearance-message">
           {message}

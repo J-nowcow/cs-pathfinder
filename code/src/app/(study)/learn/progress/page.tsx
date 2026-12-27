@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { StudyDesk } from '@/components/library/StudyDesk'
 import classifications from '../../../../../learning-content/engineer/classification-reviews.json'
+import { SavedExperiments } from '@/components/home/SavedExperiments'
 import { LibraryProgress } from '@/components/library/LibraryProgress'
 export const metadata: Metadata = {
   robots: { index: false, follow: true },
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export default function ProgressPage() {
   return (
     <StudyDesk>
+      <SavedExperiments progress />
       <LibraryProgress
         questionTitles={Object.fromEntries(
           classifications.reviews.map((q) => [q.id, q.core.join(' · ')]),

@@ -6,8 +6,8 @@ export type CacheState = {
   requests: number
   result: 'idle' | 'server' | 'cache'
 }
-type RagState = { document: 'before' | 'after'; indexed: 'before' | 'after' }
-type GitState = { commits: number }
+export type RagState = { document: 'before' | 'after'; indexed: 'before' | 'after' }
+export type GitState = { commits: number }
 export type Star =
   | { topic: 'rag'; question: string; state: RagState }
   | { topic: 'cache'; question: string; state: CacheState }
@@ -22,6 +22,16 @@ export class InvalidStarsError extends Error {}
 export const storageKey: string
 export function questionFor(topic: Topic, id: string): { id: string; text: string } | undefined
 export function initialState(topic: 'cache'): CacheState
+export function initialState(topic: 'rag'): RagState
+export function initialState(topic: 'git'): GitState
 export function changeState(topic: 'cache', state: CacheState, action: 'edit' | 'expire' | 'request'): CacheState
-export function readSavedStars(storage: () => Pick<Storage, 'getItem'>): { entries: Star[]; available: boolean }
-export function saveStar(storage: Pick<Storage, 'getItem' | 'setItem'>, topic: 'cache', question: string, state: CacheState): boolean
+export function changeState(topic: 'git', state: GitState, action: 'commit'): GitState
+export function changeState(topic: 'rag', state: RagState, action: 'before' | 'after' | 'index'): RagState
+export function gitPointers(state: GitState): { main: string; feature: string }
+export function searchProject(version: RagState['document']): { command: string }
+export function readSavedStars(storage: () => Pick<Storage, 'getItem'>): { entries: Star[]; available: boolean; partial?: true }
+type StarStorage = Pick<Storage, 'getItem' | 'setItem'>
+export function saveStar(storage: StarStorage, topic: 'cache', question: string, state: CacheState): boolean
+export function saveStar(storage: StarStorage, topic: 'rag', question: string, state: RagState): boolean
+export function saveStar(storage: StarStorage, topic: 'git', question: string, state: GitState): boolean
+export function removeTopicStars(storage: StarStorage, topic: Topic): void

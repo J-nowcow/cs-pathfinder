@@ -94,10 +94,7 @@ describe('SiteHeader · 바깥 링크', () => {
     await waitFor(() => expect(document.activeElement).toBe(trigger))
   })
 
-  /*
-   * 새 창을 여는 링크에 noopener가 없으면 열린 쪽이 window.opener로 이 페이지를
-   * 건드릴 수 있다.
-   */
+
 })
 
 describe('SiteHeader · 공통 탐색', () => {
@@ -118,6 +115,23 @@ describe('SiteHeader · 공통 탐색', () => {
     )
     expect(links.find(a => a.hasAttribute('aria-current'))?.textContent ?? null).toBe(current)
     expect(screen.getByRole('link', { name: navigation.home }).getAttribute('href')).toBe('/')
+  })
+
+  it('홈 해시와 뒤로 이동할 때 현재 메뉴가 하나만 표시된다', async () => {
+    pathname = '/'
+    render(<SiteHeader />)
+    for (const hash of ['#questions', '#my-learning', '']) {
+      history.replaceState(null, '', '/' + hash)
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      await waitFor(() => {
+        const selected = screen.getByRole('navigation', { name: navigation.label })
+          .querySelectorAll('[aria-current]')
+        expect([...selected].map(link => link.textContent)).toEqual(
+          hash === '#questions' ? ['질문·연습'] : hash ? ['내 기록'] : [],
+        )
+        expect(screen.getByRole('link', { name: navigation.home }).hasAttribute('aria-current')).toBe(!hash)
+      })
+    }
   })
 
   it('CS 화면의 로그인 기능을 유지한다', () => {

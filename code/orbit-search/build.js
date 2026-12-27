@@ -45,7 +45,8 @@ function serviceHeader(active) {
     navigation.links.map(({ id, href, label }) =>
       '<a href="' + escape(href) + '" data-section="' + escape(id) + '"' +
       (id === active ? ' aria-current="location"' : '') + '>' + escape(label) + '</a>',
-    ).join('') + '</nav></div></header>';
+    ).join('') + '</nav><div class="ss-tools"><button data-js data-site-theme data-static-theme type="button" class="ss-theme-button" aria-label="' +
+    escape(navigation.theme) + '" title="' + escape(navigation.theme) + '" aria-pressed="false"></button></div></div></header>';
 }
 const image = origin && new URL(root + 'assets/share.jpg', origin).href;
 
@@ -78,7 +79,7 @@ ${url ? `<link rel="canonical" href="${escape(url)}">
   : '<meta name="robots" content="noindex, nofollow">'}
 <link rel="icon" type="image/webp" href="${root}assets/icon-tail.webp">
 <link rel="stylesheet" href="${root}style.css">
-${service ? '<link rel="stylesheet" href="/site-shell.css">' : ''}
+${service ? '<meta name="theme-color" content="#f4f6fb"><script src="/site-theme.js"></script><link rel="stylesheet" href="/site-shell.css">' : ''}
 ${schema ? `<script type="application/ld+json">${safeJson(schema)}</script>` : ''}
 </head>
 <body>
@@ -171,6 +172,6 @@ if (!service) {
 
 await cp(new URL('./assets/', import.meta.url), join(output, 'assets'), { recursive: true });
 await cp(new URL('./LICENSE.txt', import.meta.url), join(output, 'LICENSE.txt'));
-for (const name of ['app.js', 'entry.js', 'model.js', 'notes.js', 'style.css']) {
+for (const name of ['app.js', 'entry.js', 'model.js', 'notes.js', 'review.js', 'style.css']) {
   await cp(new URL('./src/' + name, import.meta.url), join(output, name));
 }

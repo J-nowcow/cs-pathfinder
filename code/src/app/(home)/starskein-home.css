@@ -188,49 +188,19 @@
   .sk-companion { right: 4px; top: 25px; width: 66px; }
   .sk-readouts dt, .sk-readouts dd span { font-size: 12px; }
   .sk-readouts dd { font-size: 21px; }
-  .sk-story h1 { font-size: 31px; }
+  .sk-story h1 { font-size: 27px; padding-inline-end: 52px; }
 }
 
-.sk-saved {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  border: 1px solid var(--sk-border);
-  border-radius: 15px;
-  background: var(--sk-paper);
-  overflow: hidden;
-  margin-bottom: 18px;
-}
-.sk-saved-main, .sk-review { padding: clamp(15px, 2.5vw, 27px); }
-.sk-saved h3 { margin-bottom: 10px; }
-.sk-saved p { color: var(--sk-muted); }
-.sk-saved a, .sk-workbench-next { color: var(--sk-accent); text-decoration: underline; }
-.sk-latest, .sk-all-stars, .sk-workbench-next {
+.sk-workbench-next {
   display: flex;
   align-items: center;
   gap: 8px;
   padding-block: 6px;
   min-height: 44px;
-  font-weight: 760;
-}
-.sk-review { background: var(--sk-highlight); }
-.sk-review summary { min-height: 44px; cursor: pointer; color: var(--sk-accent); font-weight: 800; }
-.sk-review p { margin-block: 0 10px; }
-.sk-review :is(label, button) { min-height: 44px; }
-.sk-review label { display: inline-flex; gap: 6px; align-items: center; margin-inline-end: 14px; cursor: pointer; }
-.sk-review input { accent-color: var(--sk-accent); }
-.sk-review button {
-  padding-inline: 12px;
-  border-radius: 8px;
-  color: white;
-  background: #3045bc;
   font-size: 14px;
-  font-weight: 750;
+  font-weight: 760;
+  color: var(--sk-accent);
+  text-decoration: underline;
 }
-.sk-review button:disabled { opacity: .55; }
-.sk-review .sk-review-result:not(:empty) { margin-top: 10px; font-weight: 750; }
-.sk-saved .sk-legacy-note { grid-column: 1 / -1; border-top: 1px solid var(--sk-border); padding: 11px clamp(15px, 2.5vw, 27px); font-size: 14px; }
-.sk-legacy-note summary { display: list-item; min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--sk-accent); font-weight: 720; }
-.sk-legacy-note a { display: inline-flex; align-items: center; margin-inline-end: 14px; min-height: 44px; }
-.sk-workbench-next { font-size: 14px; }
-@media (min-width: 701px) { .sk-saved:has(.sk-review) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sk-feedback a { display: inline-flex; align-items: center; min-height: 44px; margin-inline-end: 10px; }
+.sk-output .sk-request-route { display: block; color: var(--sk-accent); font-weight: 760; margin-block: 5px; }
