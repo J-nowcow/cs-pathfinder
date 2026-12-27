@@ -32,13 +32,14 @@ const experiments = [
 export default function HomePage() {
   return (
     <div className="sk-home">
+      <script src="/home-request.js" />
       <LearningSeo path="/" />
       <main className="sk-main" id="main-content" tabIndex={-1}>
         <CacheWorkbench />
         <section className="sk-section" id="questions" tabIndex={-1} aria-labelledby="sk-questions">
           <div className="sk-section-head">
             <h2 id="sk-questions">다른 질문도 직접 풀어보기</h2>
-            <a href="/orbit">실험실에서 질문 6개 찾기 →</a>
+            <a href="/orbit#map">예시 질문 모두 보기 →</a>
           </div>
           <ul className="sk-experiments">
             {experiments.map(({ mark, color, title, label, href }) => (

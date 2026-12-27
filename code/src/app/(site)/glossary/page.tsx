@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { GlossaryList } from '@/components/GlossaryList'
 import { siteUrl } from '@/lib/site'
+import { glossary as glossaryPage } from '../../../../data/public-search-pages.json'
 
 /**
  * 용어 사전.
@@ -18,9 +19,9 @@ import { siteUrl } from '@/lib/site'
  * 넘길 이유가 없다.
  */
 export const metadata: Metadata = {
-  alternates: { canonical: new URL('/glossary', siteUrl()).href, types: { 'application/rss+xml': '/rss.xml' } },
-  title: '용어 사전',
-  description: '해설에 자주 나오는 CS 용어를 한 문장씩 풀었습니다.',
+  alternates: { canonical: new URL(glossaryPage.path, siteUrl()).href, types: { 'application/rss+xml': '/rss.xml' } },
+  title: glossaryPage.title,
+  description: glossaryPage.description,
 }
 
 export default function GlossaryPage() {

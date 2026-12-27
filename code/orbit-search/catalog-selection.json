@@ -1,0 +1,175 @@
+{
+  "/learn/web-request": {
+    "kind": "experiment",
+    "terms": [
+      "웹 요청",
+      "웹요청",
+      "http request",
+      "web request",
+      "브라우저 요청",
+      "db 조회",
+      "서버 요청 흐름"
+    ]
+  },
+  "/learn/db-connections": {
+    "kind": "experiment",
+    "terms": [
+      "db 연결",
+      "디비 연결",
+      "database connection",
+      "db connection",
+      "connection pool",
+      "연결 풀",
+      "db 잠금",
+      "행 잠금",
+      "잠금 대기"
+    ]
+  },
+  "/learn/engineer/concurrency": {
+    "kind": "reading",
+    "terms": [
+      "concurrency",
+      "deadlock",
+      "교착 상태",
+      "동시성 제어",
+      "동시 요청",
+      "낙관적 잠금",
+      "비관적 잠금"
+    ]
+  },
+  "/learn/engineer/transactions": {
+    "kind": "reading",
+    "terms": [
+      "트랜잭션",
+      "transaction",
+      "acid",
+      "isolation level",
+      "격리 수준"
+    ]
+  },
+  "/learn/engineer/normalization": {
+    "kind": "reading",
+    "terms": [
+      "데이터 정규화",
+      "normalization",
+      "정규형",
+      "제3정규형"
+    ]
+  },
+  "/learn/engineer/indexes": {
+    "kind": "reading",
+    "terms": [
+      "db 인덱스",
+      "실행계획",
+      "쿼리 실행 계획",
+      "database index",
+      "query plan",
+      "execution plan"
+    ]
+  },
+  "/learn/engineer/rag": {
+    "kind": "reading",
+    "terms": [
+      "검색 증강 생성 원리",
+      "retrieval augmented generation"
+    ]
+  },
+  "/learn/certificate/joins": {
+    "kind": "reading",
+    "terms": [
+      "sql join",
+      "sql 조인",
+      "조인",
+      "테이블 연결"
+    ]
+  },
+  "/learn/certificate/sql-basics": {
+    "kind": "reading",
+    "terms": [
+      "sql",
+      "sql 기초",
+      "sql 조회",
+      "select"
+    ]
+  },
+  "/learn/pmp/n35": {
+    "kind": "practice",
+    "terms": [
+      "evm",
+      "성과 가치",
+      "성과가치관리"
+    ]
+  },
+  "/learn/pmp/n44": {
+    "kind": "practice",
+    "terms": [
+      "cpm",
+      "임계 경로",
+      "여유 시간"
+    ]
+  },
+  "/learn/jira": {
+    "kind": "practice",
+    "terms": [
+      "지라",
+      "jira",
+      "jql",
+      "작업 관리",
+      "이슈 검색"
+    ]
+  },
+  "/learn/pmp": {
+    "kind": "reading",
+    "terms": [
+      "pmp",
+      "pm",
+      "프로젝트 관리",
+      "프로젝트 매니지먼트"
+    ]
+  },
+  "/learn/pmp/terms": {
+    "kind": "reading",
+    "terms": [
+      "pmp 용어",
+      "프로젝트 관리 용어",
+      "용어집"
+    ]
+  },
+  "/learn/engineer": {
+    "kind": "reading",
+    "terms": [
+      "정보 관리 기술사",
+      "기술사 기출",
+      "기술사 답안 연습"
+    ]
+  },
+  "/learn/certificate": {
+    "kind": "reading",
+    "terms": [
+      "정보 처리 기사",
+      "정처기",
+      "자격증",
+      "큐넷 출제 기준"
+    ]
+  },
+  "/glossary": {
+    "kind": "reading",
+    "terms": [
+      "cs 용어",
+      "용어 사전",
+      "용어집",
+      "glossary"
+    ]
+  },
+  "/learn/cases/github-migration-2026": {
+    "kind": "practice",
+    "terms": [
+      "사례 연습",
+      "장애 사례",
+      "깃허브 장애",
+      "github 장애",
+      "장애 판단",
+      "마이그레이션 사례"
+    ]
+  }
+}

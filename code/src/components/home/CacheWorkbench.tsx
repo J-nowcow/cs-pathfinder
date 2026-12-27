@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { savedStarsChanged } from './saved-stars-event'
 import {
   changeState,
@@ -19,6 +19,8 @@ const displayValue = (value: CacheState['stored']) =>
 
 export function CacheWorkbench() {
   const [state, setState] = useState(() => initialState('cache'))
+  const current = useRef(state)
+  const requestButton = useRef<HTMLButtonElement>(null)
   const [saveMessage, setSaveMessage] = useState('')
   const [face, setFace] = useState<'focus' | 'discovery' | 'success'>('focus')
 
@@ -44,13 +46,27 @@ export function CacheWorkbench() {
     }
   }, [face, state])
 
-  const move = (action: 'edit' | 'expire' | 'request') => {
-    const next = changeState('cache', state, action)
-    const revealed = next.stored !== next.origin || next.stored !== state.stored
+  function move(action: 'edit' | 'expire' | 'request') {
+    const before = current.current
+    const next = changeState('cache', before, action)
+    const revealed = next.stored !== next.origin || next.stored !== before.stored
+    current.current = next
     setFace(action === 'request' && revealed ? 'discovery' : 'focus')
     setState(next)
     setSaveMessage('')
   }
+
+  useLayoutEffect(() => {
+    const button = requestButton.current
+    if (!button) return
+    button.dataset.homeRequestReady = 'true'
+    if (button.dataset.pendingRequest) {
+      delete button.dataset.pendingRequest
+      button.removeAttribute('aria-busy')
+      move('request')
+    }
+    return () => { delete button.dataset.homeRequestReady }
+  }, [])
 
   const save = () => {
     try {
@@ -89,6 +105,7 @@ export function CacheWorkbench() {
         <p className="sk-tag">개발하다 생긴 궁금증을 작은 실험으로</p>
         <h1 id="sk-title">업로드 한도를 올렸는데 왜 그대로일까?</h1>
         <p className="sk-dek">먼저 앱이 사용할 업로드 한도를 요청해 보세요. 서버 값을 올린 뒤 같은 요청을 다시 보내면 앱에 언제 반영되는지 볼 수 있어요.</p>
+        <a className="sk-find" href="/orbit#search">다른 질문이나 수업 찾기 →</a>
         <div className="sk-companion" aria-hidden="true">
           <img src={`/orbit/assets/loop-${face}.webp`} width="720" height="480" alt="" />
         </div>
@@ -103,7 +120,7 @@ export function CacheWorkbench() {
 
         <fieldset>
           <legend className="sr-only">실험 조작</legend>
-          <button className="sk-request" onClick={() => move('request')}>요청 보내기 <span aria-hidden="true">→</span></button>
+          <button className="sk-request" type="button" data-home-request ref={requestButton} suppressHydrationWarning onClick={() => move('request')}>요청 보내기 <span aria-hidden="true">→</span></button>
           <dl className="sk-readouts">
             <div>
               <dt>서버가 정한 한도</dt>
@@ -134,7 +151,8 @@ export function CacheWorkbench() {
           <div className="sk-actions">
             <button className="sk-save" onClick={save} disabled={state.result === 'idle'}><span aria-hidden="true">✦</span> 내 별에 담기</button>
             <button className="sk-reset" disabled={state.result === 'idle'} onClick={() => {
-              setState(initialState('cache'))
+              current.current = initialState('cache')
+              setState(current.current)
               setFace('focus')
               setSaveMessage('')
             }}>초기화</button>

@@ -2,6 +2,7 @@ import { notes } from './notes.js';
 import { topics, topicIds, questionFor, storageKey, initialState, changeState, readSavedStars, saveStar, removeTopicStars, searchProject, gitPointers } from './model.js';
 
 import { reviewChallenge } from './review.js';
+import { createSearch } from './search.js';
 
 export { topics } from './model.js';
 
@@ -21,33 +22,6 @@ const art = Object.fromEntries(
     (name) => [name, 'assets/' + name + '.webp'],
   ),
 );
-const normalize = (query) => query.normalize('NFKC').toLowerCase().trim()
-  .replace(/[?!.,·]/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ');
-const definitions = {
-  rag: /^(rag|검색 증강 생성)(가|은|는|이)? ?(뭐야|뭐에요|뭐예요|뭔가요|무엇인가요|어떻게 작동해요?|설명해 ?줘|알려 ?줘)$/,
-  cache: /^(캐시|캐싱)(가|은|는|이)? ?(뭐야|뭐에요|뭐예요|뭔가요|무엇인가요|왜 빨라요?|왜 빠른가요|설명해 ?줘|알려 ?줘)$/,
-  git: /^(git |깃 )?브랜치(가|은|는|이)? ?(뭐야|뭐에요|뭐예요|뭔가요|무엇인가요|어떻게 나뉘어요?|설명해 ?줘|알려 ?줘)$/,
-};
-const signals = {
-  rag: /\brag\b|검색\s*증강|retrieval/iu,
-  cache: /캐시|캐싱|\bcach(?:e|ing)\b/iu,
-  git: /\bgit\b|브랜치|\bbranch\b|\bfeature\b/iu,
-};
-
-function findQuestion(query) {
-  const text = normalize(query);
-  const matches = topicIds.filter((topic) => signals[topic].test(text));
-  if (matches.length > 1) return { candidates: matches };
-  for (const topic of topicIds) {
-    const question = topics[topic].questions.find(
-      (item) => [item.text, ...item.aliases].some((alias) => normalize(alias) === text),
-    );
-    if (question) return { topic, question: question.id };
-    if (definitions[topic].test(text)) return { topic, question: 'intro' };
-  }
-  return { candidates: matches };
-}
-
 let app;
 let announcement;
 const icons = {
@@ -78,6 +52,13 @@ let state;
 let previous;
 let face = 'focus';
 let draft = '';
+let searched = false;
+let searchCatalog = createSearch([]);
+let loadSearchCatalog;
+let catalogStatus = 'idle';
+let composing = false;
+let composingEnter = false;
+const resultKinds = { question: '질문·실험', experiment: '실험', reading: '읽을 자료', practice: '연습' };
 let evidenceOpen = false;
 let notice = '';
 let removal = null;
@@ -102,13 +83,16 @@ function header(page, answer = false) {
 function home() {
   return '<div class="hero dark">' + '<picture class="hero-picture"><source media="(max-width: 600px)" srcset="' + path(art.portrait) + '">' + picture('hero', 'scene-art hero-art') + '</picture>' + header('home') +
     '<main class="hero-content">' + title('오늘은 뭐가 궁금해요?') +
-    '<form data-js class="search" id="search" role="search"><label>' + glyph('search') +
-    '<span class="sr-only">기술 이름이나 질문</span><input type="search" name="question" aria-describedby="search-scope" placeholder="기술 이름이나 질문 검색" maxlength="180" autocomplete="off" value="' + escape(draft) + '" required></label>' +
+    '<form data-js class="search" id="lab-search" role="search"><label>' + glyph('search') +
+    '<span class="sr-only">기술 이름이나 질문</span><input id="search" type="search" enterkeyhint="search" aria-describedby="search-scope" placeholder="기술 이름이나 궁금한 점" maxlength="180" autocomplete="off" value="' + escape(draft) + '"></label>' +
     '<button aria-label="검색">' + glyph('arrow') + '</button></form>' +
-    '<p id="search-scope" class="search-scope">RAG, 캐시, Git 브랜치의 예시 질문 6개를 찾을 수 있어요. 답변은 미리 준비해 뒀어요.</p>' +
-    '<div id="search-results" class="search-results" hidden></div></main>' + wave + '</div>' +
+    '<p id="search-scope" class="search-scope">' + (root === '/' ?
+      '캐시, Git 브랜치, RAG의 예시 질문과 실험을 찾아요.' :
+      '별타래의 실험, 공개 수업, 연습을 찾아요. 웹 요청이나 Jira로 시작해 보세요.') +
+    '</p></main>' + wave + '</div>' +
+    '<section id="search-results" class="search-results" aria-labelledby="result-heading" hidden></section>' +
     '<section class="home-activities" aria-labelledby="activities"><div class="section-head"><h2 id="activities">바로 해보는 실험</h2>' +
-    '<a class="text-link" href="' + path('#map') + '">모든 개념 보기 ' + glyph('chevron') + '</a></div>' +
+    '<a class="text-link" href="#map">모든 개념 보기 ' + glyph('chevron') + '</a></div>' +
     '<div class="activity-grid">' + topicIds.map((topic) => {
       const item = topics[topic];
       return '<a class="activity" href="' + answerURL(topic, 'intro') + '">' + sprite(topic, 'activity-art') +
@@ -149,6 +133,7 @@ function render(focus = false) {
     if (link.dataset.section === active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
+  if (view.page === 'home' && searched) showResults();
   document.title = view.page === 'home' ? siteName : pageTitle(view.review ? '복습 · ' + heading : heading);
   if (focus) {
     scrollTo(0, 0);
@@ -186,21 +171,56 @@ function sync(focus = false) {
   render(focus && !changingStar);
   if (focus && changingStar) app.querySelector('.star-choice[aria-current]')?.focus({ preventScroll: true });
 }
-function search(query) {
-  const result = findQuestion(query);
-  if (result.topic) {
-    location.assign(answerURL(result.topic, result.question));
-    return;
-  }
-  const panel = document.querySelector('#search-results');
-  const options = result.candidates.length ? result.candidates : topicIds;
-  const message = result.candidates.length > 1 ? '관련 개념이 여러 개예요. 준비된 질문을 골라 보세요.'
-    : result.candidates.length ? '이 질문에 맞는 답은 아직 없어요. 관련 질문을 골라 보세요.'
-      : 'RAG, 캐시, Git 브랜치의 예시 질문을 골라 보세요.';
-  panel.innerHTML = '<p role="status">' + message + '</p>' + options.flatMap((id) =>
-    topics[id].questions.map((question) => '<a href="' + answerURL(id, question.id) + '">' + question.text + '</a>'),
-  ).join('');
+function paintSearch(focus = false) {
+  const { state, entries } = searchCatalog(draft);
+  const panel = app.querySelector('#search-results');
+  const refocus = panel.querySelector('h2') === document.activeElement;
+  const pending = catalogStatus === 'loading' && state !== 'prompt';
+  const failed = catalogStatus === 'failed' && state !== 'prompt';
+  const heading = pending ? '자료 목록을 불러오고 있어요' : state === 'prompt' ? '어떤 기술을 찾고 있나요?'
+    : state === 'empty' ? '맞는 자료를 찾지 못했어요' : '검색 결과';
+  const suggestions = root === '/' ? ['캐시', 'Git 브랜치', 'RAG'] : ['웹 요청', 'DB 연결', '캐시'];
+  const query = draft ? '<p class="search-query">검색어 <strong>' + escape(draft) + '</strong></p>' : '';
+  const examples = '<p>기술 이름이나 궁금한 동작을 입력해 보세요.</p><div class="search-examples">' +
+    suggestions.map(example => '<button type="button" data-search-example="' + escape(example) + '">' +
+      escape(example) + '</button>').join('') + '</div>';
+  const cards = '<ul class="search-list">' + entries.map(entry => {
+    const href = entry.path ?? answerURL(entry.topic, entry.question);
+    return '<li><a href="' + escape(href) + '"><span class="search-kind">' + resultKinds[entry.kind] +
+      (entry.collection ? ' · ' + escape(entry.collection) : '') + '</span><strong>' + escape(entry.title) + '</strong>' +
+      (entry.description ? '<span class="search-description">' + escape(entry.description) + '</span>' : '') +
+      '</a></li>';
+  }).join('') + '</ul>';
+  const questionLink = root === '/' ? '' : '<a href="/questions">CS 질문 목록에서 더 찾아보기 →</a>';
+  const retry = failed ? '<p>수업 목록을 열지 못했어요. 아래에는 실험실 질문만 표시돼요.</p>' +
+    '<div class="search-examples"><button type="button" data-search-retry>수업 목록 다시 열기</button></div>' : '';
+  panel.innerHTML = '<h2 id="result-heading" tabindex="-1">' + heading + '</h2>' + query +
+    (pending ? '' : retry + (entries.length ? cards : examples) + '<div class="search-next">' +
+    '<a href="#search" data-search-edit>검색어 바꾸기 ↑</a>' + questionLink + '</div>');
   panel.hidden = false;
+  if (focus || refocus) panel.querySelector('h2').focus({ preventScroll: !focus });
+}
+
+function showSearch(query) {
+  draft = query.trim();
+  searched = true;
+  history.replaceState({ ...history.state, labSearch: { draft, searched } }, '');
+  showResults(true);
+}
+
+function showResults(focus = false) {
+  if (root !== '/' && catalogStatus === 'idle' && searchCatalog(draft).state !== 'prompt') {
+    catalogStatus = 'loading';
+    loadSearchCatalog().then(catalog => {
+      searchCatalog = createSearch(catalog);
+      catalogStatus = 'ready';
+    }, () => {
+      catalogStatus = 'failed';
+    }).finally(() => {
+      if (searched && view.page === 'home') paintSearch();
+    });
+  }
+  paintSearch(focus);
 }
 
 function button(id, label, css = 'control', disabled = false, pressed) {
@@ -543,7 +563,14 @@ export function staticBody(prefix, topic, question) {
   return answer();
 }
 
-export function start() {
+function readSearchHistory() {
+  draft = history.state?.labSearch?.draft ?? '';
+  searched = Boolean(history.state?.labSearch?.searched);
+}
+
+export function start(loadCatalog) {
+  loadSearchCatalog = loadCatalog;
+  readSearchHistory();
   app = document.querySelector('#app');
   announcement = document.querySelector('#announcement');
   document.body.classList.add('ready');
@@ -553,10 +580,11 @@ export function start() {
       checkReview(event.target);
       return;
     }
-    if (event.target.id !== 'search') return;
+    if (event.target.id !== 'lab-search') return;
     event.preventDefault();
-    draft = event.target.elements.question.value.trim();
-    if (draft) search(draft);
+    const blocked = composing || composingEnter;
+    composingEnter = false;
+    if (!blocked) showSearch(event.target.querySelector('#search').value);
   });
   app.addEventListener('input', (event) => {
     if (event.target.form?.id === 'star-review') {
@@ -568,15 +596,40 @@ export function start() {
       }
       return;
     }
-    if (event.target.name !== 'question') return;
+    if (event.target.id !== 'search' || (searched && event.target.value.trim() === draft)) return;
     draft = event.target.value;
-    document.querySelector('#search-results').hidden = true;
+    searched = false;
+    app.querySelector('#search-results').hidden = true;
+    history.replaceState({ ...history.state, labSearch: null }, '');
+  });
+  app.addEventListener('compositionstart', (event) => {
+    if (event.target.id === 'search') composing = true;
+  });
+  app.addEventListener('compositionend', (event) => {
+    if (event.target.id === 'search') composing = false;
+  });
+  app.addEventListener('keydown', (event) => {
+    if (event.target.id === 'search' && event.key === 'Enter') {
+      composingEnter = composing || event.isComposing || event.keyCode === 229;
+      if (composingEnter) setTimeout(() => { composingEnter = false; }, 0);
+    }
+  });
+  app.addEventListener('focusout', (event) => {
+    if (event.target.id === 'search') {
+      composing = false;
+      composingEnter = false;
+    }
   });
   document.querySelector('.skip').addEventListener('click', (event) => {
     event.preventDefault();
     document.querySelector('#content').focus();
   });
-  addEventListener('hashchange', () => sync(true));
+  addEventListener('hashchange', () => {
+    readSearchHistory();
+    const targetingSearch = location.hash === '#search';
+    sync(!targetingSearch);
+    if (targetingSearch && view.page === 'home' && !searched) app.querySelector('#search').focus();
+  });
   addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     if (view.page === 'stars') render();
@@ -601,6 +654,19 @@ export function start() {
   });
 
   app.addEventListener('click', (event) => {
+    if (view.page === 'home') {
+      const example = event.target.closest('[data-search-example]');
+      if (example) {
+        app.querySelector('#search').value = example.dataset.searchExample;
+        showSearch(example.dataset.searchExample);
+      } else if (event.target.closest('[data-search-retry]')) {
+        location.reload();
+      } else if (event.target.closest('[data-search-edit]')) {
+        event.preventDefault();
+        app.querySelector('#search').focus();
+      }
+      return;
+    }
     if (view.review) {
       if (event.target.closest('[data-action="retry-review"]')) {
         sync(true);
@@ -635,4 +701,9 @@ export function start() {
   });
 
   sync();
+  if (view.page === 'home' && location.hash === '#search' && !searched) {
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) app.querySelector('#search')?.focus();
+    });
+  }
 }

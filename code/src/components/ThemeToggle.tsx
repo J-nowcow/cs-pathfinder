@@ -14,6 +14,6 @@ export function ThemeToggle() {
     () => document.documentElement.dataset.theme === 'dark',
     () => false,
   )
-  return <button type="button" data-site-theme className="ss-theme-button"
+  return <button type="button" data-site-theme suppressHydrationWarning className="ss-theme-button"
     aria-label={navigation.theme} title={navigation.theme} aria-pressed={dark} />
 }

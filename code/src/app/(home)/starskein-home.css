@@ -204,3 +204,14 @@
 }
 .sk-feedback a { display: inline-flex; align-items: center; min-height: 44px; margin-inline-end: 10px; }
 .sk-output .sk-request-route { display: block; color: var(--sk-accent); font-weight: 760; margin-block: 5px; }
+
+.sk-find {
+  color: #dfe5ff;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .9rem;
+  text-decoration: underline;
+  position: relative;
+  z-index: 1;
+}

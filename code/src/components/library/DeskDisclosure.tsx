@@ -10,6 +10,7 @@ export function DeskDisclosure({ label, className, children }: {
 }) {
   const root = useRef<HTMLDetailsElement>(null)
   const pathname = usePathname()
+  const previousPath = useRef(pathname)
 
   useEffect(() => {
     const close = (event: PointerEvent) => {
@@ -19,11 +20,13 @@ export function DeskDisclosure({ label, className, children }: {
     return () => document.removeEventListener('pointerdown', close)
   }, [])
   useEffect(() => {
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
     if (root.current) root.current.open = false
   }, [pathname])
 
   return (
-    <details className={className} ref={root} onKeyDown={event => {
+    <details className={className} ref={root} suppressHydrationWarning onKeyDown={event => {
       if (event.key !== 'Escape' || !root.current?.open) return
       root.current.open = false
       root.current.querySelector('summary')?.focus()

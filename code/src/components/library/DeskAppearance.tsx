@@ -3,29 +3,49 @@ import { useEffect, useRef, useState } from 'react'
 const KEY = 'pathfinder.library.appearance.v1'
 export function DeskAppearance() {
   const ref = useRef<HTMLSelectElement>(null)
-  const [mode, setMode] = useState<'light' | 'dark' | ''>('')
   const [message, setMessage] = useState('')
-  useEffect(() => {
-    try {
-      const value = JSON.parse(localStorage.getItem(KEY) ?? 'null')
-      if (
-        value?.version === 1 &&
-        (value.mode === 'light' || value.mode === 'dark')
-      ) {
-        setMode(value.mode)
-        ref.current
-          ?.closest<HTMLElement>('.study-desk')
-          ?.setAttribute('data-appearance', value.mode)
-      }
-    } catch {
-      /* The shelf defaults to light when preferences are unavailable. */
-    }
-  }, [])
-  function change(mode: 'light' | 'dark' | '') {
-    setMode(mode)
-    const desk = ref.current?.closest<HTMLElement>('.study-desk')
+  function apply(mode: 'light' | 'dark' | '') {
+    const select = ref.current
+    if (!select) return
+    select.value = mode
+    const desk = select.closest<HTMLElement>('.study-desk')
     if (mode) desk?.setAttribute('data-appearance', mode)
     else desk?.removeAttribute('data-appearance')
+  }
+
+  function read() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null')
+      return saved?.version === 1 && (saved.mode === 'light' || saved.mode === 'dark')
+        ? saved.mode as 'light' | 'dark' : ''
+    } catch {
+      return ''
+    }
+  }
+
+  useEffect(() => {
+    const selected = ref.current?.value
+    if (selected === 'light' || selected === 'dark') change(selected)
+    else apply(read())
+    function sync(event: StorageEvent) {
+      if (event.key === KEY || event.key === null) {
+        apply(read())
+        setMessage('')
+      }
+    }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) apply(read())
+    }
+    window.addEventListener('storage', sync)
+    window.addEventListener('pageshow', restore)
+    return () => {
+      window.removeEventListener('storage', sync)
+      window.removeEventListener('pageshow', restore)
+    }
+  }, [])
+
+  function change(mode: 'light' | 'dark' | '') {
+    apply(mode)
     try {
       if (mode) localStorage.setItem(KEY, JSON.stringify({ version: 1, mode }))
       else localStorage.removeItem(KEY)
@@ -37,7 +57,7 @@ export function DeskAppearance() {
   return (
     <div className="desk-appearance">
       <label htmlFor="desk-appearance">자료 화면 배경</label>
-      <select ref={ref} id="desk-appearance" aria-describedby="desk-appearance-scope" value={mode} onChange={event => {
+      <select ref={ref} id="desk-appearance" aria-describedby="desk-appearance-scope" defaultValue="" onChange={event => {
         const selected = event.target.value
         change(selected === 'light' || selected === 'dark' ? selected : '')
       }}>

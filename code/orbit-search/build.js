@@ -1,11 +1,13 @@
 import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { gzipSync } from 'node:zlib';
 import { pageTitle, questionPath, siteName, staticBody, topics } from './src/app.js';
 import navigation from '../site-navigation.json' with { type: 'json' };
 import origins from '../site-origins.json' with { type: 'json' };
 import publicRoutes from './routes.json' with { type: 'json' };
 import { notes } from './src/notes.js';
+import { publicSearchCatalog } from './catalog.js';
 
 const { values } = parseArgs({
   options: { out: { type: 'string' }, 'canonical-origin': { type: 'string' }, index: { type: 'boolean' }, service: { type: 'boolean' } },
@@ -31,7 +33,8 @@ if (service) await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 if ((await readdir(output)).length) throw new Error('Output directory must be empty.');
 
-const homeDescription = 'RAG, HTTP 캐시, Git 브랜치의 예시 질문 6개를 읽고 로그인 없이 실험 3개를 해 보세요.';
+const homeDescription = service ? '궁금한 기술을 검색해 별타래의 실험, 공개 수업과 연습 자료를 찾아보세요.'
+  : 'RAG, HTTP 캐시, Git 브랜치의 예시 질문 6개를 읽고 로그인 없이 실험 3개를 해 보세요.';
 const escape = (value) => String(value).replace(/[&<>"']/g, (symbol) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[symbol]);
 const safeJson = (object) => JSON.stringify(object).replaceAll('<', '\\u003c');
@@ -45,7 +48,7 @@ function serviceHeader(active) {
     navigation.links.map(({ id, href, label }) =>
       '<a href="' + escape(href) + '" data-section="' + escape(id) + '"' +
       (id === active ? ' aria-current="location"' : '') + '>' + escape(label) + '</a>',
-    ).join('') + '</nav><div class="ss-tools"><button data-js data-site-theme data-static-theme type="button" class="ss-theme-button" aria-label="' +
+    ).join('') + '</nav><div class="ss-tools"><button data-js data-site-theme type="button" class="ss-theme-button" aria-label="' +
     escape(navigation.theme) + '" title="' + escape(navigation.theme) + '" aria-pressed="false"></button></div></div></header>';
 }
 const image = origin && new URL(root + 'assets/share.jpg', origin).href;
@@ -172,6 +175,11 @@ if (!service) {
 
 await cp(new URL('./assets/', import.meta.url), join(output, 'assets'), { recursive: true });
 await cp(new URL('./LICENSE.txt', import.meta.url), join(output, 'LICENSE.txt'));
-for (const name of ['app.js', 'entry.js', 'model.js', 'notes.js', 'review.js', 'style.css']) {
+for (const name of ['app.js', 'entry.js', 'model.js', 'notes.js', 'review.js', 'search.js', 'style.css']) {
   await cp(new URL('./src/' + name, import.meta.url), join(output, name));
 }
+
+const catalog = service ? publicSearchCatalog() : [];
+const searchModule = 'export default ' + safeJson(catalog) + ';\n';
+if (gzipSync(searchModule).byteLength > 8_192) throw new Error('Keep the compressed public search catalog under 8 KiB.');
+await writeFile(join(output, 'catalog.js'), searchModule);

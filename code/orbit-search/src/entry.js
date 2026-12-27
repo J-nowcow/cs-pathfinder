@@ -1,3 +1,3 @@
 import { start } from './app.js';
 
-start();
+start(() => import('./catalog.js').then(module => module.default));

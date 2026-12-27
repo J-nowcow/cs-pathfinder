@@ -21,7 +21,7 @@
       meta.content = color
       meta.removeAttribute('media')
     }
-    for (const button of document.querySelectorAll('[data-static-theme]')) {
+    for (const button of document.querySelectorAll('[data-site-theme]')) {
       button.setAttribute('aria-pressed', String(theme === 'dark'))
     }
     window.dispatchEvent(new Event('starskein:theme'))

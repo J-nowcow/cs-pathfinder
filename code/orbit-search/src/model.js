@@ -13,7 +13,7 @@ export const topics = {
     source: 'MDN · HTTP 캐싱',
     url: 'https://developer.mozilla.org/ko/docs/Web/HTTP/Guides/Caching',
     questions: [
-      { id: 'intro', text: '캐시는 왜 빨라?', aliases: ['캐시', '캐싱', 'http 캐시', 'cache', 'caching', 'http cache', 'what is cache', '캐시가 뭐야', '캐시가 왜 빨라', '캐시는 왜 빠른가요', '캐시란', '캐시가 뭔가요', 'why is caching fast'] },
+      { id: 'intro', text: '캐시는 왜 빨라?', aliases: ['캐시', '캐싱', 'http 캐시', 'cache', 'caching', 'http cache', 'what is cache', '캐시가 뭐야', '캐시가 왜 빨라', '캐시는 왜 빠른가요', '캐시는 왜 빨라요', '캐시란', '캐시가 뭔가요', 'why is caching fast'] },
       { id: 'expiry', text: '원본이 바뀌었는데 왜 옛 값이 보여?', aliases: ['캐시 만료', '캐시 옛 값', '캐시 원본 수정', 'cache expiry', 'cache expiration', '캐시 때문에 이전 값이 보이는 이유'] },
     ],
   },
@@ -22,8 +22,8 @@ export const topics = {
     source: 'Pro Git · 브랜치란 무엇인가',
     url: 'https://git-scm.com/book/ko/v2/Git-브랜치-브랜치란-무엇인가',
     questions: [
-      { id: 'intro', text: 'Git 브랜치는 어떻게 나뉘어?', aliases: ['git', 'git 브랜치', '브랜치', 'git branch', 'branch', 'what is a git branch', '깃 브랜치', '깃 브랜치란', 'git 브랜치가 뭐야', '브랜치는 어떻게 나뉘어', '브랜치란', 'git 브랜치란'] },
-      { id: 'main', text: 'feature에서 커밋하면 main도 움직여?', aliases: ['feature 커밋 main', 'git main 이동', 'git head', 'feature에서 커밋하면 main도 바뀌어', 'does committing to feature move main'] },
+      { id: 'intro', text: 'Git 브랜치는 어떻게 나뉘어?', aliases: ['git', 'git 브랜치', '브랜치', 'git branch', 'branch', 'what is a git branch', '깃', '깃 브랜치', '깃 브랜치란', 'git 브랜치가 뭐야', '브랜치는 어떻게 나뉘어', '브랜치란', 'git 브랜치란'] },
+      { id: 'main', text: 'feature에서 커밋하면 main도 움직여?', aliases: ['feature 커밋 main', 'git main 이동', 'git head', 'git commit', 'feature commit main', 'feature에서 커밋하면 main도 바뀌어', 'does committing to feature move main'] },
     ],
   },
 };
