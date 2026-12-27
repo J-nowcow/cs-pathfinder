@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { installBrowserLocks } from '../helpers/browser-locks'
 import { AnswerPractice } from '@/components/AnswerPractice'
@@ -130,6 +130,39 @@ describe('면접 답변 연습', () => {
     await user.click(screen.getByRole('button', { name: '내 입력으로 다시 저장하기' }))
     await waitFor(() => expect(readAnswerPractice().drafts.q1.text).toBe('새로고침 전 입력'))
     await waitFor(() => expect(window.sessionStorage.getItem('csqt.answer-practice.pending:q1')).toBeNull())
+  })
+
+  it('keeps composing input out of confirmed storage and drops a cancelled composition', async () => {
+    await saveAnswerDraft('q1', '기존 답', {})
+    const user = userEvent.setup()
+    render(<AnswerPractice nodeId="q1" modelAnswer="모범답안" />)
+    await user.click(screen.getByText('내 답변 적어보기'))
+    const editor = screen.getByRole('textbox')
+    const key = 'csqt.answer-practice.pending:q1'
+    fireEvent.compositionStart(editor)
+    fireEvent.change(editor, { target: { value: '기존 답한' } })
+    expect(JSON.parse(sessionStorage.getItem(key)!).text).toBe('기존 답한')
+    expect(readAnswerPractice().drafts.q1.text).toBe('기존 답')
+
+    fireEvent.compositionEnd(editor, { target: { value: '기존 답' }, data: '' })
+    expect(sessionStorage.getItem(key)).toBeNull()
+    expect(readAnswerPractice().drafts.q1.text).toBe('기존 답')
+  })
+
+  it('discards a composing buffer after the saved draft was deleted elsewhere', async () => {
+    await saveAnswerDraft('q1', '기존 답', {})
+    const state = readAnswerPractice()
+    sessionStorage.setItem('csqt.answer-practice.pending:q1', JSON.stringify({
+      id: 'fixture', text: '기존 답한', compositionBase: draftBase(state, 'q1'),
+    }))
+    await saveAnswerDraft('q1', '', draftBase(state, 'q1'))
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: 'reload' } as PerformanceNavigationTiming])
+
+    const user = userEvent.setup()
+    render(<AnswerPractice nodeId="q1" modelAnswer="모범답안" />)
+    await user.click(screen.getByText('내 답변 적어보기'))
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('')
+    expect(sessionStorage.getItem('csqt.answer-practice.pending:q1')).toBeNull()
   })
 
   it('설정을 켜면 다음 질문의 답변칸도 펼친다', async () => {

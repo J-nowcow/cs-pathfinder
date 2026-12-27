@@ -16,9 +16,9 @@ export function AnswerPractice({ nodeId, modelAnswer }: { nodeId: string; modelA
 
 function AnswerEditor({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: string }) {
   const {
-    state, open, setOpen, text, textarea, saveStatus, reviewStatus: reviewSaveStatus,
+    state, open, setOpen, text, textarea, saveStatus, reviewStatus: reviewSaveStatus, isComposing,
     editText, review, resolveConflict, retryDraft, onBlur, startComposition,
-    finishComposition, changeOpenPreference,
+    finishComposition, discardDraft, changeOpenPreference,
   } = useAnswerPractice(nodeId)
   const reviewStatus = state.reviews[nodeId]?.status
   const nextReviewOn = state.reviews[nodeId]?.nextReviewOn
@@ -60,7 +60,7 @@ function AnswerEditor({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: st
             className="mt-2 w-full resize-y rounded-lg border border-line bg-surface px-3 py-3 text-[15px] leading-[1.65] outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/20"
             placeholder="결론 → 이유 → 예시 순으로 적어 보세요."
           />
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-[12px] text-faint">
+          <div className="mt-2 space-y-1 text-[12px] text-faint">
             <label className="inline-flex min-h-11 cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
@@ -69,9 +69,9 @@ function AnswerEditor({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: st
               />
               다음 질문에서도 답변칸 펼치기
             </label>
-            <span className="ml-auto flex min-h-11 items-center gap-3">
-              <span id={`answer-save-${nodeId}`} aria-live="polite">
-                {saveStatus === 'saved'
+            <span className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+              <span id={`answer-save-${nodeId}`} aria-live="polite" className="min-h-11 py-3">
+                {isComposing ? '글자를 조합하는 중이에요.' : saveStatus === 'saved'
                   ? `이 브라우저에 자동 저장 · ${text.length.toLocaleString('ko-KR')}자`
                   : saveStatus === 'saving'
                     ? '저장 중…'
@@ -81,11 +81,11 @@ function AnswerEditor({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: st
                         : saveStatus === 'recovered' ? '이 탭에서 저장하지 못한 입력을 불러왔어요.'
                           : '저장하지 못했어요.'}
               </span>
-              {text && (
+              {text && saveStatus !== 'conflict' && saveStatus !== 'recovered' && (
                 <button
                   type="button"
-                  onClick={() => editText('', false)}
-                  className="rounded-sm text-faint hover:text-warn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  onClick={discardDraft}
+                  className="min-h-11 whitespace-nowrap rounded-sm text-faint hover:text-warn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   초안 지우기
                 </button>
