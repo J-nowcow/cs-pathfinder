@@ -87,7 +87,7 @@ function header(page, answer = false) {
 }
 
 const connectedExperiments = [
-  ['/learn/web-request', '서버는 언제 DB에 물어볼까?', '조회 요청을 보내고 서버가 DB 연결을 빌렸다 돌려주는 순간을 봐요.'],
+  ['/learn/web-request', '서버는 언제 DB에 물어볼까?', '조회 요청을 보내고 서버가 언제 DB 연결을 빌리고 돌려주는지 확인해요.'],
   ['/learn/db-connections', '연결이 있어도 왜 기다릴까?', '연결 수를 바꿔 연결이 모자란 경우와 같은 행이 잠긴 경우를 비교해요.'],
   ['/learn/engineer/concurrency', '어떤 순서에서 서로 기다릴까?', '두 작업의 잠금 순서를 바꿔 한쪽만 기다릴 때와 서로 기다릴 때를 비교해요.'],
 ];
