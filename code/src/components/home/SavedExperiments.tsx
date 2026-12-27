@@ -52,14 +52,14 @@ export function SavedExperiments({ progress = false }: { progress?: boolean }) {
           <p>아직 담은 별이 없어요. <a href={progress ? '/#experiment' : '#experiment'}>실험에서 조건을 바꿔 첫 별을 담아 보세요.</a></p>
         )}
         <a className="sk-all-stars" href="/orbit/private#stars">{latest ? '다른 별 고르기' : '내 별자리 열기'} →</a>
-        <SavedDbExperiment />
       </div>
+      <SavedDbExperiment className="sk-saved-db" />
       {newOrigin && <details className="sk-legacy-note">
-        <summary>이전 주소에서 공부한 기록 열기</summary>
-        <p>별과 학습 기록은 저장할 때 쓴 브라우저에서 이전 주소를 열면 찾을 수 있어요.</p>
-        <a href={`${PREVIOUS_SITE_ORIGIN}/orbit/private#stars`} rel="noreferrer">이전 주소의 내 별자리</a>
-        <a href={`${PREVIOUS_SITE_ORIGIN}/learn/library`} rel="noreferrer">이전 주소의 내 서재</a>
-        <a href={`${PREVIOUS_SITE_ORIGIN}/learn/progress`} rel="noreferrer">이전 주소의 복습·기록</a>
+        <summary>이전 주소에서 저장한 기록 찾기</summary>
+        <p>저장할 때 쓴 브라우저로 아래 링크를 열어 보세요.</p>
+        <a href={`${PREVIOUS_SITE_ORIGIN}/orbit/private#stars`} rel="noreferrer">캐시·Git·RAG 별 복습</a>
+        <a href={`${PREVIOUS_SITE_ORIGIN}/learn/library`} rel="noreferrer">읽던 자료와 연습 답안</a>
+        <a href={`${PREVIOUS_SITE_ORIGIN}/learn/progress`} rel="noreferrer">DB 연결 보충 실험과 복습 기록</a>
         <a href={`${PREVIOUS_SITE_ORIGIN}/me#account`} rel="noreferrer">기존 계정과 CS 기록</a>
       </details>}
     </section>

@@ -24,3 +24,5 @@
 .sk-saved .sk-legacy-note { border-top: 1px solid var(--sk-border, var(--line)); padding: 8px clamp(15px, 2.5vw, 24px); font-size: 14px; }
 .sk-legacy-note summary { display: list-item; min-height: 44px; padding-block: 10px; cursor: pointer; font-weight: 720; }
 .sk-legacy-note a { display: inline-flex; align-items: center; margin-inline-end: 14px; min-height: 44px; }
+
+.sk-saved .sk-saved-db { border-top: 1px solid var(--sk-border, var(--line)); padding: 5px clamp(15px, 2.5vw, 24px); }

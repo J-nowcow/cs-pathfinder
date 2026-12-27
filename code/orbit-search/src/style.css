@@ -48,10 +48,16 @@ button:disabled { opacity: .55; }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .section-head h2 { font-size: clamp(28px, 3.05vw, 52px); font-weight: 800; }
 .text-link { color: var(--accent-dark); display: inline-flex; align-items: center; gap: .35em; font-weight: 760; min-height: 44px; }
-.section-head .text-link { font-size: clamp(16px, 1.65vw, 27px); white-space: nowrap; }
-.activity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(17px, 2.1vw, 39px); }
+.section-head .text-link { font-size: clamp(14px, 1.28vw, 21px); line-height: 1.35; word-break: keep-all; }
+.activity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: clamp(17px, 2.1vw, 39px) 0 0; padding: 0; list-style: none; }
+.activity-grid > li { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.activity-grid > li + li { border-left: 1px solid var(--line); }
+.activity-next { display: flex; align-items: center; align-self: center; gap: .3em; margin-top: auto;
+  min-height: 44px; padding: .3em .65em; color: var(--accent-dark); font-size: clamp(.9rem, 1.22vw, 1.15rem);
+  line-height: 1.35; font-weight: 620; word-break: keep-all; overflow-wrap: anywhere; }
+.activity-next:hover { text-decoration: underline; text-underline-offset: .16em; }
+.activity-next .glyph { flex: none; }
 .activity { min-width: 0; text-align: center; display: grid; justify-items: center; align-content: start; padding: 0 8px 12px; }
-.activity + .activity { border-left: 1px solid var(--line); }
 .activity:hover .activity-arrow { transform: translateX(4px); }
 .activity-title { display: block; font-size: clamp(22px, 2.34vw, 41px); font-weight: 780; line-height: 1.12; letter-spacing: -.04em; text-wrap: balance; }
 .activity p { margin-top: clamp(8px, 1vw, 16px); font-size: clamp(16px, 1.55vw, 26px); font-weight: 570; color: var(--muted); line-height: 1.32; word-break: keep-all; }
@@ -79,10 +85,11 @@ button:disabled { opacity: .55; }
   .search button { border-radius: 7px; width: clamp(44px, 11vw, 60px); min-height: 41px; }
   .home-activities { padding-top: clamp(15px, 4vw, 31px); }
   .section-head h2 { font-size: clamp(21px, 6vw, 37px); }
-  .section-head .text-link { font-size: clamp(13px, 3.65vw, 22px); }
+  .section-head .text-link { font-size: clamp(13px, 3.35vw, 20px); }
   .activity-grid { grid-template-columns: 1fr; margin-top: 3px; }
   .activity { text-align: left; grid-template-columns: clamp(72px, 23.4vw, 150px) minmax(0,1fr) 20px; align-items: center; justify-items: start; padding: 0; min-height: clamp(88px, 24.5vw, 166px); column-gap: clamp(8px, 2vw, 18px); }
-  .activity + .activity { border-left: 0; border-top: 1px solid var(--line); }
+  .activity-grid > li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .activity-next { align-self: stretch; padding-inline: calc(clamp(72px, 23.4vw, 150px) + 6px) .2em; }
   .activity-title { font-size: clamp(16px, 4.75vw, 30px); text-wrap: initial; letter-spacing: -.045em; }
   .activity p { font-size: clamp(13px, 3.65vw, 23px); margin-top: 5px; }
   .activity-arrow { margin-left: 0; justify-self: end; font-size: 19px; }
@@ -326,18 +333,13 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
   .activity { min-height: 120px; grid-template-columns: 125px minmax(0,1fr) 20px; }
 }
 
-.question-index { max-width: 1440px; margin: 0 auto; padding: 12px var(--gutter) 48px; }
-.question-index ul { display: flex; flex-wrap: wrap; gap: 8px 30px; padding-left: 20px; }
-.question-index a, .answer-notes a { color: var(--accent-dark); text-decoration: underline; text-underline-offset: .2em; }
-.question-index a { display: inline-flex; align-items: center; min-height: 44px; }
+.answer-notes a { color: var(--accent-dark); text-decoration: underline; text-underline-offset: .2em; }
 .answer-notes { margin: 1.6rem 0; max-width: 72ch; }
 .answer-notes p { line-height: 1.65; margin: .65em 0; }
 .answer-notes h2 { margin-bottom: .6em; }
 .static-only { margin-top: 1rem; }
 .ready .static-only, body:not(.ready) [data-js] { display: none; }
 .nav button { appearance: none; background: none; border: none; font: inherit; color: inherit; cursor: pointer; min-height: 44px; padding: 0; }
-
-.site-storage-note { margin: 0 auto; max-width: 80rem; padding: 0 var(--gutter) 1.25rem; color: var(--muted); }
 
 @media (min-width: 761px) {
   .ss-header + #app .hero-content { padding-top: clamp(32px, 5vw, 88px); }
@@ -503,29 +505,28 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
 .search-next a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: underline; }
 
 .connected-activities {
-  margin-top: clamp(18px, 4vw, 46px);
-  padding: clamp(14px, 2vw, 24px);
-  border: 1px solid var(--line, #929bb36b);
-  border-radius: 18px;
+  margin-top: clamp(22px, 4vw, 52px);
+  padding-top: clamp(16px, 2.5vw, 30px);
+  border-top: 1px solid var(--line);
 }
-.connected-activities h3 { margin: 0 0 .5rem; font-size: clamp(1.1rem, 2.2vw, 1.55rem); }
-.connected-activities ul {
+.connected-activities h3 { margin: 0 0 .5rem; font-size: clamp(1.2rem, 2.2vw, 1.65rem); }
+.connected-activities ol {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: .75rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .8rem 2rem;
   margin: 0;
   padding: 0;
-  list-style: none;
+  list-style-position: inside;
 }
+.connected-activities li::marker { color: var(--muted); font-weight: 600; }
 .connected-activities a {
   display: inline-flex;
   align-items: center;
-  gap: .45rem;
+  gap: .35rem;
   min-height: 44px;
-  color: var(--accent);
+  color: var(--accent-dark);
   font-weight: 740;
-  text-decoration: underline;
-  text-underline-offset: .2em;
 }
+.connected-activities a:hover { text-decoration: underline; text-underline-offset: .16em; }
 .connected-activities a .glyph { width: 1em; height: 1em; flex: none; }
 .connected-activities p { margin: 0; color: var(--muted); line-height: 1.45; }

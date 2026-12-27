@@ -39,7 +39,7 @@ export default function HomePage() {
         <section className="sk-section" id="questions" tabIndex={-1} aria-labelledby="sk-questions">
           <div className="sk-section-head">
             <h2 id="sk-questions">다른 질문도 직접 풀어보기</h2>
-            <a href="/orbit#map">예시 질문 모두 보기 →</a>
+            <a href="/orbit">실험실에서 질문 더 보기 →</a>
           </div>
           <ul className="sk-experiments">
             {experiments.map(({ mark, color, title, label, href }) => (
@@ -56,7 +56,7 @@ export default function HomePage() {
             <section>
               <h3>읽고 연결하기</h3>
               <ul>
-                <li><a href="/orbit#map">실험 개념 지도</a><p>세 실험에서 주제별로 이어 읽을 질문을 찾아요.</p></li>
+                <li><a href="/orbit#map">세 실험의 개념 지도</a><p>세 실험에서 주제별로 이어 읽을 질문을 찾아요.</p></li>
                 <li><a href="/map">CS 질문 지도</a><p>개념에 연결된 면접 질문과 꼬리질문을 살펴봐요.</p></li>
                 <li><a href="/questions">CS 질문 찾기</a><p>전체 질문과 트랙에서 공부할 주제를 찾아요.</p></li>
                 <li><a href="/glossary">CS 용어 사전</a><p>해설에서 만난 낯선 용어를 찾아요.</p></li>

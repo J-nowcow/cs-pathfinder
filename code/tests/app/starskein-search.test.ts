@@ -3,10 +3,31 @@ import learningPages from '../../data/learning-search.json'
 import { describe, expect, it } from 'vitest'
 import { publicSearchCatalog } from '../../orbit-search/catalog.js'
 import { createSearch } from '../../orbit-search/src/search.js'
+import { questionPath, staticBody, topics } from '../../orbit-search/src/app.js'
 
 const catalog = publicSearchCatalog()
 const search = createSearch(catalog)
 const locations = (query: string) => search(query).entries.map(result => result.path ?? result.topic + '/' + result.question)
+
+describe('public lab menu', () => {
+  it('links to every public question once from the menu with the follow-up beside its experiment', () => {
+    const html = staticBody('/orbit/')
+    const groups = [...html.matchAll(/<li><a class="activity" href="([^"]+)"[\s\S]*?<a class="activity-next" href="([^"]+)"/g)]
+    expect(groups.map(([, first, next]) => [first, next])).toEqual(
+      Object.entries(topics).map(([topic, { questions }]) =>
+        questions.map(({ id }) => '/orbit/' + questionPath(topic, id).replace(/\/$/, '')),
+      ),
+    )
+    for (const [, first, next] of groups) {
+      expect(html.split(`href="${first}"`)).toHaveLength(2)
+      expect(html.split(`href="${next}"`)).toHaveLength(2)
+    }
+    expect(html).toContain('href="#map"')
+    expect([...html.matchAll(/href="(\/learn\/[^"]+)"/g)].map(([, href]) => href)).toEqual([
+      '/learn/web-request', '/learn/db-connections', '/learn/engineer/concurrency',
+    ])
+  })
+})
 
 describe('public learning search', () => {
   it.each([

@@ -87,16 +87,16 @@ function header(page, answer = false) {
 }
 
 const connectedExperiments = [
-  ['/learn/web-request', '웹 요청 따라가기', '조회 요청을 보내고 서버가 DB에서 값을 읽어 오는 과정을 봐요.'],
-  ['/learn/db-connections', 'DB 연결과 잠금 비교하기', '풀의 연결 수를 바꿔 요청이 어디서 기다리는지 비교해요. 보충 실험 조건은 이 브라우저에서 다시 열 수 있어요.'],
-  ['/learn/engineer/concurrency', '동시성 그림에서 순서 바꾸기', '두 작업의 잠금 순서를 바꿔 서로를 기다리는 경우를 찾아봐요.'],
+  ['/learn/web-request', '서버는 언제 DB에 물어볼까?', '조회 요청을 보내고 서버가 DB 연결을 빌렸다 돌려주는 순간을 봐요.'],
+  ['/learn/db-connections', '연결이 있어도 왜 기다릴까?', '연결 수를 바꿔 연결이 모자란 경우와 같은 행이 잠긴 경우를 비교해요.'],
+  ['/learn/engineer/concurrency', '어떤 순서에서 서로 기다릴까?', '두 작업의 잠금 순서를 바꿔 한쪽만 기다릴 때와 서로 기다릴 때를 비교해요.'],
 ];
 
 function connectedActivityList() {
   return '<section class="connected-activities" aria-labelledby="connected-activities-title">' +
-    '<h3 id="connected-activities-title">웹 요청에서 DB 대기까지</h3><ul>' +
+    '<h3 id="connected-activities-title">요청을 보낸 뒤 어디서 기다릴까?</h3><ol>' +
     connectedExperiments.map(([href, label, description]) => '<li><a href="' + href + '">' +
-      label + ' ' + glyph('arrow') + '</a><p>' + description + '</p></li>').join('') + '</ul></section>';
+      label + ' ' + glyph('arrow') + '</a><p>' + description + '</p></li>').join('') + '</ol></section>';
 }
 
 function home() {
@@ -110,20 +110,16 @@ function home() {
       '별타래의 실험, 공개 수업, 연습을 찾아요. 웹 요청이나 Jira로 시작해 보세요.') +
     '</p></main>' + wave + '</div>' +
     '<section id="search-results" class="search-results" aria-labelledby="result-heading" hidden></section>' +
-    '<section class="home-activities" aria-labelledby="activities"><div class="section-head"><h2 id="activities">바로 해보는 실험</h2>' +
-    '<a class="text-link" href="#map">모든 개념 보기 ' + glyph('chevron') + '</a></div>' +
-    '<div class="activity-grid">' + topicIds.map((topic) => {
-      const item = topics[topic];
-      return '<a class="activity" href="' + answerURL(topic, 'intro') + '">' + sprite(topic, 'activity-art') +
-        '<div class="activity-copy"><strong class="activity-title">' + item.questions[0].text +
-        '<span class="activity-arrow desktop-arrow">' + glyph('arrow') + '</span></strong><p>' + item.description + '</p></div>' +
-        '<span class="activity-arrow mobile-arrow">' + glyph('arrow') + '</span></a>';
-    }).join('') + '</div>' + (root === '/orbit/' ? connectedActivityList() : '') + '</section>' +
-    (root === '/' ? '' : '<p class="site-storage-note">다른 주소에 저장한 조건은 저장할 때 쓴 브라우저에서 그 주소를 다시 열면 내 별자리에서 확인할 수 있어요. 실험 조건은 주소마다 따로 저장돼요.</p>') +
-    '<section class="question-index" id="map" aria-labelledby="question-index"><h2 id="question-index">예시 질문</h2><ul>' +
-    topicIds.flatMap((topic) => topics[topic].questions.map((question) =>
-      '<li><a href="' + answerURL(topic, question.id) + '">' + escape(question.text) + '</a></li>',
-    )).join('') + '</ul></section>';
+    '<section class="home-activities" id="map" aria-labelledby="activities"><div class="section-head"><h2 id="activities">바로 해보는 실험</h2>' +
+    '<a class="text-link" href="#map">세 실험의 개념 지도 ' + glyph('chevron') + '</a></div>' +
+    '<ul class="activity-grid">' + topicIds.map((topic) => {
+      const { description, questions: [intro, followUp] } = topics[topic];
+      return '<li><a class="activity" href="' + answerURL(topic, intro.id) + '">' + sprite(topic, 'activity-art') +
+        '<div class="activity-copy"><strong class="activity-title">' + escape(intro.text) +
+        '<span class="activity-arrow desktop-arrow">' + glyph('arrow') + '</span></strong><p>' + description + '</p></div>' +
+        '<span class="activity-arrow mobile-arrow">' + glyph('arrow') + '</span></a>' +
+        '<a class="activity-next" href="' + answerURL(topic, followUp.id) + '">' + glyph('chevron') + escape(followUp.text) + '</a></li>';
+    }).join('') + '</ul>' + (root === '/orbit/' ? connectedActivityList() : '') + '</section>';
 }
 
 function route() {
@@ -499,7 +495,7 @@ function charts() {
   const storage = mine ? readStars() : { entries: [], available: true };
   const ids = mine ? topicIds.filter((topic) => storage.entries.some((entry) => entry.topic === topic)) : topicIds;
   const selected = ids.includes(view.topic) ? view.topic : ids[0];
-  const subtitle = mine ? glyph('lock') + ' 이 브라우저에만 저장돼요' : '개념을 골라 어떤 원리로 이어지는지 살펴보세요.';
+  const subtitle = mine ? glyph('lock') + ' 이 브라우저에만 저장돼요' : '캐시, Git 브랜치, RAG에서 서로 이어지는 질문을 살펴보세요.';
   return '<div class="chart dark ' + (mine ? 'personal' : 'public-map') + '">' + picture('sky', 'scene-art chart-sky') + header(view.page) +
     '<main class="chart-content' + (selected ? '' : ' empty-chart') + '"><div class="chart-left">' + title(nav[view.page]) +
     '<p class="chart-subtitle">' + subtitle + '</p>' +
