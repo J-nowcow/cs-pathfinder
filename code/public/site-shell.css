@@ -81,8 +81,8 @@ body:has(.study-desk[data-appearance='dark']) .ss-header {
 .ss-skip:focus { transform: none; }
 @media (max-width: 700px) {
   .ss-header-inner { padding-inline: 12px; gap: 0 8px; grid-template-columns: minmax(0,1fr) auto; }
-  .ss-brand { grid-row: 1; }
-  .ss-nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; }
+  .ss-brand { grid-row: 1; white-space: normal; overflow-wrap: anywhere; }
+  .ss-nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; flex-wrap: wrap; }
   .ss-nav a { padding-inline: 9px; }
   .ss-tools { grid-row: 1; grid-column: 2; }
 }
