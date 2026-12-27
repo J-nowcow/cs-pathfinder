@@ -43,6 +43,10 @@
   line-height: 1.9;
 }
 
+.certificate-lesson .pmp-practice textarea {
+  max-inline-size: 100%;
+}
+
 .study-desk .study-content .certificate-lesson :is(th, td) {
   font-size: var(--study-size);
 }
