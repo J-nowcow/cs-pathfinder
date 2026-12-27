@@ -18,7 +18,7 @@ export const studyNavigationGroups = [
     { href: '/learn/web-request', label: '웹 요청에서 DB 조회까지', detail: 'HTTP 요청·앱 코드·두 연결의 재사용' },
     { href: '/learn/db-connections', label: 'DB 연결·잠금·대기', detail: '연결 재사용·트랜잭션·대기 직접 보기' },
     { href: '/questions', label: 'CS 질문·해설' },
-    { href: '/map', label: '개념 지도' },
+    { href: '/map', label: 'CS 질문 지도' },
     { href: '/glossary', label: 'CS 용어 사전' },
     { href: '/cs', label: '오늘의 CS 질문' },
     { href: '/me', label: 'CS 학습 기록' },
@@ -54,7 +54,7 @@ export function StudyNavigation({ section }: { section: string }) {
         event.preventDefault()
       }
     }}>
-      <Link href="/" prefetch={false} aria-current={pathname === '/' ? 'page' : undefined}>메인</Link>
+      <Link href="/" prefetch={false} aria-current={pathname === '/' ? 'page' : undefined}>홈</Link>
       {studyNavigationGroups.map(group => (
         <details key={group.label} name="desk-study-navigation" className="desk-nav-group" data-active={group.sections.includes(section)}>
           <summary>{group.label}<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></summary>

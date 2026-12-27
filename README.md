@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/license-MIT-8a8f98?style=flat-square" alt="MIT 라이선스" />
 </p>
 
-**[별타래 열기](https://cs-pathfinder.vercel.app)**
+**[별타래 열기](https://star-skein.vercel.app)**
 
 <br />
 
@@ -25,7 +25,9 @@
 
 <br />
 
-별타래는 PM·CS 개념과 자격증 자료를 모은 학습 서비스입니다. [공개 체험판](https://cs-pathfinder.vercel.app/orbit)에서 RAG, 캐시, Git 브랜치를 실험할 수 있습니다.
+별타래에서는 개발 중에 생긴 질문을 작은 실험으로 풀어 봅니다. [홈](https://star-skein.vercel.app/)에서 캐시 실험을 시작하세요. [실험실](https://star-skein.vercel.app/orbit)에서 Git과 RAG의 조건도 바꿔 볼 수 있습니다. 실험 조건을 담으면 같은 브라우저의 내 별자리에서 다시 열 수 있습니다. [공부 자료](https://star-skein.vercel.app/learn/resources)에서는 프로젝트·제품 관리, Jira, 자격증 자료를 찾을 수 있습니다.
+
+이전 주소에 저장한 별이나 학습 기록은 [이전 주소의 내 기록](https://cs-pathfinder.vercel.app/#my-learning)에서 엽니다.
 
 취준생과 주니어 개발자는 CS 학습 지도로 면접을 준비할 수 있습니다. 질문을 읽는 데서 끝나지 않습니다. 먼저 직접 답하고 모범답안과 비교합니다. 부족한 개념은 꼬리질문 다섯 개와 관련 질문을 따라 공부합니다. 그렇게 이어 간 경로와 다시 볼 답이 나의 학습 기록이 됩니다.
 
@@ -45,7 +47,7 @@
 
 모범답안의 첫 문장이 결론입니다. 순서, 상태 갈래, 계층, 메모리 배치, 시간 축, 비교표는 내용에 필요할 때만 붙습니다. 전부 React 요소라 확대해도 뭉개지지 않고 화면 낭독기도 읽습니다.
 
-글에 따라 한 구절에 형광펜이 그어져 있거나 `핵심 정리`·`주의` 상자가 끼어 있습니다. 다 세게 칠하면 어느 것도 안 띄므로 아껴 씁니다. 본문의 점선 깔린 용어(`스레드`, `TLB` 같은 것)를 누르면 한 줄 뜻과 그 개념을 묻는 면접 질문으로 이어집니다. 전체 낱말은 [용어 사전](https://cs-pathfinder.vercel.app/glossary)에서 훑을 수 있습니다.
+글에 따라 한 구절에 형광펜이 그어져 있거나 `핵심 정리`·`주의` 상자가 끼어 있습니다. 다 세게 칠하면 어느 것도 안 띄므로 아껴 씁니다. 본문의 점선 깔린 용어(`스레드`, `TLB` 같은 것)를 누르면 한 줄 뜻과 그 개념을 묻는 면접 질문으로 이어집니다. 전체 낱말은 [용어 사전](https://star-skein.vercel.app/glossary)에서 훑을 수 있습니다.
 
 ## ⛏️ 파고들기
 
@@ -69,17 +71,17 @@
 - **레쥬메 맞춤 질문** — 기술 경험에서 선택 이유와 트레이드오프를 묻는 질문 5개를 만듭니다. 레쥬메 원문은 저장하지 않습니다
 - **로그인은 선택** — 기본 학습은 로그인 없이 전부 씁니다. 로그인하면 맞춤 질문을 만들고 경로와 잔디를 기기 간에 합칠 수 있습니다. **받는 것은 이메일 하나뿐** — 이름도 프로필 사진도 구글이 줘도 버립니다. `계정 삭제`를 누르면 서버 기록이 함께 지워집니다
 - **질문 목록** — 분야 10개로 훑고 태그 18개로 거릅니다. 분야는 소속, 태그는 주제라 축이 다릅니다
-- **RSS와 카카오톡** — [RSS](https://cs-pathfinder.vercel.app/rss.xml)로 오늘의 질문을 받아 볼 수 있습니다. 기존 카카오톡 채널을 친구로 추가한 뒤 "오늘의 질문"이라고 보내면 그날의 질문을 받습니다. CS 질문을 보내면 봇이 비슷한 질문의 해설을 찾아 줍니다.
+- **RSS와 카카오톡** — [RSS](https://star-skein.vercel.app/rss.xml)로 오늘의 질문을 받아 볼 수 있습니다. 기존 카카오톡 채널을 친구로 추가한 뒤 "오늘의 질문"이라고 보내면 그날의 질문을 받습니다. CS 질문을 보내면 봇이 비슷한 질문의 해설을 찾아 줍니다.
 
 ## 프로젝트·제품 관리도 공부하기
 
-[PMP 학습 목차](https://cs-pathfinder.vercel.app/learn/pmp)에서 PMP v2.18 통합 자습서·전체 읽기·오프라인 ZIP을 열 수 있습니다. 프로젝트·제품 관리와 AI 검증을 사례·계산·회상으로 공부합니다. 통합 파일은 JavaScript가 꺼져 있어도 전체 본문을 읽을 수 있습니다.
+[PMP 학습 목차](https://star-skein.vercel.app/learn/pmp)에서 PMP v2.18 통합 자습서·전체 읽기·오프라인 ZIP을 열 수 있습니다. 프로젝트·제품 관리와 AI 검증을 사례·계산·회상으로 공부합니다. 통합 파일은 JavaScript가 꺼져 있어도 전체 본문을 읽을 수 있습니다.
 
 현재 PMP는 검토한 독립 콘텐츠 패키지를 같은 앱에서 여는 방식이며, PMP의 브라우저 진도·메모와 CS 계정 기록은 별도로 관리됩니다. 자료를 바꾸는 방법과 라이선스는 [`code/pm-content/pmp/README.md`](code/pm-content/pmp/README.md)에 있습니다.
 
 ## Jira 실무·정보관리기술사·학습 기록
 
-학습 분야에서 [Jira 실무 미션](https://cs-pathfinder.vercel.app/learn/jira), [정보관리기술사](https://cs-pathfinder.vercel.app/learn/engineer), [모든 학습 기록](https://cs-pathfinder.vercel.app/learn/progress)을 엽니다.
+[공부 자료](https://star-skein.vercel.app/learn/resources)에서 [Jira 실무 미션](https://star-skein.vercel.app/learn/jira), [정보관리기술사](https://star-skein.vercel.app/learn/engineer)를 엽니다. [복습·기록](https://star-skein.vercel.app/learn/progress)에서 공부한 자료를 다시 볼 수 있습니다.
 
 - Jira: 기존10수업·20JQL·16가상 작업에5개 실무 미션을 연결했습니다. 실제 회사 데이터에 연결하지 않습니다.
 - 기술사:24핵심 주제의 개념도·비교·창작 연습과 참고 답안,60회차1,860개 실제 기출 위치를 제공합니다. 이전 회차는 기술명 색인이며140회31문항만 원문을 제공합니다. 주제·유형 연결은 미검토 자동 후보이고 전 역사 전체 수집·공식 모범답안은 아닙니다.

@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useSyncExternalStore, useState } from 'react'
 import { authClient } from '@/lib/auth/client'
+import { PREVIOUS_SITE_ORIGIN, PUBLIC_SITE_ORIGIN } from '@/lib/site'
 
 /**
  * 'confirming'은 확인을 묻는 중, 'working'은 보내는 중이다. 실패하면
@@ -23,8 +24,15 @@ type Phase = 'idle' | 'confirming' | 'working' | 'done'
  *
  * 탈퇴도 여기에 있다 — 계정을 만든 자리에서 지울 수 있어야 한다.
  */
+const subscribeToOrigin = () => () => {}
+
 export function AuthCard() {
   const { data: session, isPending } = authClient.useSession()
+  const onNewOrigin = useSyncExternalStore(
+    subscribeToOrigin,
+    () => window.location.origin === PUBLIC_SITE_ORIGIN,
+    () => false,
+  )
   const [phase, setPhase] = useState<Phase>('idle')
   const [failed, setFailed] = useState(false)
 
@@ -173,13 +181,21 @@ export function AuthCard() {
       <p className="mt-1 text-sm text-muted">
         저장하는 것은 이메일뿐입니다. 이름·프로필 사진은 받지 않습니다.
       </p>
-      <button
-        type="button"
-        onClick={() => authClient.signIn.social({ provider: 'google', callbackURL: '/me' })}
-        className="mt-3 min-h-11 rounded-lg border border-line px-4 py-1.5 text-sm font-medium transition-colors hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        Google로 로그인
-      </button>
+      {onNewOrigin ? (
+        <>
+          <p className="mt-2 text-sm text-muted">Google로 로그인해 계정 기록을 보려면 이전 주소를 열어 주세요. 브라우저에 저장한 기록은 주소별로 따로 보관돼요.</p>
+          <a className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-medium" href={`${PREVIOUS_SITE_ORIGIN}/me#account`} rel="noreferrer">이전 주소에서 로그인 →</a>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => authClient.signIn.social({ provider: 'google', callbackURL: '/me' })}
+          className="mt-3 min-h-11 rounded-lg border border-line px-4 py-1.5 text-sm font-medium transition-colors hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+            Google로 로그인
+        </button>
+      )}
+
     </div>
   )
 }

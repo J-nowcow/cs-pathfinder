@@ -55,7 +55,7 @@ export function learningJsonLd(path: string) {
 }
 
 export function renderLearningLinks(base: string): string[] {
-  return ['## PM·CS 학습 서재', '', ...pages.map((p) =>
+  return ['## 별타래 학습 자료', '', ...pages.map((p) =>
     `- [${p.title.replace(/[\[\]\n]/g, ' ')}](${new URL(p.path, base).href}): ${p.description}`), '']
 }
 

@@ -38,8 +38,9 @@ describe('sitemap', () => {
     const catalog = async () => ({ date: '', entries: [], byCategory: [] })
     const production = await loadSitemap(catalog)
     const orbit = production.map(({ url }) => url).filter((url) => url.includes('/orbit'))
+    expect(production[0].url).toBe('https://star-skein.vercel.app')
     expect(orbit).toHaveLength(7)
-    expect(orbit).toContain('https://cs-pathfinder.vercel.app/orbit/learn/rag/intro')
+    expect(orbit).toContain('https://star-skein.vercel.app/orbit/learn/rag/intro')
     expect(orbit.every((url) => !url.includes('/private') && !url.endsWith('/'))).toBe(true)
 
     vi.stubEnv('VERCEL_ENV', 'preview')
@@ -84,9 +85,10 @@ describe('sitemap', () => {
     const { GET } = await import('@/app/(study)/learn/sitemap.xml/route')
     const xml = await GET().text()
     const urls = [...map.map((m) => m.url), ...Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1])]
-    expect(urls.filter((url) => new URL(url).pathname.startsWith('/learn'))).toHaveLength(128)
+    expect(urls.filter((url) => new URL(url).pathname.startsWith('/learn'))).toHaveLength(129)
     expect(new Set(urls).size).toBe(urls.length)
     expect(urls).toContain('https://example.test/cs')
+    expect(urls).toContain('https://example.test/learn/resources')
     expect(urls).toContain('https://example.test/learn/db-connections')
     expect(urls).toContain('https://example.test/learn/web-request')
     expect(urls.filter(url => new URL(url).pathname === '/')).toHaveLength(1)

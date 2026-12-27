@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { authClient } from '@/lib/auth/client'
+import { PREVIOUS_SITE_ORIGIN, PUBLIC_SITE_ORIGIN } from '@/lib/site'
 
 /**
  * 머리글의 계정 자리.
@@ -81,6 +82,19 @@ export function AuthMenu() {
   if (!mounted || isPending) return <div className="h-11 w-8 shrink-0 sm:w-9" aria-hidden />
 
   if (!session) {
+    if (window.location.origin === PUBLIC_SITE_ORIGIN) {
+      return (
+        <a
+          href={`${PREVIOUS_SITE_ORIGIN}/me#account`}
+          aria-label="기존 주소에서 로그인"
+          title="기존 주소에서 로그인"
+          rel="noreferrer"
+          className={`${BUTTON} text-muted hover:text-ink`}
+        >
+          <PersonIcon />
+        </a>
+      )
+    }
     return (
       <button
         type="button"

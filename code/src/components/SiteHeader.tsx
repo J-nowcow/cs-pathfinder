@@ -151,6 +151,8 @@ export function SiteHeader() {
           </Link>
         ))}
 
+        <a href="/orbit" className={`hidden lg:block ${linkClass(false)}`}>실험실</a>
+
         {WIDE_LINKS.map((l) => (
           <Link
             key={l.href}

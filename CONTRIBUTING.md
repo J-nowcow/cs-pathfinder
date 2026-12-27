@@ -22,7 +22,7 @@
     용량이 작으면 먼저 리사이즈해요.
 ```
 
-번호는 주소에 있어요 — `https://cs-pathfinder.vercel.app/q/157`의 `157`이에요.
+번호는 주소에 있어요 — `https://star-skein.vercel.app/q/157`의 `157`이에요.
 
 ### 직접 고치실 거면
 

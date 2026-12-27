@@ -10,12 +10,12 @@ export function StudyDesk({
   reading = false,
 }: {
   children: React.ReactNode
-  section?: 'home' | 'library' | 'progress' | 'engineer' | 'jira' | 'pmp' | 'certificate' | 'cases'
+  section?: 'resources' | 'library' | 'progress' | 'engineer' | 'jira' | 'pmp' | 'certificate' | 'cases'
   document?: boolean
   reading?: boolean
 }) {
   const name = {
-    home: '메인',
+    resources: '공부 자료',
     cases: '사례로 판단 연습',
     library: '내 서재',
     progress: '복습·기록',
@@ -26,7 +26,7 @@ export function StudyDesk({
   }[section]
   return (
     <div
-      className={'study-library study-desk' + (reading ? ' desk-reading' : '') + (section === 'home' ? ' desk-home' : '')}
+      className={'study-library study-desk' + (reading ? ' desk-reading' : '') + (section === 'resources' ? ' desk-home' : '')}
       data-appearance="light"
       data-typography="presentation"
     >
@@ -48,9 +48,11 @@ export function StudyDesk({
         <StudyNavigation section={section} />
       </header>
       <div className="desk-layout">
-        {section !== 'home' && <aside className="desk-sidebar">
+        {section !== 'resources' && <aside className="desk-sidebar">
           <nav aria-label="내 공부 메뉴">
-            <Link href="/">메인</Link>
+            <Link href="/">별타래 홈</Link>
+            <Link href="/#my-learning">내 기록 전체</Link>
+            <Link href="/learn/resources">공부 자료</Link>
             <Link
               href="/learn/library"
               aria-current={section === 'library' ? 'page' : undefined}
@@ -83,6 +85,7 @@ export function StudyDesk({
             </Link>
             <span className="desk-nav-label">CS 이론</span>
             <Link href="/questions">CS 질문·해설</Link>
+            <a href="/orbit">실험실</a>
             <span className="desk-nav-label">자격증 대비</span>
             <Link
               href="/learn/engineer"
@@ -118,7 +121,7 @@ export function StudyDesk({
           </div>
           <div className="study-content desk-content">{children}</div>
           <footer className="desk-footer">
-            <p>{section === 'home' ? '읽던 자료와 학습 기록은 내 서재에서 이어 볼 수 있습니다.' : '현재 브라우저에 저장된 학습 기록입니다.'}</p>
+            <p>{section === 'resources' ? '읽던 자료와 학습 기록은 내 서재에서 이어 볼 수 있습니다.' : '현재 브라우저에 저장된 학습 기록입니다.'}</p>
             <div className="flex gap-5">
               <Link href="/privacy">개인정보처리방침</Link>
               <Link href="/terms">이용약관</Link>

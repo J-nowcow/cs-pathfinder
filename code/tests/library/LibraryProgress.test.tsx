@@ -55,7 +55,7 @@ describe('통계보다 공부할 내용을 앞세우는 서재', () => {
     expect(disclosure.open).toBe(true)
     expect(localStorage.getItem(LIBRARY_KEY)).toBe(before)
   })
-  it('keeps personal resume/review in the shelf and points catalogue discovery to the separate home', () => {
+  it('keeps personal resume/review in the shelf and points catalogue discovery to the resources page', () => {
     seed()
     render(
       <LibraryProgress
@@ -65,7 +65,7 @@ describe('통계보다 공부할 내용을 앞세우는 서재', () => {
     )
     expect(screen.getByRole('link', { name: '이어서 읽기' })).toBeTruthy()
     expect(screen.queryByRole('region', { name: '공부 자료' })).toBeNull()
-    expect(screen.getByRole('link', { name: '다른 공부 자료 찾기 →' }).getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: '다른 공부 자료 찾기 →' }).getAttribute('href')).toBe('/learn/resources')
     expect(
       screen
         .getByRole('link', { name: /복습할 내용 1개/ })

@@ -1,8 +1,8 @@
 [
   {
     "path": "/",
-    "title": "PM·CS 학습",
-    "description": "PM 이론·CS 이론·자격증 대비 자료를 둘러보고 개념과 사례, 연습으로 공부합니다.",
+    "title": "별타래",
+    "description": "개발하다 생긴 질문을 작은 실험으로 풀어 보세요. 캐시·Git·RAG의 조건을 바꿔 결과를 확인해 보세요. 마음에 남은 조건은 내 별자리에 담아 다시 열 수 있어요.",
     "parent": null,
     "article": false
   },
@@ -31,7 +31,7 @@
     "path": "/learn/pmp",
     "title": "프로젝트 관리·PMP 학습 목차",
     "description": "PMP 개념·사례·계산 실습을 14장·74수업으로 읽습니다. 독립 자습 자료이며 PMI 공식 교재나 공인 교육시간 과정은 아닙니다.",
-    "parent": "/",
+    "parent": "/learn/resources",
     "article": false
   },
   {
@@ -45,21 +45,21 @@
     "path": "/learn/engineer",
     "title": "정보관리기술사 개념·기출 목차",
     "description": "24개 핵심 주제의 개념·비교·답안 연습과 60회차 기출 위치 색인.",
-    "parent": "/",
+    "parent": "/learn/resources",
     "article": false
   },
   {
     "path": "/learn/certificate",
     "title": "정보처리기사 이론·출제기준 목차",
     "description": "2027–2029 큐넷 출제기준의 필기 4과목·실기 목차와 현재 제공하는 20개 기초 이론 수업. 요구사항·DB·SQL·데이터 전환·테스트·IPv4·입력 검증·동기 예외 처리의 일부 개념을 다루며 전체 시험 대비 과정은 아닙니다.",
-    "parent": "/",
+    "parent": "/learn/resources",
     "article": false
   },
   {
     "path": "/learn/jira",
     "title": "Jira 작업 관리 연습",
     "description": "가상 작업 데이터로 요구·흐름·검색·변경·보고를 연습합니다. 회사 Jira와 연결되지 않는 연습용 자료입니다.",
-    "parent": "/",
+    "parent": "/learn/resources",
     "article": false
   },
   {
@@ -908,5 +908,12 @@
     "description": "동기 JavaScript의 try·catch·finally에서 try 실행 중 던진 예외는 catch로 전달된다. catch가 해결하지 않고 다시 던지면 finally를 거쳐 호출자로 전파된다. finally 실행은 작업 성공을 뜻하지 않는다.",
     "parent": "/learn/certificate",
     "article": true
+  },
+  {
+    "path": "/learn/resources",
+    "title": "공부 자료",
+    "description": "프로젝트·제품 관리와 Jira, 웹·DB, 정보관리기술사와 정보처리기사의 개념과 연습 자료를 찾아요.",
+    "parent": "/",
+    "article": false
   }
 ]

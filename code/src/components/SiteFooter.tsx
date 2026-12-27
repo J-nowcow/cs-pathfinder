@@ -34,14 +34,16 @@ export function SiteFooter() {
           <nav aria-label="주요 화면">
             <h2 className="text-[12px] font-medium text-faint">둘러보기</h2>
             <ul className="mt-3 space-y-2">
+              <li><a href="/orbit" className={FOOTER_LINK}>실험실</a></li>
+              <li><a href="/#my-learning" className={FOOTER_LINK}>학습 기록 모아보기</a></li>
               <li>
                 <Link href="/cs" className={FOOTER_LINK}>
                   오늘의 질문
                 </Link>
               </li>
               <li>
-                <Link href="/" className={FOOTER_LINK}>
-                  CS·PM 학습 분야
+                <Link href="/learn/resources" className={FOOTER_LINK}>
+                  공부 자료
                 </Link>
               </li>
               <li>

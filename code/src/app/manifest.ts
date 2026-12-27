@@ -27,7 +27,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: SITE_DISPLAY_NAME,
     /* 홈 화면 아이콘 아래에 들어가는 이름. 길면 잘린다 */
     short_name: SITE_NAME,
-    description: '하루에 CS 면접 질문 하나. 궁금한 곳으로 파고들면 파고든 만큼 지도가 남습니다.',
+    description: '개발하다 생긴 질문을 실험하고 조건을 내 별자리에 담아 다시 열어요.',
     start_url: '/',
     display: 'standalone',
     /*

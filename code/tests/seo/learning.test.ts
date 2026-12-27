@@ -13,7 +13,7 @@ describe('public learning discovery coverage', () => {
     for (const n of guides) expect(paths.get('/learn/engineer/' + n.id)?.title).toBe(n.title)
     expect(paths.get('/learn/web-request')?.title).toBe('웹 요청에서 DB 조회까지')
     expect(paths.get('/learn/db-connections')?.title).toBe('DB 연결·잠금·대기')
-    expect(paths.size).toBe(74 + 3 + certificate.lessons.length + 24 + 9)
+    expect(paths.size).toBe(74 + 3 + certificate.lessons.length + 24 + 10)
   })
   it('publishes only canonical content paths, never records, query parameters, fragments or retired editions', () => {
     for (const p of learningPages) {
@@ -41,7 +41,7 @@ describe('public learning discovery coverage', () => {
     expect(learningMetadata('/learn/certificate/keys').title).toContain('정보처리기사')
   })
   it('describes actual navigation with no invented breadcrumb levels or invalid-page markup', () => {
-    expect(learningBreadcrumbs('/learn/pmp/n01').map((p) => p.path)).toEqual(['/', '/learn/pmp', '/learn/pmp/n01'])
+    expect(learningBreadcrumbs('/learn/pmp/n01').map((p) => p.path)).toEqual(['/', '/learn/resources', '/learn/pmp', '/learn/pmp/n01'])
     for (const p of learningPages) {
       const chain = learningBreadcrumbs(p.path)
       expect(new Set(chain.map((n) => n.path)).size).toBe(chain.length)

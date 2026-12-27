@@ -1,24 +1,12 @@
-/**
- * 이 사이트의 절대 주소.
- *
- * OG 이미지는 상대 경로로 못 쓴다. 카톡·트위터 크롤러가 남의 서버에서 태그를
- * 읽기 때문에 `/opengraph-image.png`만 주면 자기 도메인에서 찾는다. Next는
- * metadataBase를 기준으로 절대 주소를 만들어주는데, 그 기준을 안 주면 추론한다.
- *
- * 추론에 맡기면 프로덕션에서 배포마다 바뀌는 임시 주소가 박힌다. 그 배포가
- * 밀려나면 예전에 공유한 링크의 미리보기가 통째로 깨진다. 공유가 핵심 기능이라
- * 그 상태로 두면 안 된다.
- *
- * 우선순위가 있다.
- * 1. NEXT_PUBLIC_SITE_URL — 직접 지정. 도메인을 붙이면 여기만 바꾸면 된다
- * 2. 프리뷰 배포 — 자기 주소. 프리뷰 미리보기가 프로덕션을 가리키면 확인이 안 된다
- * 3. 프로덕션 — 기존 공개 도메인. Vercel 프로젝트 이름과 별도로 유지한다.
- * 4. 로컬
- */
+import origins from '../../site-origins.json'
+
 const LOCAL = 'http://localhost:3000'
-const PRODUCTION = 'https://cs-pathfinder.vercel.app'
+export const PUBLIC_SITE_ORIGIN = origins.publicOrigin
+export const PREVIOUS_SITE_ORIGIN = origins.previousOrigin
 
 function resolve(): string {
+  if (process.env.VERCEL_ENV === 'production') return PUBLIC_SITE_ORIGIN
+
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim()
   if (explicit) return explicit
 
@@ -26,12 +14,8 @@ function resolve(): string {
     return `https://${process.env.VERCEL_URL}`
   }
 
-  if (process.env.VERCEL_ENV === 'production') return PRODUCTION
-
   const production = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
-  if (production) return `https://${production}`
-
-  return LOCAL
+  return production ? `https://${production}` : LOCAL
 }
 
 export const SITE_URL = resolve()

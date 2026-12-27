@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, it, vi } from 'vitest'
 import { renderToString } from 'react-dom/server'
-import Home, { metadata } from '@/app/(study)/page'
-import HomeLayout from '@/app/(study)/layout'
+import Home, { metadata } from '@/app/(home)/page'
 import config from '../../next.config'
 import { learningPages, learningJsonLd, learningMetadata } from '@/lib/seo/learning'
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
@@ -10,10 +9,16 @@ vi.mock('@/lib/db/client', () => ({ getDb: () => { throw new Error('Root must no
 vi.mock('@/lib/db/bootstrap', () => ({ ensureSeeded: () => { throw new Error('Root must not seed') } }))
 
 it('renders the integrated root home without the legacy CS shell or database preparation', () => {
-  const html = renderToString(<HomeLayout><Home /></HomeLayout>)
+  const html = renderToString(<Home />)
   expect(html).toContain('별타래 · StarSkein')
   expect(html).toContain('href="/learn/library"')
   expect(html).toContain('href="/cs"')
+  expect(html).toContain('요청 보내기')
+  expect(html).toContain('실험 개념 지도')
+  expect(html).toContain('CS 질문 지도')
+  expect(html).toContain('https://cs-pathfinder.vercel.app/orbit/private#stars')
+  expect(html).toContain('href="/learn/resources"')
+  expect(html).not.toContain('PM 이론 · CS 이론 · 자격증 대비')
   expect(html).not.toContain('오늘 질문부터')
   expect(new URL(metadata.alternates!.canonical as string).pathname).toBe('/')
   expect(new URL(learningMetadata('/cs').alternates!.canonical as string).pathname).toBe('/cs')

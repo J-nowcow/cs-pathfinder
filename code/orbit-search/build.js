@@ -2,6 +2,7 @@ import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pageTitle, questionPath, siteName, staticBody, topics } from './src/app.js';
+import origins from '../site-origins.json' with { type: 'json' };
 import publicRoutes from './routes.json' with { type: 'json' };
 import { notes } from './src/notes.js';
 
@@ -16,7 +17,7 @@ if (!service && !values.out) throw new Error('Pass --out to an empty output dire
 const output = service ? resolve(import.meta.dirname, '../public/orbit') : resolve(values.out);
 const root = service ? '/orbit/' : '/';
 const canonicalOrigin = service
-  ? process.env.VERCEL_ENV === 'production' ? 'https://cs-pathfinder.vercel.app' : null
+  ? process.env.VERCEL_ENV === 'production' ? origins.publicOrigin : null
   : values['canonical-origin'];
 const origin = canonicalOrigin ? new URL(canonicalOrigin) : null;
 if (origin && (origin.protocol !== 'https:' || origin.origin + '/' !== origin.href)) {
@@ -57,12 +58,12 @@ ${url ? `<link rel="canonical" href="${escape(url)}">
 <meta property="og:image" content="${escape(image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="밤하늘을 나는 별타래 체험판 캐릭터">
+<meta property="og:image:alt" content="밤하늘을 나는 별타래의 루프">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escape(title)}">
 <meta name="twitter:description" content="${escape(description)}">
 <meta name="twitter:image" content="${escape(image)}">
-<meta name="twitter:image:alt" content="밤하늘을 나는 별타래 체험판 캐릭터">`
+<meta name="twitter:image:alt" content="밤하늘을 나는 별타래의 루프">`
   : '<meta name="robots" content="noindex, nofollow">'}
 <link rel="icon" type="image/webp" href="${root}assets/icon-tail.webp">
 <link rel="stylesheet" href="${root}style.css">
@@ -80,8 +81,8 @@ const absolute = (path) => origin && new URL(path, origin).href;
 const pagePath = (relative = '') => service ? (root + relative).replace(/\/$/, '') : root + relative;
 const website = {
   '@type': 'WebSite',
-  ...(origin ? { '@id': absolute(pagePath() + '#website'), url: absolute(pagePath()) } : {}),
-  name: siteName,
+  ...(origin ? { '@id': absolute(service ? '/#website' : pagePath() + '#website'), url: absolute(pagePath()) } : {}),
+  name: service ? '별타래' : siteName,
   alternateName: 'StarSkein',
   description: homeDescription,
   inLanguage: 'ko',
@@ -89,7 +90,11 @@ const website = {
 const urlList = [pagePath()];
 await writeFile(join(output, 'index.html'), htmlPage({
   title: siteName, description: homeDescription, url: absolute(pagePath()),
-  schema: { '@context': 'https://schema.org', ...website },
+  schema: service && origin
+    ? { '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': absolute(pagePath()),
+      url: absolute(pagePath()), name: siteName, description: homeDescription, inLanguage: 'ko',
+      isPartOf: { '@id': website['@id'] } }
+    : { '@context': 'https://schema.org', ...website },
   body: skip + app(staticBody(root)),
 }));
 
@@ -154,6 +159,6 @@ if (!service) {
 
 await cp(new URL('./assets/', import.meta.url), join(output, 'assets'), { recursive: true });
 await cp(new URL('./LICENSE.txt', import.meta.url), join(output, 'LICENSE.txt'));
-for (const name of ['app.js', 'entry.js', 'notes.js', 'style.css']) {
+for (const name of ['app.js', 'entry.js', 'model.js', 'notes.js', 'style.css']) {
   await cp(new URL('./src/' + name, import.meta.url), join(output, name));
 }

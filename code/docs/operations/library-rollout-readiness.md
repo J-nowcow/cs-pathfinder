@@ -18,8 +18,10 @@ When the flag is `1`, the injected build environment must include:
 - `LIBRARY_ACCOUNT_EXPECTED_DB`: the approved nonsecret host/database fingerprint.
   For the approved production target this is `a52c3eed53cc667d`.
 - `LIBRARY_ACCOUNT_EXPECTED_ORIGIN`: the exact HTTPS application origin. For
-  production this is `https://cs-pathfinder.vercel.app`, the current public origin of
-  StarSkein. The Vercel project is `starskein`.
+  production account flows this is `https://cs-pathfinder.vercel.app`. The public
+  home and canonical URLs use `https://star-skein.vercel.app`. The new host links
+  to the existing sign-in page by an explicit user action. The Vercel project is
+  `starskein`.
 - Existing `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`,
   `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`. Never copy their values into reports.
 

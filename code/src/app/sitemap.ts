@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const paths = [...new Set([...fixed, ...concepts, ...questions])]
   const orbit = process.env.VERCEL_ENV === 'production'
-    ? orbitRoutes.map((path) => ({ url: new URL(path, 'https://cs-pathfinder.vercel.app').href }))
+    ? orbitRoutes.map((path) => ({ url: new URL(path, base).href }))
     : []
   return [{ url: base.origin }, ...paths.map((path) => ({ url: new URL(path, base).href })), ...orbit]
 }
