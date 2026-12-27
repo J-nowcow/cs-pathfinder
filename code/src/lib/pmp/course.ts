@@ -3,6 +3,7 @@ import course from '../../../pm-content/pmp/source/course.json'
 import editorial from '../../../learning-content/pmp-editorial.json'
 import caseTitles from '../../../learning-content/pmp-case-editorial.json'
 import headings from '../../../learning-content/pmp-heading-editorial.json'
+import sourceCorrections from '../../../learning-content/pmp-source-corrections.json'
 
 // Native reading copy can evolve without modifying the preserved offline snapshot.
 const edits: Record<
@@ -10,6 +11,13 @@ const edits: Record<
   Partial<{ title: string; q: string; answer: string; body: string[] }>
 > = editorial
 const headingEdits: Record<string, Record<string, string>> = headings
+const correctedSourceUrls: Readonly<Partial<Record<string, string>>> = sourceCorrections
+const correctedLinks = new Map(
+  course.sources.flatMap(({ id, url }) => {
+    const corrected = correctedSourceUrls[id]
+    return corrected ? [[url, corrected] as const] : []
+  }),
+)
 function readingHeadings(html: string, id: string) {
   return html.replace(
     /(<h[1-6]\b[^>]*>)([\s\S]*?)(<\/h[1-6]>)/gi,
@@ -34,6 +42,10 @@ function readingHeadings(html: string, id: string) {
 }
 export const pmpCourse = {
   ...course,
+  sources: course.sources.map((source) => ({
+    ...source,
+    url: correctedSourceUrls[source.id] ?? source.url,
+  })),
   nodes: course.nodes.map((node) => ({
     ...node,
     ...edits[node.id],
@@ -59,7 +71,10 @@ export function nativePmpHtml(html: string): string {
   ) {
     throw new Error('Active content is not allowed in the PMP reading snapshot')
   }
-  return html.replace(/href="pmp-lesson:(n\d+)"/g, (_, id: string) => {
+  return html.replace(/href="([^"]+)"/g, (attribute, url: string) => {
+    const corrected = correctedLinks.get(url)
+    return corrected ? `href="${corrected}"` : attribute
+  }).replace(/href="pmp-lesson:(n\d+)"/g, (_, id: string) => {
     if (!lessonById.has(id)) throw new Error('Unknown PMP lesson link')
     return `href="${pmpLessonHref(id)}"`
   })

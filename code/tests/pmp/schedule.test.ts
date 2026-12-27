@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { calculateFloat, parseFloatDuration } from '@/lib/pmp/float'
 import { scheduleDefaults, scheduleNetwork } from '@/lib/pmp/schedule'
 import { legacyPmpTarget, pmpTermQueryFromHash } from '@/lib/pmp/routes'
-import { pmpCourse } from '@/lib/pmp/course'
+import { nativePmpHtml, pmpCourse } from '@/lib/pmp/course'
+import archive from '../../pm-content/pmp/source/course.json'
 
 describe('public PMP bookmarks and the four-task schedule', () => {
   it('starts D once both branches have ended and identifies both critical paths on a tie', () => {
@@ -33,6 +34,20 @@ describe('public PMP bookmarks and the four-task schedule', () => {
     for (const hash of ['#glossary/%ZZ', '#glossary/https://elsewhere.test', '#glossary/' + 'a'.repeat(81), '#lesson/n99']) {
       expect(legacyPmpTarget(hash, known)).toBeUndefined()
     }
+  })
+
+  it('uses the corrected ASA PDF in the public list and both lesson citations', () => {
+    const historic = archive.sources.find(({ id }) => id === 'asa-p-values')!
+    const current = pmpCourse.sources.find(({ id }) => id === historic.id)!
+    const lesson = pmpCourse.nodes.find(({ id }) => id === 'n52')!
+    expect(current).toEqual({ ...historic, url: 'https://www.amstat.org/asa/files/pdfs/p-valuestatement.pdf' })
+    expect(historic.url).toContain('/P-ValueStatement.pdf')
+    expect(lesson.sources).toContain(current.id)
+    expect(lesson.supplement).toContain(historic.url)
+    expect(nativePmpHtml(lesson.supplement!)).toContain(`href="${current.url}"`)
+    expect(nativePmpHtml(lesson.supplement!)).not.toContain(historic.url)
+    expect(pmpCourse.sources.filter(({ id }) => id !== historic.id))
+      .toEqual(archive.sources.filter(({ id }) => id !== historic.id))
   })
 
   it('uses existing public external sources and maps each exam task to one known lesson', () => {
