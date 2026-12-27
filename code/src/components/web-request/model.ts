@@ -65,7 +65,9 @@ export function webCaption(frame: WebFrame, mode: HandlerMode): string {
     case 'result': return 'DB가 찾은 숫자 0이 C1을 따라 앱으로 돌아옵니다.'
     case 'release': return '앱이 결과 0을 받은 뒤 C1을 풀에 반납했습니다.'
     case 'response': return '앱이 정상 처리 상태 200과 본문 {"value":0}을 W1으로 보냅니다.'
-    case 'received': return `브라우저가 R${frame.request}의 응답을 받았고 W1은 다음 요청에도 쓸 수 있습니다.`
+    case 'received': return mode === 'constant'
+      ? `브라우저가 W1을 통해 R${frame.request}의 응답을 받았어요. 숫자 0은 서버 코드에 적힌 값이에요.`
+      : `브라우저가 W1을 통해 R${frame.request}의 응답을 받았어요. 숫자 0은 DB에서 읽은 값이에요.`
     case 'closed': return '웹 연결 W1만 닫았습니다. DB 연결 C1은 풀에 남아 있습니다.'
   }
 }

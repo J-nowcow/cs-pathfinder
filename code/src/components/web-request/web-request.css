@@ -90,8 +90,10 @@
 .wr-feedback h2 { scroll-margin-top: 90px; }
 .wr-feedback > p { margin-block: 10px; }
 .wr-feedback > .sp-actions { margin-block: 12px; }
-.wr-saved-experiment { margin-block: 12px; }
-.wr-saved-experiment a { display: inline-flex; align-items: center; min-height: 44px; }
+.wr-next { border-top: 1px solid var(--sp-line); margin-top: 20px; padding-top: 12px; }
+.wr-next h2 { font-size: 16px; font-weight: 650; margin: 0 0 4px; }
+.wr-next p { margin: 0; line-height: 1.6; }
+.wr-next a { display: inline-flex; align-items: center; min-height: 44px; }
 
 :root[data-theme='dark'] .wr-lesson {
   --sp-ink: var(--ink);
