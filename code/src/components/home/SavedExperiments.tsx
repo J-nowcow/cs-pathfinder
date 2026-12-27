@@ -12,13 +12,17 @@ const StarsContext = createContext<ReturnType<typeof useSavedExperiments> | null
 
 function useSavedExperiments() {
   const [saved, setSaved] = useState<ReturnType<typeof readSavedStars>>()
+  const [showHomeReview, setShowHomeReview] = useState(false)
   const refresh = () => setSaved(readSavedStars(() => localStorage))
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key === storageKey || event.key === null) refresh()
     }
-    refresh()
+    const initial = readSavedStars(() => localStorage)
+    setSaved(initial)
+    // The first save offers review beside the button. Keep the workbench in place until the next visit.
+    setShowHomeReview(initial.entries.some(canReview))
     window.addEventListener('storage', onStorage)
     window.addEventListener('pageshow', refresh)
     window.addEventListener(savedStarsChanged, refresh)
@@ -29,7 +33,7 @@ function useSavedExperiments() {
     }
   }, [])
 
-  return { saved, refresh }
+  return { saved, refresh, showHomeReview }
 }
 
 export function SavedStarsProvider({ children }: { children: ReactNode }) {
@@ -46,7 +50,8 @@ function reviewHref(star: Star) {
 }
 
 export function HomeStarReview() {
-  const recent = useContext(StarsContext)?.saved?.entries.findLast(canReview)
+  const records = useContext(StarsContext)
+  const recent = records?.showHomeReview ? records.saved?.entries.findLast(canReview) : undefined
   if (!recent) return null
   return (
     <a className="sk-resume-star" href={reviewHref(recent)}>

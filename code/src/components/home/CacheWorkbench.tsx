@@ -101,9 +101,9 @@ export function CacheWorkbench() {
     }
   }
 
-  const responseRoute = adjustment === 'edit' ? '서버 한도를 50 MB로 올렸어요.'
+  const responseRoute = adjustment === 'edit' ? '아직 다시 요청하지 않았어요.'
     : adjustment === 'expire' ? '응답 보관 기한이 끝났어요.'
-    : state.result === 'idle' ? '요청을 보내 보세요.'
+    : state.result === 'idle' ? '아직 요청하지 않았어요.'
     : state.result === 'cache' ? '기기에 보관한 응답을 썼어요.'
     : '서버에서 응답을 받았어요.'
   const nextStep = state.result === 'idle' ? '서버에서 응답이 오면 앱이 한동안 보관해요.'
@@ -132,27 +132,22 @@ export function CacheWorkbench() {
           <button className="sk-request" type="button" data-home-request ref={requestButton} suppressHydrationWarning onClick={() => move('request')}>요청 보내기 <span aria-hidden="true">→</span></button>
           <div className="sk-response">
             <div className="sk-output" role="status" aria-atomic="true">
-              <span>앱에 표시된 한도</span>
-              <strong>{displayValue(state.stored)}</strong>
+              <dl className="sk-readouts">
+                <div>
+                  <dt>서버가 정한 한도</dt>
+                  <dd>{displayValue(state.origin)}</dd>
+                </div>
+                <div>
+                  <dt>앱에 표시된 한도</dt>
+                  <dd>{displayValue(state.stored)}</dd>
+                </div>
+              </dl>
               <p><span className="sk-request-route">{responseRoute}</span> <span className="sk-count">서버 요청 {state.requests}회</span></p>
             </div>
             <div className="sk-controls">
               <button onClick={() => move('edit')} aria-disabled={state.result === 'idle' || state.origin === 'after'}>50 MB로 바꾸기</button>
               <button onClick={() => move('expire')} aria-disabled={!state.fresh}>보관 기한 끝내기</button>
             </div>
-            <dl className="sk-readouts">
-              <div>
-                <dt>서버가 정한 한도</dt>
-                <dd>{displayValue(state.origin)}</dd>
-              </div>
-              <div>
-                <dt>앱이 보관한 응답</dt>
-                <dd>
-                  {state.stored === null ? '없음' : displayValue(state.stored)}
-                  <span>{state.stored === null ? '보관한 값 없음' : state.fresh ? '보관 기한 남음' : '보관 기한 끝남'}</span>
-                </dd>
-              </div>
-            </dl>
           </div>
           <p className="sk-next">{nextStep}</p>
           <div className="sk-actions">
