@@ -19,7 +19,8 @@ export function publicSearchCatalog() {
     }
     selected.add(path);
     const collection = /^\/learn\/(pmp|engineer|certificate)\/[a-z0-9-]+$/.exec(path)?.[1];
-    return { path, title: page.title, description: page.description, kind, terms,
+    return { path, title: page.title, kind, terms,
+      ...(!page.article && page.description ? { description: page.description } : {}),
       ...(collection ? { collection: collections[collection] } : {}) };
   });
 

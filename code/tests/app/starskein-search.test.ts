@@ -56,10 +56,12 @@ describe('public learning search', () => {
   it('keeps an allowlist of unique public destinations and a small metadata-only payload', () => {
     expect(new Set(catalog.map(page => page.path)).size).toBe(catalog.length)
     expect(catalog.every(page => /^\/(learn\/[a-z0-9/-]+|glossary)$/.test(page.path))).toBe(true)
-    const directory = catalog.filter(page => !('description' in page))
+    const directory = catalog.filter(page => !('terms' in page))
     expect(directory.length).toBeGreaterThan(90)
     expect(directory.every(page => Object.keys(page).sort().join() === 'collection,kind,path,title')).toBe(true)
     expect(directory.every(page => learningPages.some(source => source.article && source.path === page.path && source.title === page.title))).toBe(true)
+    const articlePaths = new Set(learningPages.filter(page => page.article).map(page => page.path))
+    expect(catalog.filter(page => articlePaths.has(page.path)).every(page => !('description' in page))).toBe(true)
     expect(gzipSync(JSON.stringify(catalog)).byteLength).toBeLessThan(8192)
   })
 
