@@ -11,7 +11,7 @@ vi.mock('@/lib/db/bootstrap', () => ({ ensureSeeded: () => { throw new Error('Ro
 
 it('renders the integrated root home without the legacy CS shell or database preparation', () => {
   const html = renderToString(<HomeLayout><Home /></HomeLayout>)
-  expect(html).toContain('PM·CS 학습 길라잡이')
+  expect(html).toContain('별타래 · StarSkein')
   expect(html).toContain('href="/learn/library"')
   expect(html).toContain('href="/cs"')
   expect(html).not.toContain('오늘 질문부터')

@@ -104,7 +104,7 @@ export default async function QuestionsPage({
         href="/"
         className="-my-[14px] py-[14px] text-[13px] text-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        ← CS 길라잡이
+        ← 별타래
       </Link>
 
       <h1 className="mt-6 text-[26px] font-extrabold leading-[1.35] tracking-[-0.02em] sm:text-[30px]">

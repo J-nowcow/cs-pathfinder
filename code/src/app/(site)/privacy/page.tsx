@@ -18,7 +18,7 @@ import type { Metadata } from 'next'
  */
 export const metadata: Metadata = {
   title: '개인정보처리방침',
-  description: 'CS 길라잡이가 무엇을 저장하고 무엇을 저장하지 않는지.',
+  description: '별타래가 무엇을 저장하고 무엇을 저장하지 않는지.',
 }
 
 /** 이 방침이 마지막으로 사실과 대조된 날 */
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
     <main className="mx-auto max-w-[680px] px-5 py-10">
       <h1 className="text-[24px] font-bold leading-[1.35]">개인정보처리방침</h1>
       <p className="mt-3 text-[15px] leading-[1.75] text-muted">
-        CS 길라잡이(이하 &lsquo;서비스&rsquo;)는 가입 없이 쓸 수 있습니다. 그래도 서비스를 돌리는 데
+        별타래(이하 &lsquo;서비스&rsquo;)는 가입 없이 쓸 수 있습니다. 그래도 서비스를 돌리는 데
         필요한 최소한을 저장합니다. 무엇을 저장하고 무엇을 저장하지 않는지 아래에 적습니다.
       </p>
       <p className="mt-2 text-[13px] text-faint">최근 고친 날: {REVIEWED}</p>

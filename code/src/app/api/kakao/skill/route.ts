@@ -65,7 +65,7 @@ export async function POST(request: Request): Promise<Response> {
 
   if (!utterance || utterance === '도움말') {
     return kakaoText(
-      `CS 길라잡이 봇입니다.\n"오늘의 질문"이라고 보내면 오늘 발행된 질문을, CS 궁금증을 보내면 비슷한 질문의 해설을 찾아 드립니다.\n\n전체 질문 목록: ${SITE}/questions`,
+      `별타래 봇입니다.\n"오늘의 질문"이라고 보내면 오늘 발행된 질문을, CS 궁금증을 보내면 비슷한 질문의 해설을 찾아 드립니다.\n\n전체 질문 목록: ${SITE}/questions`,
     )
   }
 

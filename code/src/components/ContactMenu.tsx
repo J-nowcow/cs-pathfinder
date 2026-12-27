@@ -19,7 +19,7 @@ import { useEffect, useRef, useState } from 'react'
 const REPO = 'https://github.com/J-nowcow/cs-pathfinder'
 const ISSUE = `${REPO}/issues/new`
 const MAIL = 'wkdgusdn0321@naver.com'
-const SUBJECT = encodeURIComponent('[CS 길라잡이] 문의')
+const SUBJECT = encodeURIComponent('[별타래] 문의')
 
 export function ContactMenu() {
   const [open, setOpen] = useState(false)

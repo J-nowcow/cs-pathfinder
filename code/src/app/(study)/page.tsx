@@ -14,7 +14,7 @@ export default function LearningPage() {
       <section className="desk-home-intro" aria-labelledby="home-heading">
         <div>
           <p className="desk-kicker">PM 이론 · CS 이론 · 자격증 대비</p>
-          <h1 id="home-heading">PM·CS 학습 길라잡이</h1>
+          <h1 id="home-heading">별타래 · StarSkein</h1>
           <p className="desk-home-lead">
             개념을 읽고 사례로 이해하고 직접 설명해 보세요.
             공부할 분야를 고르면 수업과 연습으로 이어집니다.
@@ -36,10 +36,10 @@ export default function LearningPage() {
       </section>
       <section className="desk-home-return" aria-labelledby="home-orbit-heading">
         <div>
-          <h2 id="home-orbit-heading">Orbit 체험판</h2>
+          <h2 id="home-orbit-heading">별타래 체험판</h2>
           <p>RAG, HTTP 캐시, Git 브랜치의 예시 질문을 읽고 로그인 없이 실험해 보세요.</p>
         </div>
-        <a href="/orbit">Orbit 공개 체험판 열기 →</a>
+        <a href="/orbit">공개 체험판 열기 →</a>
       </section>
       <section className="desk-home-return" aria-labelledby="home-return-heading">
         <div>

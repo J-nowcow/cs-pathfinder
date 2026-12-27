@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { SITE_DISPLAY_NAME, SITE_NAME } from '@/lib/site'
 
 /**
  * 홈 화면에 추가할 수 있게 한다.
@@ -23,9 +24,9 @@ import type { MetadataRoute } from 'next'
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'CS 길라잡이',
+    name: SITE_DISPLAY_NAME,
     /* 홈 화면 아이콘 아래에 들어가는 이름. 길면 잘린다 */
-    short_name: 'CS 길라잡이',
+    short_name: SITE_NAME,
     description: '하루에 CS 면접 질문 하나. 궁금한 곳으로 파고들면 파고든 만큼 지도가 남습니다.',
     start_url: '/',
     display: 'standalone',

@@ -6,7 +6,10 @@ const mocks = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/db/bootstrap', () => ({ ensureSeeded: mocks.ensureSeeded }))
 vi.mock('@/lib/db/catalog', () => ({ loadCatalog: mocks.loadCatalog }))
-vi.mock('@/lib/site', () => ({ siteUrl: () => new URL('https://example.com') }))
+vi.mock('@/lib/site', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/lib/site')>(),
+  siteUrl: () => new URL('https://example.com'),
+}))
 import { GET as index } from '@/app/llms.txt/route'
 import { GET as full } from '@/app/llms-full.txt/route'
 
@@ -29,7 +32,9 @@ describe('public machine-readable source routes', () => {
     expect(mocks.ensureSeeded).toHaveBeenCalledTimes(1)
     expect(mocks.loadCatalog).toHaveBeenCalledExactlyOnceWith(undefined, options)
     expect(mocks.ensureSeeded.mock.invocationCallOrder[0]).toBeLessThan(mocks.loadCatalog.mock.invocationCallOrder[0])
-    expect(await response.text()).toContain('https://example.com/learn/cases/github-migration-2026')
+    const text = await response.text()
+    expect(text).toMatch(/^# 별타래 · StarSkein/)
+    expect(text).toContain('https://example.com/learn/cases/github-migration-2026')
   })
 
   it('does not serve a success document when the public catalog fails', async () => {

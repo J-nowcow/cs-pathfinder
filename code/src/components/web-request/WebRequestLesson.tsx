@@ -58,7 +58,7 @@ export function WebRequestLesson() {
   const result = frame.phase === 'result'
   return <div className="study-poc wr-lesson" data-web-request-interactive="true" onKeyDown={keyboard}>
     <a className="sp-skip" href="#wr-main">학습 내용으로 건너뛰기</a>
-    <header className="sp-top"><a href="/" className="sp-brand">CS 길라잡이</a><nav className="sp-public-nav" aria-label="학습 메뉴"><a href="/#desk-shelf-title">공부 자료</a><a href="/learn/db-connections">DB 연결·잠금·대기</a></nav></header>
+    <header className="sp-top"><a href="/" className="sp-brand">별타래</a><nav className="sp-public-nav" aria-label="학습 메뉴"><a href="/#desk-shelf-title">공부 자료</a><a href="/learn/db-connections">DB 연결·잠금·대기</a></nav></header>
     <main className="sp-shell" id="wr-main">
       <h1 className="sp-title">{WEB_REQUEST_TITLE}</h1>
       <p className="wr-intro">{WEB_REQUEST_ANSWER}</p>

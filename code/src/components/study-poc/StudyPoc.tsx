@@ -247,7 +247,7 @@ export function StudyPoc({ publicLesson = false }: { publicLesson?: boolean }) {
 
   return <div className="study-poc" data-db-lesson-interactive={publicLesson || undefined}>
     <a className="sp-skip" href="#sp-activity">학습 내용으로 건너뛰기</a>
-    <header className="sp-top"><a href="/" className="sp-brand">CS 길라잡이</a><nav className="sp-public-nav" aria-label="학습 메뉴">{publicLesson ? <><a href="/#desk-shelf-title">공부 자료</a><a href="/learn/library">내 서재</a></> : <span className="sp-mode">커넥션 풀</span>}</nav></header>
+    <header className="sp-top"><a href="/" className="sp-brand">별타래</a><nav className="sp-public-nav" aria-label="학습 메뉴">{publicLesson ? <><a href="/#desk-shelf-title">공부 자료</a><a href="/learn/library">내 서재</a></> : <span className="sp-mode">커넥션 풀</span>}</nav></header>
     <div className="sp-shell">
       {session && !showStart && !showIntro && <div className="sp-session-header"><nav aria-label="현재 학습과 단계"><ol className="sp-steps">{order.map((id, index) => <li key={id}><button type="button" className="sp-step" aria-current={activity === id ? 'step' : undefined} onClick={() => goTo(id)}><span>{index + 1}</span>{LABELS[id]}</button></li>)}</ol></nav><details><summary>현재 질문</summary><p>{session.goal}</p></details></div>}
       {session && !showStart && !showIntro && activity !== 'explain' && <button type="button" className="sp-text-button sp-intro-entry" onClick={() => { setShowIntro(true); focusNext.current = true }}>DB 연결 처음 보기</button>}

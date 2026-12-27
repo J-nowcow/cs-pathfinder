@@ -57,12 +57,12 @@ ${url ? `<link rel="canonical" href="${escape(url)}">
 <meta property="og:image" content="${escape(image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="밤하늘을 배경으로 한 Orbit 체험판 그림">
+<meta property="og:image:alt" content="밤하늘을 나는 별타래 체험판 캐릭터">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escape(title)}">
 <meta name="twitter:description" content="${escape(description)}">
 <meta name="twitter:image" content="${escape(image)}">
-<meta name="twitter:image:alt" content="밤하늘을 배경으로 한 Orbit 체험판 그림">`
+<meta name="twitter:image:alt" content="밤하늘을 나는 별타래 체험판 캐릭터">`
   : '<meta name="robots" content="noindex, nofollow">'}
 <link rel="icon" type="image/webp" href="${root}assets/icon-tail.webp">
 <link rel="stylesheet" href="${root}style.css">
@@ -82,6 +82,7 @@ const website = {
   '@type': 'WebSite',
   ...(origin ? { '@id': absolute(pagePath() + '#website'), url: absolute(pagePath()) } : {}),
   name: siteName,
+  alternateName: 'StarSkein',
   description: homeDescription,
   inLanguage: 'ko',
 };

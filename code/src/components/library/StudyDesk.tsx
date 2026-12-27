@@ -43,7 +43,7 @@ export function StudyDesk({
               <path d="M12 6.5v14M6 9l3 .5m-3 3 3 .5m6-4 3-.5m-3 4 3-.5" />
             </svg>
           </span>
-          CS 길라잡이
+          별타래
         </Link>
         <StudyNavigation section={section} />
       </header>

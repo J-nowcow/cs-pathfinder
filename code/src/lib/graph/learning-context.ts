@@ -215,7 +215,7 @@ export function formatKnowledgeMarkdown(
     }
   }
   const lines = [
-    '# CS Pathfinder 연결 정리', '',
+    '# StarSkein 연결 정리', '',
     `생성 시각: ${created.toISOString()}`, `링크 기준: ${base.origin}`, '',
     '이 브라우저의 공개 질문 읽기·답변 기록을 지도와 함께 정리한 문서입니다.',
     '읽음·답변 표시는 이해도 평가가 아닙니다. 추정된 관계는 틀릴 수 있습니다.',

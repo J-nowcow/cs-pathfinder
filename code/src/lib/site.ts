@@ -12,10 +12,11 @@
  * 우선순위가 있다.
  * 1. NEXT_PUBLIC_SITE_URL — 직접 지정. 도메인을 붙이면 여기만 바꾸면 된다
  * 2. 프리뷰 배포 — 자기 주소. 프리뷰 미리보기가 프로덕션을 가리키면 확인이 안 된다
- * 3. 프로덕션 — VERCEL_PROJECT_PRODUCTION_URL. Vercel이 주는 안정된 도메인이다
+ * 3. 프로덕션 — 기존 공개 도메인. Vercel 프로젝트 이름과 별도로 유지한다.
  * 4. 로컬
  */
 const LOCAL = 'http://localhost:3000'
+const PRODUCTION = 'https://cs-pathfinder.vercel.app'
 
 function resolve(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim()
@@ -24,6 +25,8 @@ function resolve(): string {
   if (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`
   }
+
+  if (process.env.VERCEL_ENV === 'production') return PRODUCTION
 
   const production = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
   if (production) return `https://${production}`
@@ -68,7 +71,9 @@ export const OG_IMAGE_PATH = '/opengraph-image.png'
  * 따로 놀아서, 이름을 바꿨을 때 **네 곳에 옛 이름이 남았다**. `/questions`와
  * `/map`의 공유 카드 제목이 그랬다.
  */
-export const SITE_NAME = 'CS 길라잡이'
+export const SITE_NAME = '별타래'
+export const SITE_NAME_EN = 'StarSkein'
+export const SITE_DISPLAY_NAME = `${SITE_NAME} · ${SITE_NAME_EN}`
 
 export function socialMeta(args: {
   /** 이 화면의 이름만 준다. 뒤에 서비스 이름은 여기서 붙인다 */
@@ -78,7 +83,7 @@ export function socialMeta(args: {
   type?: 'article' | 'website'
   path?: string
 }) {
-  const images = [OG_IMAGE_PATH]
+  const image = { url: OG_IMAGE_PATH, alt: SITE_DISPLAY_NAME }
 
   /*
    * 공유 카드에는 서비스 이름을 직접 붙인다.
@@ -96,7 +101,7 @@ export function socialMeta(args: {
      *
      * openGraph와 twitter만 채우고 있어서, 이걸 쓰는 화면은 전부 브라우저
      * 제목이 루트 기본값으로 떨어졌다 — `/questions`도 `/map`도 탭 이름이
-     * 똑같이 `CS 길라잡이`였다. 탭을 여러 개 띄우면 어느 것이 무엇인지 모른다.
+     * 같은 서비스 이름으로만 표시됐다. 탭을 여러 개 띄우면 어느 것이 무엇인지 모른다.
      */
     title: args.title,
     description: args.description,
@@ -106,14 +111,15 @@ export function socialMeta(args: {
       description: args.description,
       type: args.type ?? 'website',
       locale: 'ko_KR',
-      images,
+      siteName: SITE_NAME,
+      images: [image],
       ...(canonical ? { url: canonical } : {}),
     },
     twitter: {
       card: 'summary_large_image' as const,
       title: full,
       description: args.description,
-      images,
+      images: [{ ...image, url: '/twitter-image.png' }],
     },
   }
 }

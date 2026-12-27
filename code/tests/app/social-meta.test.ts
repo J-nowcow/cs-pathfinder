@@ -43,6 +43,6 @@ describe('socialMeta', () => {
  */
 describe('옛 이름', () => {
   it('서비스 이름은 한 곳에서만 온다', () => {
-    expect(SITE_NAME).toBe('CS 길라잡이')
+    expect(SITE_NAME).toBe('별타래')
   })
 })

@@ -7,7 +7,7 @@ export function StudyLessonContent({ publicLesson = false }: { publicLesson?: bo
     <noscript>
       {publicLesson && <style>{'.study-poc[data-db-lesson-interactive]{display:none!important}'}</style>}
       <article className="study-poc sp-nojs">
-        <p>CS 길라잡이 · 읽기 모드</p>
+        <p>별타래 · 읽기 모드</p>
         <h1>{DB_LESSON_TITLE}</h1>
         {publicLesson && <p>{DB_LESSON_ANSWER}</p>}
         <h2>1. 연결</h2><p>DB는 앱의 데이터를 저장하는 곳입니다. 연결 C1을 열면 앱과 DB가 명령과 결과를 주고받습니다. SQL은 DB에 보내는 명령입니다. 첫 조회 요청 R1은 counters 표에서 id가 7인 행의 value를 읽어 0을 받습니다. 행은 자료 한 건이며 id는 행을 구분하는 번호, value는 저장된 숫자입니다.</p>

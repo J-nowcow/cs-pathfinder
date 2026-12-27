@@ -90,7 +90,7 @@ export default async function SharedTreePage({ params }: { params: Promise<{ slu
         href="/"
         className="-my-[14px] py-[14px] text-[13px] font-medium text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        ← CS 길라잡이
+        ← 별타래
       </Link>
 
       <header className="mt-6">

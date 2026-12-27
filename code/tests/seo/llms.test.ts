@@ -48,7 +48,7 @@ describe('llms.txt', () => {
   })
   it('H1과 요약 인용구로 시작한다', () => {
     const out = renderLlms(catalog, 'https://example.com')
-    expect(out.startsWith('# CS 길라잡이\n\n> ')).toBe(true)
+    expect(out.startsWith('# 별타래 · StarSkein\n\n> ')).toBe(true)
   })
 
   it('질문마다 절대 주소 링크가 걸린다', () => {

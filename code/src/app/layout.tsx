@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
-import { siteUrl } from '@/lib/site'
+import { SITE_DISPLAY_NAME, SITE_NAME, siteUrl } from '@/lib/site'
 import './globals.css'
 
 const readingFont = localFont({
@@ -18,14 +18,6 @@ const headingFont = localFont({
   fallback: ['Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
 })
 
-/*
- * 이름은 `CS 길라잡이`다.
- *
- * 전에는 서비스가 하는 일을 그대로 제목에 썼다(`꼬리에 꼬리를 무는 CS 공부`).
- * 설명으로는 좋지만 이름 노릇을 못 한다 — 카톡에 붙었을 때 한 줄이 다 차고,
- * 사람이 입에 올려 부를 수가 없다. 설명은 아래 DESCRIPTION이 이미 한다.
- */
-const TITLE = 'CS 길라잡이'
 const DESCRIPTION =
   '오늘의 CS 면접 질문에서 시작해 막힌 개념과 꼬리질문을 이어서 공부하는 취준생용 학습 지도.'
 
@@ -39,7 +31,8 @@ export const metadata: Metadata = {
   // 상대 경로로 쓴 OG 이미지를 절대 주소로 펴는 기준. 없으면 Next가 추론하는데
   // 프로덕션에서 배포마다 바뀌는 임시 주소가 박힌다(lib/site.ts)
   metadataBase: siteUrl(),
-  title: { default: TITLE, template: `%s · ${TITLE}` },
+  applicationName: SITE_DISPLAY_NAME,
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: DESCRIPTION,
   robots: process.env.VERCEL_ENV === 'preview' ? { index: false, follow: false } : undefined,
   /*
@@ -60,14 +53,15 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: TITLE,
+    title: SITE_NAME,
     description: DESCRIPTION,
     type: 'website',
+    siteName: SITE_NAME,
     locale: 'ko_KR',
   },
   twitter: {
     card: 'summary_large_image',
-    title: TITLE,
+    title: SITE_NAME,
     description: DESCRIPTION,
   },
 }

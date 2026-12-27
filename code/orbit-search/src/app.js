@@ -2,7 +2,7 @@ import { notes } from './notes.js';
 
 export const basePath = new URL('./', import.meta.url).pathname;
 let root = basePath;
-export const siteName = 'Orbit 공개 체험판';
+export const siteName = '별타래 공개 체험판';
 export const pageTitle = (question) => question ? question + ' · ' + siteName : siteName;
 const path = (value = '') => {
   if (root === '/') return root + value;
@@ -190,7 +190,7 @@ let removal = null;
 function header(page, answer = false) {
   const active = page === 'learn' ? 'home' : page;
   return '<header class="topbar dark ' + (answer ? 'answer-top' : '') + '">' +
-    '<a class="brand" href="' + path() + '" aria-label="Orbit 홈">' + picture('icon-tail') + '<span>Orbit</span></a>' +
+    '<a class="brand" href="' + path() + '" aria-label="별타래 홈">' + picture('icon-tail') + '<span>별타래</span></a>' +
     (answer ? picture('sky', 'scene-art answer-sky') + picture(faceArt[face], 'answer-flight') : '') +
     '<nav class="nav" aria-label="주 메뉴">' + Object.entries(nav).map(([key, label]) =>
       '<a' + (key === 'stars' ? ' data-js' : '') + ' href="' + path(key === 'stars' ? 'private/#stars' : key === 'home' ? '' : '#map') + '"' + (active === key ? ' aria-current="' + (answer ? 'location' : 'page') + '"' : '') + '>' + label + '</a>',
@@ -214,7 +214,7 @@ function home() {
         '<span class="activity-arrow desktop-arrow">' + glyph('arrow') + '</span></strong><p>' + item.description + '</p></div>' +
         '<span class="activity-arrow mobile-arrow">' + glyph('arrow') + '</span></a>';
     }).join('') + '</div></section>' +
-    (root === '/' ? '' : '<p class="site-storage-note">이전 Orbit 주소에서 저장한 조건은 같은 브라우저로 그 주소를 열면 볼 수 있어요. 여기서는 실험 조건을 따로 저장해요.</p>') +
+    (root === '/' ? '' : '<p class="site-storage-note">다른 주소에 저장한 조건은 저장할 때 쓴 브라우저에서 그 주소를 다시 열면 내 별자리에서 확인할 수 있어요. 실험 조건은 주소마다 따로 저장돼요.</p>') +
     '<section class="question-index" id="map" aria-labelledby="question-index"><h2 id="question-index">예시 질문</h2><ul>' +
     topicIds.flatMap((topic) => topics[topic].questions.map((question) =>
       '<li><a href="' + answerURL(topic, question.id) + '">' + escape(question.text) + '</a></li>',

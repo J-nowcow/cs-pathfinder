@@ -60,7 +60,7 @@ describe('발행 시각', () => {
 describe('피드 문서', () => {
   const xml = buildRss({
     siteUrl: 'https://example.com',
-    title: 'CS 길라잡이',
+    title: '별타래',
     description: '하루에 질문 하나',
     items: [item(), item({ guid: 'daily-2026-08-07', date: '2026-08-07' })],
   })

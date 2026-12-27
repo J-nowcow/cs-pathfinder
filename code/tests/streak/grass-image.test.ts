@@ -157,7 +157,7 @@ describe('그림에 적는 말', () => {
     drawGrassImage(m.ctx, ALL_LEVELS, STATS)
     const said = m.texts().map((t) => t.text)
 
-    expect(said.some((t) => t.includes('CS 길라잡이'))).toBe(true)
+    expect(said.some((t) => t.includes('별타래'))).toBe(true)
     expect(said.some((t) => t.includes('학습 기록'))).toBe(true)
     expect(said.some((t) => t.includes('cs-pathfinder.vercel.app'))).toBe(true)
   })

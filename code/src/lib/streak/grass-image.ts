@@ -75,7 +75,7 @@ const FAMILY =
  *
  * 이름을 바꾸면 여기도 바꿔야 한다. 그 값이면 그럴 만하다.
  */
-const TITLE = 'CS 길라잡이 — 학습 기록'
+const TITLE = '별타래 — 학습 기록'
 const SITE_HOST = 'cs-pathfinder.vercel.app'
 
 /** 공유 시트에 띄울 제목. 그림에 굽는 제목과 같아야 한다 */

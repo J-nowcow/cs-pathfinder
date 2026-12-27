@@ -13,7 +13,7 @@ import type { Metadata } from 'next'
  */
 export const metadata: Metadata = {
   title: '이용약관',
-  description: 'CS 길라잡이가 약속하는 것과 약속하지 않는 것.',
+  description: '별타래가 약속하는 것과 약속하지 않는 것.',
 }
 
 /** 이 약관이 마지막으로 사실과 대조된 날 */
@@ -34,7 +34,7 @@ export default function TermsPage() {
     <main className="mx-auto max-w-[680px] px-5 py-10">
       <h1 className="text-[24px] font-bold leading-[1.35]">이용약관</h1>
       <p className="mt-3 text-[15px] leading-[1.75] text-muted">
-        CS 길라잡이(이하 &lsquo;서비스&rsquo;)를 쓰실 때의 약속입니다. 짧습니다 — 지킬 수 있는
+        별타래(이하 &lsquo;서비스&rsquo;)를 쓰실 때의 약속입니다. 짧습니다 — 지킬 수 있는
         것만 적었기 때문입니다.
       </p>
       <p className="mt-2 text-[13px] text-faint">사실과 대조한 날: {REVIEWED}</p>

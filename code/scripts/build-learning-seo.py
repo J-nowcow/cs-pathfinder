@@ -9,7 +9,7 @@ certificate=read('learning-content/certificate/course.json')
 pages=[]
 def add(path,title,description,parent=None,article=False):
     pages.append(dict(path=path,title=title,description=plain(description),parent=parent,article=article))
-add('/','PM·CS 학습 길라잡이','PM 이론·CS 이론·자격증 대비 자료를 둘러보고 개념과 사례, 연습으로 공부합니다.')
+add('/','PM·CS 학습','PM 이론·CS 이론·자격증 대비 자료를 둘러보고 개념과 사례, 연습으로 공부합니다.')
 add('/cs','CS 면접 공부','하루에 질문 하나. 꼬리에 꼬리를 무는 CS 면접 공부.','/')
 add('/learn/web-request','웹 요청에서 DB 조회까지','조회 요청이 앱 코드와 DB를 거쳐 응답으로 돌아오는 흐름을 살펴봅니다. 서버 코드를 바꾸며 두 연결의 사용 상태를 비교합니다.','/',True)
 add('/learn/db-connections','DB 연결·잠금·대기','연결 재사용부터 트랜잭션과 행 잠금까지 살펴보고 풀 크기와 수정할 행을 바꾸며 대기 위치를 비교합니다.','/',True)

@@ -2,7 +2,7 @@ import { ensureSeeded } from '@/lib/db/bootstrap'
 import { getDb } from '@/lib/db/client'
 import { kstToday } from '@/lib/daily/date'
 import { buildRss, type FeedItem } from '@/lib/feed/rss'
-import { SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 /**
  * 오늘의 질문 구독.
@@ -63,7 +63,7 @@ export async function GET() {
   return new Response(
     buildRss({
       siteUrl: SITE_URL,
-      title: 'CS 길라잡이 — 오늘의 질문',
+      title: `${SITE_NAME} · 오늘의 질문`,
       description: '하루에 CS 면접 질문 하나. 궁금한 곳으로 계속 파고들 수 있다.',
       items,
     }),

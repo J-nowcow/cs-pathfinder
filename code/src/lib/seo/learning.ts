@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import pages from '../../../data/learning-search.json'
-import { siteUrl, socialMeta, SITE_NAME } from '@/lib/site'
+import { siteUrl, socialMeta, SITE_NAME, SITE_NAME_EN } from '@/lib/site'
 
 export const learningPages = pages
 const byPath = new Map(pages.map((page) => [page.path, page]))
@@ -47,7 +47,7 @@ export function learningJsonLd(path: string) {
         ...(page.article ? { headline: page.title, mainEntityOfPage: url, isAccessibleForFree: true } : { name: page.title }),
         description: page.description, inLanguage: 'ko',
         isPartOf: { '@type': 'WebSite', '@id': new URL('/#website', base).href, name: SITE_NAME } },
-      ...(path === '/' ? [{ '@type': 'WebSite', '@id': new URL('/#website', base).href, name: SITE_NAME, url, description: page.description, inLanguage: 'ko' }] : []),
+      ...(path === '/' ? [{ '@type': 'WebSite', '@id': new URL('/#website', base).href, name: SITE_NAME, alternateName: SITE_NAME_EN, url, description: page.description, inLanguage: 'ko' }] : []),
       ...(chain.length > 1 ? [{ '@type': 'BreadcrumbList',
         itemListElement: chain.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, item: new URL(p.path, base).href })) }] : []),
     ],
