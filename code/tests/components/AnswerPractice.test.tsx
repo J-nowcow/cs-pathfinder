@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import userEvent from '@testing-library/user-event'
 import { installBrowserLocks } from '../helpers/browser-locks'
 import { AnswerPractice } from '@/components/AnswerPractice'
+import * as answerRevision from '@/lib/answer-practice/revision'
 import {
   ANSWER_PRACTICE_STORAGE_KEY,
   LEGACY_ANSWER_PRACTICE_STORAGE_KEY,
@@ -14,10 +15,16 @@ import {
   saveAnswerReview,
 } from '@/lib/answer-practice/storage'
 
+vi.mock('@/lib/answer-practice/revision', async () => {
+  const { mockAnswerRevision } = await import('../helpers/answer-revision')
+  return mockAnswerRevision()
+})
+
 let restoreLocks: () => void
 beforeEach(() => {
   window.localStorage.clear()
   window.sessionStorage.clear()
+  window.sessionStorage.removeItem('test.answer-fence')
   restoreLocks = installBrowserLocks()
 })
 afterEach(() => {
@@ -253,4 +260,46 @@ it('leaves unreadable browser data intact and offers a retry for a failed review
   await user.click(screen.getByRole('button', { name: '설명할 수 있어요' }))
   await waitFor(() => expect(readAnswerPractice().reviews.q1.status).toBe('understood'))
   expect(screen.getByRole('button', { name: '설명할 수 있어요' }).getAttribute('aria-pressed')).toBe('true')
+})
+
+it('does not write from an older localStorage snapshot even with the write lock', async () => {
+  const key = ANSWER_PRACTICE_STORAGE_KEY
+  expect((await saveAnswerDraft('q1', '합성 초안 A', {})).status).toBe('saved')
+  const stale = localStorage.getItem(key)
+  expect((await saveAnswerDraft('q2', '합성 초안 B', {})).status).toBe('saved')
+  const latest = localStorage.getItem(key)
+  const read = localStorage.getItem.bind(localStorage)
+  const snapshot = vi.spyOn(localStorage, 'getItem')
+    .mockImplementation((name) => name === key ? stale : read(name))
+  const write = vi.spyOn(localStorage, 'setItem')
+  expect((await saveAnswerReview('q1', 'needs-review', undefined)).status).toBe('outdated')
+  expect(write).not.toHaveBeenCalled()
+  snapshot.mockRestore()
+  expect(localStorage.getItem(key)).toBe(latest)
+  expect((await saveAnswerReview('q1', 'needs-review', undefined)).status).toBe('saved')
+  expect((await saveAnswerReview('q2', 'understood', undefined)).status).toBe('saved')
+  expect(Object.keys(readAnswerPractice().drafts)).toHaveLength(2)
+  expect(Object.keys(readAnswerPractice().reviews)).toHaveLength(2)
+})
+
+it('does not carry a queued draft into storage that was cleared while the editor was open', async () => {
+  expect((await saveAnswerDraft('q1', '초기화할 합성 답', {})).status).toBe('saved')
+  const beforeClear = draftBase(readAnswerPractice(), 'q2')
+  localStorage.clear()
+  sessionStorage.removeItem('test.answer-fence')
+  expect((await saveAnswerDraft('q2', '초기화 전 대기 입력', beforeClear)).status).toBe('outdated')
+  expect(localStorage.getItem(ANSWER_PRACTICE_STORAGE_KEY)).toBeNull()
+  expect((await saveAnswerDraft('q2', '초기화 후 새 입력', draftBase(readAnswerPractice(), 'q2'))).status).toBe('saved')
+})
+
+it('does not write the previous browser record after storage is cleared during the reservation', async () => {
+  expect((await saveAnswerDraft('q1', '초기화 전 합성 초안', {})).status).toBe('saved')
+  const base = draftBase(readAnswerPractice(), 'q2')
+  const writeRevision = answerRevision.writeAnswerRevision
+  vi.spyOn(answerRevision, 'writeAnswerRevision').mockImplementationOnce(async (database, value) => {
+    await writeRevision(database, value)
+    localStorage.clear()
+  })
+  expect((await saveAnswerDraft('q2', '초기화 전 새 입력', base)).status).toBe('outdated')
+  expect(localStorage.getItem(ANSWER_PRACTICE_STORAGE_KEY)).toBeNull()
 })

@@ -13,7 +13,7 @@ import {
   type DraftBase,
 } from '@/lib/answer-practice/storage'
 
-type SaveStatus = 'saved' | 'saving' | 'failed' | 'conflict' | 'recovered'
+type SaveStatus = 'saved' | 'saving' | 'failed' | 'outdated' | 'conflict' | 'recovered'
 type PendingDraft = { text: string; id: string; compositionBase?: DraftBase }
 
 function readPendingDraft(key: string): PendingDraft | null {
@@ -103,7 +103,7 @@ export function useAnswerPractice(nodeId: string) {
         .some((entry) => (entry as PerformanceNavigationTiming).type === 'reload')
     if ((original && (!reloading || original.draft?.updatedAt !== current.draft?.updatedAt ||
         original.draft?.text !== current.draft?.text || original.deletion !== current.deletion ||
-        original.epoch !== current.epoch)) ||
+        original.epoch !== current.epoch || (original.hadRecords && !current.hadRecords))) ||
         draft.text === (current.draft?.text ?? '')) {
       clearPendingDraft(recoveryKey, draft)
       return
@@ -135,7 +135,7 @@ export function useAnswerPractice(nodeId: string) {
     setSaveStatus('saving')
     const write = saveAnswerDraft(nodeId, change.text, base.current).then((result) => {
       inFlight.current = null
-      if (result.status !== 'failed') showConfirmed(result.state)
+      if ('state' in result) showConfirmed(result.state)
       if (result.status !== 'saved') {
         conflicted.current = result.status === 'conflict'
         setSaveStatus(result.status)
@@ -255,7 +255,7 @@ export function useAnswerPractice(nodeId: string) {
         return
       }
       const result = await saveAnswerReview(nodeId, status, state.reviews[nodeId])
-      if (result.status !== 'failed') showConfirmed(result.state)
+      if ('state' in result) showConfirmed(result.state)
       setReviewStatus(result.status)
     } finally {
       reviewing.current = false
@@ -295,7 +295,7 @@ export function useAnswerPractice(nodeId: string) {
     onBlur: () => { if (pending.current) void flushDraft(); else refresh() },
     changeOpenPreference: async (checked: boolean) => {
       const result = await saveAnswerOpenPreference(checked)
-      if (result.status !== 'failed') showConfirmed(result.state)
+      if ('state' in result) showConfirmed(result.state)
       else setSaveStatus('failed')
     },
   }

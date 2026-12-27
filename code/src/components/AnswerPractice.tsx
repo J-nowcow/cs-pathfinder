@@ -77,7 +77,8 @@ function AnswerEditor({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: st
                     ? '저장 중…'
                     : saveStatus === 'conflict'
                       ? '다른 탭에서 이 초안이 바뀌었어요. 지금 입력은 여기에 남아 있어요.'
-                      : saveStatus === 'unreadable' ? '저장된 초안을 읽지 못했어요.'
+                      : saveStatus === 'outdated' ? '최신 기록을 확인하지 못했어요. 입력은 이 탭에 남아 있어요.'
+                        : saveStatus === 'unreadable' ? '저장된 초안을 읽지 못했어요.'
                         : saveStatus === 'recovered' ? '이 탭에서 저장하지 못한 입력을 불러왔어요.'
                           : '저장하지 못했어요.'}
               </span>
@@ -92,7 +93,7 @@ function AnswerEditor({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: st
               )}
             </span>
           </div>
-          {(saveStatus === 'failed' || saveStatus === 'unreadable') && (
+          {(saveStatus === 'failed' || saveStatus === 'outdated' || saveStatus === 'unreadable') && (
             <button type="button" className="min-h-11 text-sm text-accent" onClick={retryDraft}>초안 다시 확인하기</button>
           )}
           {(saveStatus === 'conflict' || saveStatus === 'recovered') && (
@@ -142,7 +143,8 @@ function AnswerEditor({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: st
                 <p role="status" className="mt-2 text-sm text-muted">
                   {reviewSaveStatus === 'saving' ? '복습일을 저장하는 중이에요.'
                     : reviewSaveStatus === 'conflict' ? '다른 탭의 기록을 불러왔어요. 복습을 표시하려면 다시 눌러 주세요.'
-                      : '복습일을 저장하지 못했어요. 기존 복습일은 그대로예요. 다시 눌러 주세요.'}
+                      : reviewSaveStatus === 'outdated' ? '최신 기록을 확인하지 못했어요. 복습일을 저장하려면 다시 눌러 주세요.'
+                      : '복습일을 저장하지 못했어요. 다시 눌러 주세요.'}
                 </p>
               )}
             </div>

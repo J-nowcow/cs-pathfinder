@@ -1,5 +1,6 @@
 import { kstToday } from '@/lib/daily/date'
 import { shiftDay } from '@/lib/streak/storage'
+import { openAnswerRevision, readAnswerRevision, writeAnswerRevision } from './revision'
 
 export const ANSWER_PRACTICE_STORAGE_KEY = 'csqt.answer-practice.v2'
 export const LEGACY_ANSWER_PRACTICE_STORAGE_KEY = 'csqt.answer-practice.v1'
@@ -186,8 +187,8 @@ export function deserializeAnswerPractice(raw: string | null): AnswerPracticeSta
   }
 }
 
-export function serializeAnswerPractice(state: AnswerPracticeState): string {
-  return JSON.stringify({ version: 2, ...state })
+export function serializeAnswerPractice(state: AnswerPracticeState, writeRevision?: string): string {
+  return JSON.stringify({ version: 2, ...state, writeRevision })
 }
 
 /** 최근 초안만 남긴다. 빈 답은 삭제로 취급하되 복습 일정은 유지한다. */
@@ -236,18 +237,26 @@ export function markAnswerReview(
   }
 }
 
-export function readAnswerPractice(): AnswerPracticeState {
+function readAnswerRaw(): string | null {
   const storage = window.localStorage
-  const raw = storage.getItem(ANSWER_PRACTICE_STORAGE_KEY)
-    ?? storage.getItem(LEGACY_ANSWER_PRACTICE_STORAGE_KEY)
-  if (raw === null) return emptyAnswerPractice()
+  return storage.getItem(ANSWER_PRACTICE_STORAGE_KEY) ?? storage.getItem(LEGACY_ANSWER_PRACTICE_STORAGE_KEY)
+}
+
+function readAnswerSnapshot(): { state: AnswerPracticeState; revision?: string; raw: string | null } {
+  const raw = readAnswerRaw()
+  if (raw === null) return { state: emptyAnswerPractice(), raw }
   const parsed = JSON.parse(raw)
   if (!parsed || (parsed.version !== 1 && parsed.version !== 2) ||
       ['drafts', 'reviews', 'practiceDays', 'draftDeletions'].some((field) => {
         const value = parsed[field]
         return field in parsed && (!value || typeof value !== 'object' || Array.isArray(value))
       })) throw new Error('Unreadable answer practice')
-  return deserializeAnswerPractice(raw)
+  const revision = typeof parsed.writeRevision === 'string' ? parsed.writeRevision : undefined
+  return { state: deserializeAnswerPractice(raw), revision, raw }
+}
+
+export function readAnswerPractice(): AnswerPracticeState {
+  return readAnswerSnapshot().state
 }
 
 export function loadAnswerPractice(): AnswerPracticeState {
@@ -280,20 +289,42 @@ export function observeAnswerPractice(refresh: () => void): () => void {
 
 export type AnswerEditResult =
   | { status: 'saved' | 'conflict'; state: AnswerPracticeState }
-  | { status: 'failed' }
+  | { status: 'failed' | 'outdated' }
 
 async function editAnswerPractice(
   edit: (latest: AnswerPracticeState) => AnswerPracticeState | null,
+  hadRecords = false,
 ): Promise<AnswerEditResult> {
   try {
-    // localStorage has no atomic read/modify/write operation across tabs.
-    // All answer writers use one origin-scoped lock and never queue a full snapshot.
-    const result = await navigator.locks.request(ANSWER_PRACTICE_STORAGE_KEY, (): AnswerEditResult => {
-      const latest = readAnswerPractice()
-      const next = edit(latest)
-      if (!next) return { status: 'conflict', state: latest }
-      if (next !== latest) window.localStorage.setItem(ANSWER_PRACTICE_STORAGE_KEY, serializeAnswerPractice(next))
-      return { status: 'saved', state: next }
+    const result = await navigator.locks.request(ANSWER_PRACTICE_STORAGE_KEY, async (): Promise<AnswerEditResult> => {
+      const database = await openAnswerRevision()
+      try {
+        const expected = await readAnswerRevision(database)
+        const { state: latest, revision, raw } = readAnswerSnapshot()
+        // A Web Lock does not invalidate another renderer's localStorage cache.
+        if (revision !== expected || (hadRecords && raw === null)) return { status: 'outdated' }
+        const next = edit(latest)
+        if (!next) return { status: 'conflict', state: latest }
+        if (next === latest) return { status: 'saved', state: latest }
+        const writeRevision = crypto.randomUUID()
+        const snapshot = serializeAnswerPractice(next, writeRevision)
+        // Reserve durably first. An interruption between stores blocks newer writes.
+        await writeAnswerRevision(database, writeRevision)
+        try {
+          // A browser data reset does not have to take the app's lock.
+          if (readAnswerRaw() === raw) {
+            window.localStorage.setItem(ANSWER_PRACTICE_STORAGE_KEY, snapshot)
+            return { status: 'saved', state: next }
+          }
+        } catch (error) {
+          await writeAnswerRevision(database, expected)
+          throw error
+        }
+        await writeAnswerRevision(database, expected)
+        return { status: 'outdated' }
+      } finally {
+        database.close()
+      }
     })
     if (result.status === 'saved') window.dispatchEvent(new Event(ANSWER_PRACTICE_CHANGED))
     return result
@@ -302,10 +333,17 @@ async function editAnswerPractice(
   }
 }
 
-export type DraftBase = { draft?: AnswerDraft; deletion?: string; epoch?: string }
+export type DraftBase = {
+  draft?: AnswerDraft; deletion?: string; epoch?: string; hadRecords?: boolean
+}
 
 export function draftBase(state: AnswerPracticeState, nodeId: string): DraftBase {
-  return { draft: state.drafts[nodeId], deletion: state.draftDeletions?.[nodeId], epoch: state.draftDeletionEpoch }
+  return {
+    draft: state.drafts[nodeId],
+    deletion: state.draftDeletions?.[nodeId],
+    epoch: state.draftDeletionEpoch,
+    hadRecords: Boolean(Object.keys(state.drafts).length || Object.keys(state.reviews).length),
+  }
 }
 
 export function saveAnswerDraft(nodeId: string, text: string, base: DraftBase): Promise<AnswerEditResult> {
@@ -324,7 +362,7 @@ export function saveAnswerDraft(nodeId: string, text: string, base: DraftBase): 
       if (deletions.length > MAX_ANSWER_REVIEWS) next.draftDeletionEpoch = crypto.randomUUID()
     }
     return next
-  })
+  }, base.hadRecords)
 }
 
 export function saveAnswerReview(

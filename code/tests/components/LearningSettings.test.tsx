@@ -1,14 +1,20 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { installBrowserLocks } from '../helpers/browser-locks'
 import { LearningSettings } from '@/components/LearningSettings'
 import { ANSWER_PRACTICE_STORAGE_KEY, deserializeAnswerPractice } from '@/lib/answer-practice/storage'
 
+vi.mock('@/lib/answer-practice/revision', async () => {
+  const { mockAnswerRevision } = await import('../helpers/answer-revision')
+  return mockAnswerRevision()
+})
+
 let restoreLocks: () => void
 beforeEach(() => {
   window.localStorage.clear()
+  window.sessionStorage.removeItem('test.answer-fence')
   restoreLocks = installBrowserLocks()
 })
 afterEach(() => { cleanup(); restoreLocks() })
