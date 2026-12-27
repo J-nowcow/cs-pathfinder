@@ -1,13 +1,23 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { calculateFloat, parseFloatDuration } from '@/lib/pmp/float'
 import { scheduleDefaults, scheduleNetwork } from '@/lib/pmp/schedule'
 
 const fields = Object.fromEntries(Object.entries(scheduleDefaults).map(([id, duration]) => [id, String(duration)]))
 
+function readDurations(form: HTMLFormElement) {
+  const entries = new FormData(form)
+  return Object.fromEntries(scheduleNetwork.order.map((id) => [id, String(entries.get(id) ?? '')]))
+}
+
 export function PmpScheduleLab() {
+  const form = useRef<HTMLFormElement>(null)
   const [input, setInput] = useState(fields)
+  useEffect(() => {
+    // Read edits that arrived while the server-rendered inputs were already visible.
+    if (form.current) setInput(readDurations(form.current))
+  }, [])
   const durations = Object.fromEntries(scheduleNetwork.order.map((id) => [id, parseFloatDuration(input[id]) ?? NaN]))
   const result = calculateFloat(scheduleNetwork, durations)
 
@@ -16,21 +26,23 @@ export function PmpScheduleLab() {
       <p className="study-meta">작업 네 개로 비교하는 일정</p>
       <h2 id="schedule-title">어떤 작업을 줄여야 더 일찍 끝날까요?</h2>
       <p>A가 끝나면 B와 C를 동시에 시작할 수 있습니다. 두 작업이 모두 끝나야 D를 시작합니다.</p>
-      <div className="pmp-float-inputs">
-        {scheduleNetwork.order.map((id) => (
-          <label key={id}>
-            {id} 기간 (일)
-            <input type="number" inputMode="numeric" min="1" max="100" step="1"
-              value={input[id]} aria-invalid={Number.isNaN(durations[id])}
-              aria-describedby="schedule-help"
-              onChange={(event) => setInput({ ...input, [id]: event.target.value })} />
-          </label>
-        ))}
-      </div>
-      <p id="schedule-help" className="study-meta">기간은 1~100일 사이의 정수로 입력하세요. 바꾼 기간은 지금 실습에만 적용됩니다.</p>
-      <div className="pmp-float-presets">
-        <button type="button" onClick={() => setInput(fields)}>처음 기간으로 되돌리기</button>
-      </div>
+      <form ref={form} onInput={(event) => setInput(readDurations(event.currentTarget))}
+        onReset={() => setInput(fields)} onSubmit={(event) => event.preventDefault()}>
+        <div className="pmp-float-inputs">
+          {scheduleNetwork.order.map((id) => (
+            <label key={id}>
+              {id} 기간 (일)
+              <input type="number" name={id} inputMode="numeric" min="1" max="100" step="1"
+                defaultValue={fields[id]} aria-invalid={Number.isNaN(durations[id])}
+                aria-describedby="schedule-help" />
+            </label>
+          ))}
+        </div>
+        <p id="schedule-help" className="study-meta">기간은 1~100일 사이의 정수로 입력하세요. 바꾼 기간은 지금 실습에만 적용됩니다.</p>
+        <div className="pmp-float-presets">
+          <button type="reset">처음 기간으로 되돌리기</button>
+        </div>
+      </form>
       {result ? (
         <>
           <figure className="pmp-float-figure">
