@@ -14,6 +14,12 @@ describe('public learning search', () => {
     ['how does a web request work', '/learn/web-request'],
     ['isolation levels', '/learn/engineer/transactions'],
     ['웹 요청이 DB까지 어떻게 가나요?', '/learn/web-request'],
+    ['요청이 서버까지 어떻게 가요', '/learn/web-request'],
+    ['서버까지 웹 요청이 가는지', '/learn/web-request'],
+    ['웹   요청 흐름', '/learn/web-request'],
+    ['깃허브 이전', '/learn/cases/github-migration-2026'],
+    ['이전을 깃허브에서', '/learn/cases/github-migration-2026'],
+    ['GitHub', '/learn/cases/github-migration-2026'],
     ['디비   연결', '/learn/db-connections'],
     ['connection POOL', '/learn/db-connections'],
     ['동시성 제어', '/learn/engineer/concurrency'],
@@ -32,6 +38,7 @@ describe('public learning search', () => {
     ['지라란 무엇인가요?', '/learn/jira'],
     ['깃은 뭐야', 'git/intro'],
     ['캐시는 왜 빨라요?', 'cache/intro'],
+    ['캐시 원리가 뭐야', 'cache/intro'],
     ['회귀 테스트', '/learn/certificate/test-oracle-regression'],
     ['JavaScript 예외 처리', '/learn/certificate/synchronous-exception-flow'],
     ['컨테이너와 선언적 운영', '/learn/engineer/containers'],
@@ -45,11 +52,15 @@ describe('public learning search', () => {
     expect(locations(query)[0]).toBe(expected)
   })
 
-  it.each(['', '?', '개념 질문', '공부 자료'])('offers a narrower query for %j', query => {
+  it.each(['', '?', '개념 질문', '공부 자료', '개념은'])('offers a narrower query for %j', query => {
     expect(search(query)).toEqual({ state: 'prompt', entries: [] })
   })
 
-  it.each(['캐시 충돌 방지', 'Jira 관리자 권한 복구', '동시성 잠금 공격 복제', '라이다 오차 보정', '비공개 답안'])('avoids invented matches for %s', query => {
+  it('does not let repeated weak terms turn a mention into a match', () => {
+    expect(search('보관 보관').entries).toEqual([])
+  })
+
+  it.each(['캐시 충돌 방지', 'Jira 관리자 권한 복구', '동시성 잠금 공격 복제', '라이다 오차 보정', '비공개 답안', '서', '가', '웹 요청 건축', '깃허브 배우 이전'])('avoids invented matches for %s', query => {
     expect(search(query)).toEqual({ state: 'empty', entries: [] })
   })
 

@@ -247,8 +247,8 @@ export function LibraryProgress({
         {latest ? focus : (
           <section className="desk-shelf-empty" aria-labelledby="shelf-empty-heading">
             <OpenBookArt />
-            <h2 id="shelf-empty-heading">아직 읽은 자료가 없어요.</h2>
-            <p>자료를 읽거나 답안을 쓰면 이곳에서 이어 볼 수 있습니다.</p>
+            <h2 id="shelf-empty-heading">서재에서 읽은 수업이 아직 없어요.</h2>
+            <p>수업을 읽거나 답안을 쓰면 여기서 이어 볼 수 있어요. 저장한 실험 조건은 <a href="/orbit/private#stars">내 별자리</a>에서 찾아보세요.</p>
             <a href="/learn/resources" className="desk-primary">공부 자료 둘러보기 →</a>
           </section>
         )}

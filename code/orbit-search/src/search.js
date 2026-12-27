@@ -7,18 +7,23 @@ const filler = new Set([
   '왜', '뭐', '무슨', '어떤', '무엇', '어떻게', '뭐야', '뭐예요', '뭐에요', '뭔가요',
   '무엇인가요', '무엇인지', '알려줘', '설명해줘', '알려', '설명해', '줘', '주세요',
   '읽기', '원리', '찾기', '찾아줘', '싶어요', '가나요', '하는', '되는', '보는',
+  '가요', '가는지', '가죠', '가는데요', '가는',
   'what', 'why', 'how', 'is', 'are', 'do', 'does', 'work', 'works', 'explain', 'please', 'the', 'a', 'an',
 ]);
 const broad = new Set(['기술', '자료', '질문', '실험', '학습', '공부', '수업', '연습', '개념', '설명']);
 const particle = /(?:까지|으로|에서는|에서|에는|이라면|이란|이라서|와는|과는|란|로|와|과|에|도|만|은|는|을|를|이|가|의)$/u;
 
 function stem(word) {
-  if (/[가-힣]$/u.test(word) && word.length > 1) return word.replace(particle, '');
+  if (/[가-힣]$/u.test(word) && word.length > 2) return word.replace(particle, '');
   if (word.length < 4) return word;
   if (/(?:ches|shes|xes|zes|sses)$/.test(word)) return word.slice(0, -2);
   if (/ies$/.test(word)) return word.slice(0, -3) + 'y';
   if (/(?<!ss|us|is)s$/.test(word)) return word.slice(0, -1);
   return word;
+}
+
+function exactStem(word) {
+  return word.length === 2 && /[가-힣]$/u.test(word) ? word.replace(particle, '') || word : stem(word);
 }
 
 function words(text) {
@@ -49,20 +54,21 @@ export function createSearch(items) {
   });
   return query => {
     const text = normalize(query);
-    const tokens = text.split(' ').filter(word => word && !filler.has(word));
-    if (!tokens.length || tokens.every(word => broad.has(word))) {
+    const tokens = text.split(' ').filter(word => word && !filler.has(word) && !filler.has(stem(word)));
+    const isBroad = word => broad.has(word) || broad.has(stem(word));
+    if (!tokens.length || tokens.every(isBroad)) {
       return { state: 'prompt', entries: [] };
     }
     const phrase = compact(text);
-    const meaningful = tokens.filter(word => !broad.has(word));
+    const meaningful = [...new Set(tokens.filter(word => !isBroad(word)))];
     const exact = meaningful.join('');
-    const baseWords = meaningful.map(stem).join('');
+    const baseWords = meaningful.map(exactStem).join('');
     const scored = index.flatMap(item => {
       if (item.aliases.has(phrase)) return [{ entry: item.entry, score: 100 }];
       if (item.aliases.has(exact)) return [{ entry: item.entry, score: 90 }];
       if (item.aliases.has(baseWords)) return [{ entry: item.entry, score: 85 }];
       const strengths = meaningful.map(word => {
-        const forms = words(word);
+        const forms = words(word).filter(form => form.length > 1 || (meaningful.length > 1 && form === word));
         return forms.some(form => item.strong.has(form)) ? 4
           : forms.some(form => item.body.has(form)) ? 1 : 0;
       });

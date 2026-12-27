@@ -24,6 +24,10 @@ export function questionFor(topic: Topic, id: string): { id: string; text: strin
 export function initialState(topic: 'cache'): CacheState
 export function initialState(topic: 'rag'): RagState
 export function initialState(topic: 'git'): GitState
+export const cacheExpiryPath: string
+export function cacheState(state: unknown): CacheState | null
+export function cacheExplanationHref(state: CacheState): string
+export function cacheFromHomeFragment(hash: string): CacheState | null
 export function changeState(topic: 'cache', state: CacheState, action: 'edit' | 'expire' | 'request'): CacheState
 export function changeState(topic: 'git', state: GitState, action: 'commit'): GitState
 export function changeState(topic: 'rag', state: RagState, action: 'before' | 'after' | 'index'): RagState

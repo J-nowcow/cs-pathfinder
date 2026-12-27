@@ -71,6 +71,30 @@ function trustedState(topic, state) {
   return null;
 }
 
+export const cacheExpiryPath = '/orbit/learn/cache/expiry';
+export const cacheState = (state) => trustedState('cache', state);
+const homeCacheFragment = '#home-cache=';
+
+export function cacheExplanationHref(state) {
+  if (state.result === 'idle') return cacheExpiryPath;
+  const fields = [Number(state.origin === 'after'), Number(state.stored === 'after'),
+    Number(state.fresh), state.requests, Number(state.result === 'cache')];
+  return cacheExpiryPath + homeCacheFragment + fields.join('.');
+}
+
+export function cacheFromHomeFragment(hash) {
+  if (!hash.startsWith(homeCacheFragment)) return null;
+  const match = /^([01])\.([01])\.([01])\.([1-9][0-9]{0,15})\.([01])$/.exec(hash.slice(homeCacheFragment.length));
+  if (!match) return null;
+  return cacheState({
+    origin: match[1] === '1' ? 'after' : 'before',
+    stored: match[2] === '1' ? 'after' : 'before',
+    fresh: match[3] === '1',
+    requests: Number(match[4]),
+    result: match[5] === '1' ? 'cache' : 'server',
+  });
+}
+
 export class InvalidStarsError extends Error {}
 
 function storedEntries(raw, { requireValid = false } = {}) {

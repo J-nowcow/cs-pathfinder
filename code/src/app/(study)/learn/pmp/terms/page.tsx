@@ -3,6 +3,7 @@ import { LearningSeo } from '@/components/library/LearningSeo'
 import Link from 'next/link'
 import { LibraryShell } from '@/components/library/LibraryShell'
 import { pmpCourse, pmpLessonHref } from '@/lib/pmp/course'
+import { pmpTermAnchor } from '@/lib/pmp/routes'
 export const metadata = learningMetadata('/learn/pmp/terms')
 export default function Terms() {
   return (
@@ -14,7 +15,7 @@ export default function Terms() {
       <LearningSeo path="/learn/pmp/terms" />
       <dl className="pmp-glossary">
         {pmpCourse.glossary.map((g) => (
-          <div key={g.en}>
+          <div key={g.en} id={pmpTermAnchor(g.en)}>
             <dt>
               {g.en} <span>{g.ko}</span>
             </dt>

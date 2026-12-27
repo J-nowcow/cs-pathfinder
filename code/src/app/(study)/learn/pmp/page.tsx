@@ -4,13 +4,42 @@ import Link from 'next/link'
 import { PmpCourseMap } from '@/components/pmp/PmpCourseMap'
 import { PmpBackup } from '@/components/pmp/PmpBackup'
 import { PmpSearchForm } from '@/components/pmp/PmpSearchForm'
+import { PmpLegacyBookmark } from '@/components/pmp/PmpLegacyBookmark'
+import { pmpTermAnchor } from '@/lib/pmp/routes'
 import { StudyDesk } from '@/components/library/StudyDesk'
 import { pmpCourse as c, lessonById, pmpLessonHref } from '@/lib/pmp/course'
 export const metadata = learningMetadata('/learn/pmp')
+const legacyRoutes = Object.fromEntries([
+  ...c.nodes.flatMap((lesson) => {
+    const href = pmpLessonHref(lesson.id)
+    return [
+      ['lesson/' + lesson.id, href],
+      ['lesson/' + lesson.id + '/case', 'supplement' in lesson && lesson.supplement ? href + '#lesson-case' : href],
+    ]
+  }),
+  ...c.tracks.map((chapter) => ['path/' + chapter.id, '/learn/pmp#' + chapter.id]),
+  ...c.cases.map((entry) => ['case/' + entry.id, '/learn/pmp/case/' + entry.id]),
+  ...c.glossary.flatMap((term) => [term.en, term.ko].map((name) =>
+    ['glossary/' + name, '/learn/pmp/terms#' + encodeURIComponent(pmpTermAnchor(term.en))],
+  )),
+  ['map', '/learn/pmp#pmp-map-heading'],
+  ['path', '/learn/pmp#pmp-chapters'],
+  ['glossary', '/learn/pmp/terms'],
+  ['record', '/learn/progress#desk-review-heading'],
+  ['lab', '/learn/pmp/n35#evm-lab'],
+  ['lab/evm', '/learn/pmp/n35#evm-lab'],
+  ['lab/schedule', '/learn/pmp/n19#lesson-concepts'],
+  ['lab/float', '/learn/pmp/n44#float-lab'],
+  ['lab/risk', '/learn/pmp/n27#risk-lab'],
+  ['lab/cases', '/learn/pmp#pmp-cases'],
+  ['scope', '/learn/pmp#pmp-scope'],
+  ['scope/cases', '/learn/pmp#pmp-cases'],
+])
 export default function PmpHome() {
   return (
     <StudyDesk section="pmp" document>
       <LearningSeo path="/learn/pmp" />
+      <PmpLegacyBookmark routes={legacyRoutes} />
       <header className="desk-document-heading">
         <p className="study-meta">PMP · 개념과 실무</p>
         <h1>프로젝트 관리·PMP 학습 목차</h1>
@@ -28,7 +57,7 @@ export default function PmpHome() {
         <Link href="/learn/pmp/n27#risk-lab">기대손실 실습 →</Link>
       </div>
       <PmpSearchForm />
-      <div className="pmp-chapter-list">
+      <div className="pmp-chapter-list" id="pmp-chapters">
         {c.tracks.map((t, i) => (
           <details key={t.id} id={t.id} className="pmp-chapter" open>
             <summary>
@@ -64,7 +93,7 @@ export default function PmpHome() {
           </details>
         ))}
       </div>
-      <section className="pmp-cases">
+      <section className="pmp-cases" id="pmp-cases">
         <h2>프로젝트 관리 종합 사례</h2>
         <p>여러 개념을 하나의 가상 프로젝트에 적용해 보세요.</p>
         {c.cases.map((x) => (
@@ -74,7 +103,7 @@ export default function PmpHome() {
         ))}
       </section>
       <PmpBackup />
-      <details className="pmp-original">
+      <details className="pmp-original" id="pmp-scope">
         <summary>자료 범위와 실습 안내</summary>
         <p>
           {c.asof} 확인본 · {c.nodes.length}수업. PMI 공식 교재나 합격·공인

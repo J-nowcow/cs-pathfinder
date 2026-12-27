@@ -9,10 +9,13 @@ import {
   readSavedStars,
   storageKey,
   saveStar,
+  cacheState,
+  cacheExpiryPath,
+  cacheExplanationHref,
   type CacheState,
 } from '../../../orbit-search/src/model.js'
 
-const details = '/orbit/learn/cache/expiry'
+const details = cacheExpiryPath
 const cacheQuestion = 'expiry'
 const displayValue = (value: CacheState['stored']) =>
   value === 'before' ? '10 MB' : value === 'after' ? '50 MB' : '아직 없음'
@@ -50,16 +53,26 @@ export function CacheWorkbench() {
     const before = current.current
     const next = changeState('cache', before, action)
     const revealed = next.stored !== next.origin || next.stored !== before.stored
-    current.current = next
+    updateCondition(next)
     setFace(action === 'request' && revealed ? 'discovery' : 'focus')
-    setState(next)
     setSaveMessage('')
+  }
+
+  function updateCondition(next: CacheState) {
+    current.current = next
+    setState(next)
+    history.replaceState({ ...history.state, homeCacheState: next }, '')
   }
 
   useLayoutEffect(() => {
     const button = requestButton.current
     if (!button) return
     button.dataset.homeRequestReady = 'true'
+    const restored = cacheState(history.state?.homeCacheState)
+    if (restored) {
+      current.current = restored
+      setState(restored)
+    }
     if (button.dataset.pendingRequest) {
       delete button.dataset.pendingRequest
       button.removeAttribute('aria-busy')
@@ -151,12 +164,17 @@ export function CacheWorkbench() {
           <div className="sk-actions">
             <button className="sk-save" onClick={save} disabled={state.result === 'idle'}><span aria-hidden="true">✦</span> 내 별에 담기</button>
             <button className="sk-reset" disabled={state.result === 'idle'} onClick={() => {
-              current.current = initialState('cache')
-              setState(current.current)
+              updateCondition(initialState('cache'))
               setFace('focus')
               setSaveMessage('')
             }}>초기화</button>
-            <a href={details}>원리 읽기 <span aria-hidden="true">→</span></a>
+            <a href={details} onClick={(event) => {
+              if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              const href = cacheExplanationHref(current.current)
+              if (href === details) return
+              event.preventDefault()
+              location.assign(href)
+            }}>원리 읽기 <span aria-hidden="true">→</span></a>
           </div>
         </fieldset>
         <p className="sk-feedback" role="status">

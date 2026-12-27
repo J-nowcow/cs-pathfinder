@@ -491,7 +491,6 @@ code { font-family: ui-monospace, monospace; font-weight: 700; }
 .search-results[hidden] { display: none; }
 .search-results h2 { margin: 0; font-size: clamp(22px, 4vw, 30px); scroll-margin-top: 18px; }
 .search-results h2:focus { outline-offset: 4px; }
-.search-query { color: var(--subtext, var(--ink)); margin: 8px 0 12px; }
 .search-list { list-style: none; padding: 0; margin: 14px 0 10px; }
 .search-list li { border-top: 1px solid var(--line, #d5dcee); }
 .search-list a { display: grid; justify-items: start; gap: 4px; padding: 12px 3px; text-decoration: none; }

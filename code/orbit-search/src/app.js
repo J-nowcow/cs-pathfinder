@@ -1,5 +1,5 @@
 import { notes } from './notes.js';
-import { topics, topicIds, questionFor, storageKey, initialState, changeState, readSavedStars, saveStar, removeTopicStars, searchProject, gitPointers } from './model.js';
+import { topics, topicIds, questionFor, storageKey, initialState, changeState, readSavedStars, saveStar, removeTopicStars, searchProject, gitPointers, cacheExpiryPath, cacheFromHomeFragment, cacheState } from './model.js';
 
 import { reviewChallenge } from './review.js';
 import { createSearch } from './search.js';
@@ -49,10 +49,14 @@ const wave = '<svg class="wave" viewBox="0 0 1536 54" preserveAspectRatio="none"
 
 let view;
 let state;
+let fromHome = false;
 let previous;
 let face = 'focus';
 let draft = '';
 let searched = false;
+let draftWrite;
+const historyWrites = [];
+const pendingDraftKey = id => 'starskein.search.pending.' + id;
 let searchCatalog = createSearch([]);
 let loadSearchCatalog;
 let catalogStatus = 'idle';
@@ -158,11 +162,21 @@ function sync(focus = false) {
   previous = null;
   face = 'focus';
   state = null;
+  fromHome = false;
   if (view.page === 'learn') {
     const storage = readStars();
     lastSeenStar = storage.entries.find(entry => entry.topic === view.topic && entry.question === view.question);
     const stored = view.saved ? lastSeenStar : undefined;
     state = stored ? stored.state : initialState(view.topic);
+    if (!view.saved && location.pathname === cacheExpiryPath && view.topic === 'cache' && view.question === 'expiry') {
+      const carried = cacheFromHomeFragment(location.hash);
+      const restored = carried ?? cacheState(history.state?.cacheExplanation);
+      if (restored) {
+        state = restored;
+        fromHome = true;
+        if (carried) history.replaceState({ ...history.state, cacheExplanation: carried }, '', location.pathname + location.search);
+      }
+    }
     reviewState = stored?.state;
     reviewStorageAvailable = storage.available && !storage.partial;
     if (view.saved && !view.review && !stored) notice = '저장한 조건을 읽을 수 없어 처음 조건으로 열었어요.';
@@ -180,7 +194,6 @@ function paintSearch(focus = false) {
   const heading = pending ? '자료 목록을 불러오고 있어요' : state === 'prompt' ? '어떤 기술을 찾고 있나요?'
     : state === 'empty' ? '맞는 자료를 찾지 못했어요' : '검색 결과';
   const suggestions = root === '/' ? ['캐시', 'Git 브랜치', 'RAG'] : ['웹 요청', 'DB 연결', '캐시'];
-  const query = draft ? '<p class="search-query">검색어 <strong>' + escape(draft) + '</strong></p>' : '';
   const examples = '<p>기술 이름이나 궁금한 동작을 입력해 보세요.</p><div class="search-examples">' +
     suggestions.map(example => '<button type="button" data-search-example="' + escape(example) + '">' +
       escape(example) + '</button>').join('') + '</div>';
@@ -194,7 +207,7 @@ function paintSearch(focus = false) {
   const questionLink = root === '/' ? '' : '<a href="/questions">CS 질문 목록에서 더 찾아보기 →</a>';
   const retry = failed ? '<p>수업 목록을 열지 못했어요. 아래에는 실험실 질문만 표시돼요.</p>' +
     '<div class="search-examples"><button type="button" data-search-retry>수업 목록 다시 열기</button></div>' : '';
-  panel.innerHTML = '<h2 id="result-heading" tabindex="-1">' + heading + '</h2>' + query +
+  panel.innerHTML = '<h2 id="result-heading" tabindex="-1">' + heading + '</h2>' +
     (pending ? '' : retry + (entries.length ? cards : examples) + '<div class="search-next">' +
     '<a href="#search" data-search-edit>검색어 바꾸기 ↑</a>' + questionLink + '</div>');
   panel.hidden = false;
@@ -202,9 +215,9 @@ function paintSearch(focus = false) {
 }
 
 function showSearch(query) {
-  draft = query.trim();
+  draft = query;
   searched = true;
-  history.replaceState({ ...history.state, labSearch: { draft, searched } }, '');
+  writeSearchHistory();
   showResults(true);
 }
 
@@ -324,6 +337,7 @@ function answer() {
     '<div class="source-row"><a class="text-link" href="' + (note.url ?? item.url) + '" target="_blank" rel="noopener noreferrer">' + escape(note.source ?? item.source) + ' ' + glyph('external') +
     '<span class="sr-only"> (새 탭)</span></a>' +
     (notice ? '<p class="save-notice">' + notice + '</p>' : '') +
+    (fromHome ? '<p class="save-notice">홈에서 보던 실험 조건이에요. 나중에 다시 열려면 내 별에 담아 주세요.</p>' : '') +
     '<p class="answer-saved-change" hidden>다른 탭에서 별이 바뀌었어요. 이 화면의 조건은 그대로예요.</p></div>' +
     (view.saved ? '<a class="text-link saved-review-link" href="' + answerURL(topic, question, true, true) +
       '"' + (saved ? '' : ' hidden') + '>이 조건으로 복습하기 ' + glyph('arrow') + '</a>' : '') +
@@ -534,6 +548,7 @@ function experimentAction(action) {
   face = foundNewResult(view.topic, action, next) ? 'discovery' : 'focus';
   previous = state;
   state = next;
+  if (fromHome) history.replaceState({ ...history.state, cacheExplanation: next }, '');
   const status = {
     rag: () => (action === 'index' ? '검색 자료를 갱신했어요. ' : '') + searchProject(state.indexed).command + '를 실행하세요.',
     cache: () => '마지막 응답 ' + cacheValue(state.stored) + '. 서버 요청 ' + state.requests + '회.',
@@ -564,8 +579,71 @@ export function staticBody(prefix, topic, question) {
 }
 
 function readSearchHistory() {
-  draft = history.state?.labSearch?.draft ?? '';
-  searched = Boolean(history.state?.labSearch?.searched);
+  clearTimeout(draftWrite);
+  draftWrite = undefined;
+  let restored = history.state?.labSearch;
+  if (restored?.id) {
+    try {
+      const pending = sessionStorage.getItem(pendingDraftKey(restored.id));
+      if (pending !== null) restored = JSON.parse(pending);
+    } catch {
+      // History remains available if the browser blocks tab storage.
+    }
+  }
+  const value = typeof restored?.draft === 'string' ? restored.draft.slice(0, 180) : '';
+  const submitted = restored?.searched === true;
+  const changed = value !== draft || submitted !== searched;
+  draft = value;
+  searched = submitted;
+  return changed;
+}
+
+function writeSearchHistory() {
+  clearTimeout(draftWrite);
+  draftWrite = undefined;
+  const now = performance.now();
+  while (historyWrites[0] <= now - 30000) historyWrites.shift();
+  const existingId = history.state?.labSearch?.id;
+  const id = existingId ?? crypto.randomUUID();
+  const entry = { id, draft, searched };
+  if (historyWrites.length >= 80) {
+    keepPendingDraft(existingId, entry);
+    draftWrite = setTimeout(writeSearchHistory, historyWrites[0] + 30001 - now);
+    return;
+  }
+  try {
+    history.replaceState({ ...history.state, labSearch: entry }, '');
+    historyWrites.push(now);
+  } catch (error) {
+    if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+    keepPendingDraft(existingId, entry);
+    return;
+  }
+  try {
+    sessionStorage.removeItem(pendingDraftKey(id));
+  } catch {
+    // The current visit already carries the draft.
+  }
+}
+
+function keepPendingDraft(id, entry) {
+  if (!id) return;
+  try {
+    sessionStorage.setItem(pendingDraftKey(id), JSON.stringify(entry));
+  } catch {
+    // Keep the current field usable even with storage disabled.
+  }
+}
+
+function flushSearchDraft() {
+  if (draftWrite !== undefined) writeSearchHistory();
+}
+
+function reconcileSearchHistory() {
+  if (view.page !== 'home' || !readSearchHistory()) return;
+  app.querySelector('#search').value = draft;
+  app.querySelector('#search-results').hidden = !searched;
+  if (searched) showResults();
 }
 
 export function start(loadCatalog) {
@@ -596,20 +674,27 @@ export function start(loadCatalog) {
       }
       return;
     }
-    if (event.target.id !== 'search' || (searched && event.target.value.trim() === draft)) return;
-    draft = event.target.value;
+    if (event.target.id !== 'search' || composing || event.isComposing) return;
+    editSearchDraft(event.target.value);
+  });
+  function editSearchDraft(value) {
+    if (value === draft) return;
+    draft = value;
     searched = false;
     app.querySelector('#search-results').hidden = true;
-    history.replaceState({ ...history.state, labSearch: null }, '');
-  });
+    writeSearchHistory();
+  }
   app.addEventListener('compositionstart', (event) => {
     if (event.target.id === 'search') composing = true;
   });
   app.addEventListener('compositionend', (event) => {
-    if (event.target.id === 'search') composing = false;
+    if (event.target.id === 'search') {
+      composing = false;
+      editSearchDraft(event.target.value);
+    }
   });
   app.addEventListener('keydown', (event) => {
-    if (event.target.id === 'search' && event.key === 'Enter') {
+    if (event.target.id === 'search' && (event.key === 'Enter' || event.keyCode === 229)) {
       composingEnter = composing || event.isComposing || event.keyCode === 229;
       if (composingEnter) setTimeout(() => { composingEnter = false; }, 0);
     }
@@ -618,21 +703,29 @@ export function start(loadCatalog) {
     if (event.target.id === 'search') {
       composing = false;
       composingEnter = false;
+      flushSearchDraft();
     }
   });
   document.querySelector('.skip').addEventListener('click', (event) => {
     event.preventDefault();
     document.querySelector('#content').focus();
   });
+  let lastHash = location.hash;
+  addEventListener('popstate', () => {
+    if (location.hash === lastHash) reconcileSearchHistory();
+  });
   addEventListener('hashchange', () => {
+    lastHash = location.hash;
     readSearchHistory();
     const targetingSearch = location.hash === '#search';
     sync(!targetingSearch);
-    if (targetingSearch && view.page === 'home' && !searched) app.querySelector('#search').focus();
+    if (targetingSearch && view.page === 'home') app.querySelector(searched ? '#result-heading' : '#search')?.focus();
   });
+  addEventListener('pagehide', flushSearchDraft);
   addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
-    if (view.page === 'stars') render();
+    if (view.page === 'home') reconcileSearchHistory();
+    else if (view.page === 'stars') render();
     else if (view.review) refreshReview();
     else {
       clearFace();
@@ -654,6 +747,7 @@ export function start(loadCatalog) {
   });
 
   app.addEventListener('click', (event) => {
+    if (view.page === 'home' && event.target.closest('a[href]')) flushSearchDraft();
     if (view.page === 'home') {
       const example = event.target.closest('[data-search-example]');
       if (example) {

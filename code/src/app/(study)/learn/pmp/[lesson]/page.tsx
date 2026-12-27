@@ -118,6 +118,7 @@ export default async function PmpLesson({
         {'supplement' in n && n.supplement ? (
           <div
             className="pmp-supplement"
+            id="lesson-case"
             dangerouslySetInnerHTML={{ __html: nativePmpHtml(n.supplement) }}
           />
         ) : null}
