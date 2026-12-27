@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import {
   emptyAnswerPractice,
   loadAnswerPractice,
-  saveAnswerPractice,
+  observeAnswerPractice,
+  saveAnswerOpenPreference,
   type AnswerPracticeState,
 } from '@/lib/answer-practice/storage'
 
@@ -12,10 +13,13 @@ import {
 export function LearningSettings() {
   const [state, setState] = useState<AnswerPracticeState>(emptyAnswerPractice)
   const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    setState(loadAnswerPractice())
+    const refresh = () => setState(loadAnswerPractice())
+    refresh()
     setReady(true)
+    return observeAnswerPractice(refresh)
   }, [])
 
   return (
@@ -25,10 +29,10 @@ export function LearningSettings() {
           type="checkbox"
           checked={state.alwaysOpen}
           disabled={!ready}
-          onChange={(event) => {
-            const next = { ...state, alwaysOpen: event.target.checked }
-            setState(next)
-            saveAnswerPractice(next)
+          onChange={async (event) => {
+            const result = await saveAnswerOpenPreference(event.target.checked)
+            setState(loadAnswerPractice())
+            setFailed(result.status !== 'saved')
           }}
           className="mt-1"
         />
@@ -40,6 +44,7 @@ export function LearningSettings() {
         </span>
       </label>
       <p className="mt-2 text-[12px] text-faint">이 설정은 현재 브라우저에만 저장됩니다.</p>
+      {failed && <p role="status" className="mt-2 text-sm text-muted">설정을 저장하지 못했어요. 다시 선택해 주세요.</p>}
     </div>
   )
 }

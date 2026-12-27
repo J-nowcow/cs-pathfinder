@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import pmpTitles from '../../../data/pmp-library.json'
 import { kstToday } from '@/lib/daily/date'
 import { readLibraryProgress, type ProgressItem } from '@/lib/library/progress'
+import { ANSWER_PRACTICE_CHANGED } from '@/lib/answer-practice/storage'
 import { LIBRARY_EVENT } from '@/lib/library/storage'
 import {
   readLibraryStrict,
@@ -47,6 +48,7 @@ export function LibraryProgress({
       'pathfinder-pmp-updated',
       'pathfinder-certificate-updated',
       LIBRARY_EVENT,
+      ANSWER_PRACTICE_CHANGED,
       JOURNEY_SYNCED_EVENT,
       STREAK_SYNCED_EVENT,
     ]

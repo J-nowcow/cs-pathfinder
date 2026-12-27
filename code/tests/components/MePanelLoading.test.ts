@@ -16,7 +16,7 @@ describe('MePanel 로딩 상태', () => {
   })
 
   it('열어 본 기록과 직접 답한 기록을 나눠 보여준다', () => {
-    expect(source).toContain("loadAnswerPractice()")
+    expect(source).toContain('readAnswerPractice()')
     expect(source).toContain("k: '열어 본 질문'")
     expect(source).toContain("k: '답변해 본 질문'")
     expect(source).toContain('sm:grid-cols-4')

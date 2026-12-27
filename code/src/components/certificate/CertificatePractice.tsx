@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   CERTIFICATE_EVENT,
+  CERTIFICATE_KEY,
+  readCertificate,
   saveCertificate,
   type CertificateEntry,
   type CertificateChange,
@@ -18,15 +20,21 @@ export function CertificatePractice({ id, recallAnswer }: { id: string; recallAn
     lesson = certificateLessons.get(id)!
   useEffect(() => {
     try {
-      const next = saveCertificate(localStorage, id, { kind: 'visit' })
-      setEntry(next.entries[id])
-      setDraft(next.entries[id].draft)
-      baseline.current = next.entries[id].draft
-      window.dispatchEvent(new Event(CERTIFICATE_EVENT))
+      const saved = readCertificate(localStorage.getItem(CERTIFICATE_KEY)).entries[id]
+      setEntry(saved ?? null)
+      setDraft(saved?.draft ?? '')
+      baseline.current = saved?.draft ?? ''
+      try {
+        const next = saveCertificate(localStorage, id, { kind: 'visit' })
+        setEntry(next.entries[id])
+        window.dispatchEvent(new Event(CERTIFICATE_EVENT))
+      } catch {
+        setMessage(saved?.draft
+          ? '방문 기록을 저장하지 못했어요. 저장해 둔 메모는 아래에서 읽을 수 있어요.'
+          : '방문 기록을 저장하지 못했어요.')
+      }
     } catch {
-      setMessage(
-        '기록을 읽거나 저장하지 못했어요. 입력한 메모는 따로 복사해 보관해 주세요.',
-      )
+      setMessage('기록을 읽지 못했어요. 입력한 메모는 따로 복사해 보관해 주세요.')
     }
     setReady(true)
   }, [id])

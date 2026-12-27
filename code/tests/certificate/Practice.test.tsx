@@ -3,7 +3,7 @@ import source from '../../learning-content/certificate/course.json'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { CertificatePractice } from '@/components/certificate/CertificatePractice'
-import { CERTIFICATE_KEY } from '@/lib/certificate/storage'
+import { CERTIFICATE_KEY, saveCertificate } from '@/lib/certificate/storage'
 const lesson = source.lessons.find(n => n.id === 'keys')!
 beforeEach(() => localStorage.clear())
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
@@ -63,4 +63,14 @@ it('keeps explicit retry conflict-safe when another tab has saved a different me
   expect(view.container.querySelector('textarea')!.value).toBe('Current screen pending')
   expect(screen.getByRole('status').textContent).toContain('다른 탭에서 같은 메모가 바뀌었어요.')
   expect(screen.getByRole('button', { name: '메모 저장 다시 시도' })).toBeTruthy()
+})
+
+it('shows a readable memo when the new visit cannot be written', () => {
+  saveCertificate(localStorage, lesson.id, { kind: 'draft', text: 'Existing synthetic memo', expected: '' })
+  const before = localStorage.getItem(CERTIFICATE_KEY)
+  vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('quota') })
+  const view = render(<CertificatePractice id={lesson.id} recallAnswer={lesson.recallAnswer} />)
+  expect(view.container.querySelector('textarea')!.value).toBe('Existing synthetic memo')
+  expect(screen.getByRole('status').textContent).toContain('방문 기록을 저장하지 못했어요')
+  expect(localStorage.getItem(CERTIFICATE_KEY)).toBe(before)
 })

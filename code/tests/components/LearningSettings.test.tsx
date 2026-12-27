@@ -1,12 +1,17 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { installBrowserLocks } from '../helpers/browser-locks'
 import { LearningSettings } from '@/components/LearningSettings'
 import { ANSWER_PRACTICE_STORAGE_KEY, deserializeAnswerPractice } from '@/lib/answer-practice/storage'
 
-beforeEach(() => window.localStorage.clear())
-afterEach(cleanup)
+let restoreLocks: () => void
+beforeEach(() => {
+  window.localStorage.clear()
+  restoreLocks = installBrowserLocks()
+})
+afterEach(() => { cleanup(); restoreLocks() })
 
 describe('학습 설정', () => {
   it('답변칸을 항상 펼치는 설정을 브라우저에 저장한다', async () => {
@@ -15,7 +20,7 @@ describe('학습 설정', () => {
     const checkbox = screen.getByRole('checkbox', { name: /답변칸 항상 펼치기/ })
     await user.click(checkbox)
 
-    expect((checkbox as HTMLInputElement).checked).toBe(true)
+    await waitFor(() => expect((checkbox as HTMLInputElement).checked).toBe(true))
     const state = deserializeAnswerPractice(window.localStorage.getItem(ANSWER_PRACTICE_STORAGE_KEY))
     expect(state.alwaysOpen).toBe(true)
   })

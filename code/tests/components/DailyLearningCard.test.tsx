@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { DailyLearningCard } from '@/components/DailyLearningCard'
 import { DAILY_LEARNING_STORAGE_KEY } from '@/lib/learning/storage'
-import { emptyAnswerPractice, markAnswerReview, saveAnswerPractice, updateAnswerDraft } from '@/lib/answer-practice/storage'
+import { emptyAnswerPractice, markAnswerReview, ANSWER_PRACTICE_STORAGE_KEY, serializeAnswerPractice, updateAnswerDraft } from '@/lib/answer-practice/storage'
 import { kstToday } from '@/lib/daily/date'
 import type { LearningTrack, ResolvedTrackQuestion } from '@/lib/learning/tracks'
 
@@ -39,7 +39,7 @@ describe('오늘의 3문제 카드', () => {
 
   it('오늘 자기 점검한 질문을 완료로 표시한다', async () => {
     const draft = updateAnswerDraft(emptyAnswerPractice(), 'q1', '내 답', new Date().toISOString())
-    saveAnswerPractice(markAnswerReview(draft, 'q1', 'understood', new Date().toISOString()))
+    localStorage.setItem(ANSWER_PRACTICE_STORAGE_KEY, serializeAnswerPractice(markAnswerReview(draft, 'q1', 'understood', new Date().toISOString())))
     window.localStorage.setItem(DAILY_LEARNING_STORAGE_KEY, JSON.stringify({
       date: kstToday(),
       trackId: track.id,

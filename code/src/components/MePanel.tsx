@@ -11,7 +11,7 @@ import { distinctRead, streakLength, totalRead, emptyStreak } from '@/lib/streak
 import { JOURNEY_STORAGE_KEY, deserializeJourney } from '@/lib/journey/storage'
 import { JOURNEY_SYNCED_EVENT, STREAK_SYNCED_EVENT } from '@/lib/journey/sync'
 import { suggestNext, type Candidate } from '@/lib/streak/suggest'
-import { loadAnswerPractice, type AnswerReviewStatus } from '@/lib/answer-practice/storage'
+import { emptyAnswerPractice, observeAnswerPractice, readAnswerPractice, type AnswerReviewStatus } from '@/lib/answer-practice/storage'
 
 /**
  * 내 기록.
@@ -35,6 +35,7 @@ type View = {
   drafts: Array<Candidate & { updatedAt: string; reviewStatus?: AnswerReviewStatus; nextReviewOn?: string }>
   dueReviews: DueReview[]
   trackReviewed: number
+  answerRecordsUnavailable: boolean
 }
 
 type DueReview = Candidate & { nextReviewOn: string; reviewStatus: AnswerReviewStatus }
@@ -77,9 +78,12 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
   }, [hasLoaded])
 
   useEffect(() => {
+    let answerPractice = emptyAnswerPractice()
     const compute = () => {
       const streak = loadStreak()
-      const answerPractice = loadAnswerPractice()
+      let answerRecordsUnavailable = false
+      try { answerPractice = readAnswerPractice() }
+      catch { answerRecordsUnavailable = true }
       const today = todayKst()
       const candidatesById = new Map(all.map((candidate) => [candidate.id, candidate]))
       const answerIds = new Set([...Object.keys(answerPractice.drafts), ...Object.keys(answerPractice.reviews)])
@@ -124,6 +128,7 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
       const weeks = grassWeeks(streak, today, 26)
       setView({
         weeks,
+        answerRecordsUnavailable,
         summary: grassSummary(weeks),
         total: totalRead(streak),
         distinct: distinctRead(streak),
@@ -139,9 +144,11 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
 
     compute()
     /* 로그인 동기화가 localStorage를 바꿨다 — 합산된 기록으로 다시 그린다 */
+    const unobserve = observeAnswerPractice(compute)
     window.addEventListener(JOURNEY_SYNCED_EVENT, compute)
     window.addEventListener(STREAK_SYNCED_EVENT, compute)
     return () => {
+      unobserve()
       window.removeEventListener(JOURNEY_SYNCED_EVENT, compute)
       window.removeEventListener(STREAK_SYNCED_EVENT, compute)
     }
@@ -252,12 +259,12 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
               {view.dueReviews.length}문제
             </span>
           </div>
-          <p className="mb-3 text-sm text-muted">복습일이 지난 질문입니다. 오래 밀린 순서로 모았습니다.</p>
+          <p className="mb-3 text-sm text-muted">오늘까지 예정된 복습을 날짜가 이른 순서로 보여 줘요.</p>
           <DueReviewList reviews={firstDueReviews} today={today} />
           {remainingDueReviews.length > 0 && (
             <details className="mt-3 rounded-lg border border-line bg-surface px-3 py-2">
               <summary className="cursor-pointer text-sm font-medium text-muted">
-                밀린 복습 {remainingDueReviews.length}문제 더 보기
+                복습 {remainingDueReviews.length}문제 더 보기
               </summary>
               <div className="mt-3">
                 <DueReviewList reviews={remainingDueReviews} today={today} />
@@ -276,6 +283,7 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
             </span>
           )}
         </div>
+        {view.answerRecordsUnavailable && <p role="status" className="mb-3 text-sm text-muted">CS 답변 기록을 읽지 못했어요. 브라우저 저장 설정을 확인해 주세요.</p>}
         {answerRows.length ? <>
           <p className="mb-3 text-sm text-muted">다시 볼 답부터 보여 줘요. 질문을 열면 저장한 초안을 이어 쓸 수 있어요.</p>
           <ul className="flex list-none flex-col gap-2 p-0">{answerRows.slice(0, 5)}</ul>
@@ -285,7 +293,7 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
               <ul className="mt-2 flex list-none flex-col gap-2 p-0">{answerRows.slice(5)}</ul>
             </details>
           )}
-        </> : <p className="text-sm text-muted">이 브라우저에 저장한 CS 답안이나 복습 일정이 없어요.</p>}
+        </> : !view.answerRecordsUnavailable && <p className="text-sm text-muted">이 브라우저에 저장한 CS 답안이나 복습 일정이 없어요.</p>}
       </section>
 
       <section>

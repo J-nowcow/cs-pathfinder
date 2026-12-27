@@ -1,16 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
 import { Prose } from '@/components/Prose'
-import {
-  MAX_ANSWER_LENGTH,
-  emptyAnswerPractice,
-  loadAnswerPractice,
-  markAnswerReview,
-  saveAnswerPractice,
-  updateAnswerDraft,
-  type AnswerPracticeState,
-} from '@/lib/answer-practice/storage'
+import { MAX_ANSWER_LENGTH } from '@/lib/answer-practice/storage'
+import { useAnswerPractice } from './useAnswerPractice'
 
 function reviewDateLabel(day: string): string {
   const [year, month, date] = day.split('-').map(Number)
@@ -19,58 +11,17 @@ function reviewDateLabel(day: string): string {
 
 /** 면접 질문에 먼저 답하고, 필요할 때만 검증된 해설을 여는 자리. */
 export function AnswerPractice({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: string }) {
-  const [state, setState] = useState<AnswerPracticeState>(emptyAnswerPractice)
-  const [open, setOpen] = useState(false)
-  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'failed'>('saved')
-  const textarea = useRef<HTMLTextAreaElement>(null)
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pendingState = useRef<AnswerPracticeState | null>(null)
+  return <AnswerEditor key={nodeId} nodeId={nodeId} modelAnswer={modelAnswer} />
+}
 
-  useEffect(() => {
-    const loaded = loadAnswerPractice()
-    setState(loaded)
-    setOpen(loaded.alwaysOpen)
-  }, [nodeId])
-
-  useEffect(
-    () => {
-      const flushPendingSave = (showResult: boolean) => {
-        if (saveTimer.current) clearTimeout(saveTimer.current)
-        saveTimer.current = null
-        if (!pendingState.current) return
-        const saved = saveAnswerPractice(pendingState.current)
-        pendingState.current = null
-        if (showResult) setSaveStatus(saved ? 'saved' : 'failed')
-      }
-      const handlePageHide = () => flushPendingSave(true)
-      window.addEventListener('pagehide', handlePageHide)
-      return () => {
-        window.removeEventListener('pagehide', handlePageHide)
-        flushPendingSave(false)
-      }
-    },
-    [],
-  )
-
-  const text = state.drafts[nodeId]?.text ?? ''
+function AnswerEditor({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: string }) {
+  const {
+    state, open, setOpen, text, textarea, saveStatus, reviewStatus: reviewSaveStatus,
+    editText, review, resolveConflict, retryDraft, onBlur, startComposition,
+    finishComposition, changeOpenPreference,
+  } = useAnswerPractice(nodeId)
   const reviewStatus = state.reviews[nodeId]?.status
   const nextReviewOn = state.reviews[nodeId]?.nextReviewOn
-  const persist = (next: AnswerPracticeState, deferred = false) => {
-    setState(next)
-    if (saveTimer.current) clearTimeout(saveTimer.current)
-    pendingState.current = null
-    if (!deferred) {
-      setSaveStatus(saveAnswerPractice(next) ? 'saved' : 'failed')
-      return
-    }
-
-    pendingState.current = next
-    setSaveStatus('saving')
-    saveTimer.current = setTimeout(() => {
-      pendingState.current = null
-      setSaveStatus(saveAnswerPractice(next) ? 'saved' : 'failed')
-    }, 300)
-  }
 
   return (
     <section aria-labelledby="answer-practice-title" className="space-y-3">
@@ -101,12 +52,10 @@ export function AnswerPractice({ nodeId, modelAnswer }: { nodeId: string; modelA
             value={text}
             maxLength={MAX_ANSWER_LENGTH}
             rows={7}
-            onChange={(event) =>
-              persist(
-                updateAnswerDraft(state, nodeId, event.target.value, new Date().toISOString()),
-                true,
-              )
-            }
+            onChange={(event) => editText(event.target.value)}
+            onBlur={onBlur}
+            onCompositionStart={startComposition}
+            onCompositionEnd={(event) => finishComposition(event.currentTarget.value)}
             aria-describedby={`answer-save-${nodeId}`}
             className="mt-2 w-full resize-y rounded-lg border border-line bg-surface px-3 py-3 text-[15px] leading-[1.65] outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/20"
             placeholder="결론 → 이유 → 예시 순으로 적어 보세요."
@@ -116,7 +65,7 @@ export function AnswerPractice({ nodeId, modelAnswer }: { nodeId: string; modelA
               <input
                 type="checkbox"
                 checked={state.alwaysOpen}
-                onChange={(event) => persist({ ...state, alwaysOpen: event.target.checked })}
+                onChange={(event) => void changeOpenPreference(event.target.checked)}
               />
               다음 질문에서도 답변칸 펼치기
             </label>
@@ -126,14 +75,16 @@ export function AnswerPractice({ nodeId, modelAnswer }: { nodeId: string; modelA
                   ? `이 브라우저에 자동 저장 · ${text.length.toLocaleString('ko-KR')}자`
                   : saveStatus === 'saving'
                     ? '저장 중…'
-                    : '저장하지 못했습니다'}
+                    : saveStatus === 'conflict'
+                      ? '다른 탭에서 이 초안이 바뀌었어요. 지금 입력은 여기에 남아 있어요.'
+                      : saveStatus === 'unreadable' ? '저장된 초안을 읽지 못했어요.'
+                        : saveStatus === 'recovered' ? '이 탭에서 저장하지 못한 입력을 불러왔어요.'
+                          : '저장하지 못했어요.'}
               </span>
               {text && (
                 <button
                   type="button"
-                  onClick={() =>
-                    persist(updateAnswerDraft(state, nodeId, '', new Date().toISOString()))
-                  }
+                  onClick={() => editText('', false)}
                   className="rounded-sm text-faint hover:text-warn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   초안 지우기
@@ -141,6 +92,15 @@ export function AnswerPractice({ nodeId, modelAnswer }: { nodeId: string; modelA
               )}
             </span>
           </div>
+          {(saveStatus === 'failed' || saveStatus === 'unreadable') && (
+            <button type="button" className="min-h-11 text-sm text-accent" onClick={retryDraft}>초안 다시 확인하기</button>
+          )}
+          {(saveStatus === 'conflict' || saveStatus === 'recovered') && (
+            <div className="flex flex-wrap gap-3 text-sm text-accent">
+              <button type="button" className="min-h-11" onClick={() => resolveConflict(true)}>내 입력으로 다시 저장하기</button>
+              <button type="button" className="min-h-11" onClick={() => resolveConflict(false)}>저장된 초안 불러오기</button>
+            </div>
+          )}
         </div>
       </details>
 
@@ -162,9 +122,8 @@ export function AnswerPractice({ nodeId, modelAnswer }: { nodeId: string; modelA
                 <button
                   type="button"
                   aria-pressed={reviewStatus === 'needs-review'}
-                  onClick={() =>
-                    persist(markAnswerReview(state, nodeId, 'needs-review', new Date().toISOString()))
-                  }
+                  disabled={reviewSaveStatus === 'saving'}
+                  onClick={() => void review('needs-review')}
                   className="min-h-11 rounded-lg border border-line px-3 text-[13px] aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   다시 볼래요
@@ -172,14 +131,20 @@ export function AnswerPractice({ nodeId, modelAnswer }: { nodeId: string; modelA
                 <button
                   type="button"
                   aria-pressed={reviewStatus === 'understood'}
-                  onClick={() =>
-                    persist(markAnswerReview(state, nodeId, 'understood', new Date().toISOString()))
-                  }
+                  disabled={reviewSaveStatus === 'saving'}
+                  onClick={() => void review('understood')}
                   className="min-h-11 rounded-lg border border-line px-3 text-[13px] aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   설명할 수 있어요
                 </button>
               </div>
+              {reviewSaveStatus !== 'saved' && (
+                <p role="status" className="mt-2 text-sm text-muted">
+                  {reviewSaveStatus === 'saving' ? '복습일을 저장하는 중이에요.'
+                    : reviewSaveStatus === 'conflict' ? '다른 탭의 기록을 불러왔어요. 복습을 표시하려면 다시 눌러 주세요.'
+                      : '복습일을 저장하지 못했어요. 기존 복습일은 그대로예요. 다시 눌러 주세요.'}
+                </p>
+              )}
             </div>
           )}
         </div>

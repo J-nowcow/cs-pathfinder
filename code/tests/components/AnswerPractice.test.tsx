@@ -1,18 +1,29 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { installBrowserLocks } from '../helpers/browser-locks'
 import { AnswerPractice } from '@/components/AnswerPractice'
 import {
   ANSWER_PRACTICE_STORAGE_KEY,
   LEGACY_ANSWER_PRACTICE_STORAGE_KEY,
   deserializeAnswerPractice,
+  draftBase,
+  readAnswerPractice,
+  saveAnswerDraft,
+  saveAnswerReview,
 } from '@/lib/answer-practice/storage'
 
-beforeEach(() => window.localStorage.clear())
+let restoreLocks: () => void
+beforeEach(() => {
+  window.localStorage.clear()
+  window.sessionStorage.clear()
+  restoreLocks = installBrowserLocks()
+})
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  restoreLocks()
 })
 
 describe('면접 답변 연습', () => {
@@ -70,8 +81,7 @@ describe('면접 답변 연습', () => {
     await user.click(screen.getByRole('button', { name: '초안 지우기' }))
 
     expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('')
-    const state = deserializeAnswerPractice(window.localStorage.getItem(ANSWER_PRACTICE_STORAGE_KEY))
-    expect(state.drafts.q1).toBeUndefined()
+    await waitFor(() => expect(readAnswerPractice().drafts.q1).toBeUndefined())
   })
 
   it('자동 저장을 기다리기 전에 화면을 떠나도 마지막 입력을 보존한다', async () => {
@@ -81,8 +91,7 @@ describe('면접 답변 연습', () => {
     await user.type(screen.getByRole('textbox'), '떠나기 직전 답')
     view.unmount()
 
-    const state = deserializeAnswerPractice(window.localStorage.getItem(ANSWER_PRACTICE_STORAGE_KEY))
-    expect(state.drafts.q1.text).toBe('떠나기 직전 답')
+    await waitFor(() => expect(readAnswerPractice().drafts.q1?.text).toBe('떠나기 직전 답'))
   })
 
   it('탭을 닫는 순간에도 기다리던 자동 저장을 마친다', async () => {
@@ -90,10 +99,9 @@ describe('면접 답변 연습', () => {
     render(<AnswerPractice nodeId="q1" modelAnswer="모범답안" />)
     await user.click(screen.getByText('내 답변 적어보기'))
     await user.type(screen.getByRole('textbox'), '탭 닫기 직전 답')
-    window.dispatchEvent(new Event('pagehide'))
+    await act(async () => { window.dispatchEvent(new Event('pagehide')) })
 
-    const state = deserializeAnswerPractice(window.localStorage.getItem(ANSWER_PRACTICE_STORAGE_KEY))
-    expect(state.drafts.q1.text).toBe('탭 닫기 직전 답')
+    await waitFor(() => expect(readAnswerPractice().drafts.q1?.text).toBe('탭 닫기 직전 답'))
     await waitFor(() => expect(screen.getByText(/이 브라우저에 자동 저장/)).toBeTruthy())
   })
 
@@ -106,7 +114,22 @@ describe('면접 답변 연습', () => {
     await user.click(screen.getByText('내 답변 적어보기'))
     await user.type(screen.getByRole('textbox'), '저장할 답')
 
-    await waitFor(() => expect(screen.getByText('저장하지 못했습니다')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('저장하지 못했어요.')).toBeTruthy())
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('저장할 답')
+  })
+
+  it('새로고침 뒤 탭의 미저장 입력을 보여 주고 선택하기 전까지 저장본을 유지한다', async () => {
+    const before = readAnswerPractice()
+    await saveAnswerDraft('q1', '이미 저장한 답', draftBase(before, 'q1'))
+    window.sessionStorage.setItem('csqt.answer-practice.pending:q1', JSON.stringify({ id: 'fixture', text: '새로고침 전 입력' }))
+    const user = userEvent.setup()
+    render(<AnswerPractice nodeId="q1" modelAnswer="모범답안" />)
+
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('새로고침 전 입력')
+    expect(readAnswerPractice().drafts.q1.text).toBe('이미 저장한 답')
+    await user.click(screen.getByRole('button', { name: '내 입력으로 다시 저장하기' }))
+    await waitFor(() => expect(readAnswerPractice().drafts.q1.text).toBe('새로고침 전 입력'))
+    await waitFor(() => expect(window.sessionStorage.getItem('csqt.answer-practice.pending:q1')).toBeNull())
   })
 
   it('설정을 켜면 다음 질문의 답변칸도 펼친다', async () => {
@@ -114,6 +137,7 @@ describe('면접 답변 연습', () => {
     const first = render(<AnswerPractice nodeId="q1" modelAnswer="답" />)
     await user.click(screen.getByText('내 답변 적어보기'))
     await user.click(screen.getByRole('checkbox'))
+    await waitFor(() => expect(readAnswerPractice().alwaysOpen).toBe(true))
     first.unmount()
 
     render(<AnswerPractice nodeId="q2" modelAnswer="답" />)
@@ -138,10 +162,62 @@ describe('면접 답변 연습', () => {
     await user.click(screen.getByText('모범답안 확인하기'))
     await user.click(screen.getByRole('button', { name: '다시 볼래요' }))
 
-    const state = deserializeAnswerPractice(window.localStorage.getItem(ANSWER_PRACTICE_STORAGE_KEY))
-    expect(state.reviews.q1.status).toBe('needs-review')
+    await waitFor(() => expect(readAnswerPractice().reviews.q1?.status).toBe('needs-review'))
     expect(screen.getByRole('button', { name: '다시 볼래요' }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByRole('status').textContent).toMatch(/다음 복습일 \d{4}년 \d{1,2}월 \d{1,2}일/)
     expect(screen.queryByText(/점$/)).toBeNull()
   })
+})
+
+it('keeps independently queued drafts, reviews, and settings in one browser record', async () => {
+  const start = readAnswerPractice()
+  const [one, two] = await Promise.all([
+    saveAnswerDraft('q1', '합성 초안 A', draftBase(start, 'q1')),
+    saveAnswerDraft('q2', '합성 초안 B', draftBase(start, 'q2')),
+  ])
+  expect(one.status).toBe('saved')
+  expect(two.status).toBe('saved')
+  await Promise.all([
+    saveAnswerReview('q1', 'needs-review', undefined),
+    saveAnswerDraft('q2', '바뀐 합성 초안 B', draftBase(readAnswerPractice(), 'q2')),
+    saveAnswerReview('q2', 'understood', undefined),
+  ])
+  expect(readAnswerPractice().drafts.q1.text).toBe('합성 초안 A')
+  expect(readAnswerPractice().drafts.q2.text).toBe('바뀐 합성 초안 B')
+  expect(readAnswerPractice().reviews.q1.status).toBe('needs-review')
+  expect(readAnswerPractice().reviews.q2.status).toBe('understood')
+})
+
+it('rejects a stale save after another tab creates and deletes the same question’s draft', async () => {
+  const start = readAnswerPractice()
+  await saveAnswerDraft('q1', '저장할 답', draftBase(start, 'q1'))
+  await saveAnswerReview('q1', 'needs-review', undefined)
+  await saveAnswerDraft('q1', '', draftBase(readAnswerPractice(), 'q1'))
+  expect((await saveAnswerDraft('q1', '옛 탭에 남은 답', draftBase(start, 'q1'))).status).toBe('conflict')
+  expect((await saveAnswerDraft('q2', '다른 질문 답', draftBase(start, 'q2'))).status).toBe('saved')
+  expect(readAnswerPractice().drafts.q1).toBeUndefined()
+  expect(readAnswerPractice().reviews.q1.status).toBe('needs-review')
+})
+
+it('leaves unreadable browser data intact and offers a retry for a failed review choice', async () => {
+  const old = '{broken'
+  localStorage.setItem(ANSWER_PRACTICE_STORAGE_KEY, old)
+  expect((await saveAnswerDraft('q1', '합성 입력', {})).status).toBe('failed')
+  expect(localStorage.getItem(ANSWER_PRACTICE_STORAGE_KEY)).toBe(old)
+  localStorage.removeItem(ANSWER_PRACTICE_STORAGE_KEY)
+  await saveAnswerDraft('q1', '이미 저장한 답', {})
+  await saveAnswerReview('q1', 'needs-review', undefined)
+  const before = readAnswerPractice().reviews.q1
+  const user = userEvent.setup()
+  render(<AnswerPractice nodeId="q1" modelAnswer="답" />)
+  await user.click(screen.getByText('모범답안 확인하기'))
+  const write = vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => { throw new Error('quota') })
+  await user.click(screen.getByRole('button', { name: '설명할 수 있어요' }))
+  await waitFor(() => expect(screen.getByText(/복습일을 저장하지 못했어요/)).toBeTruthy())
+  expect(readAnswerPractice().reviews.q1).toEqual(before)
+  expect(screen.getByRole('button', { name: '다시 볼래요' }).getAttribute('aria-pressed')).toBe('true')
+  write.mockRestore()
+  await user.click(screen.getByRole('button', { name: '설명할 수 있어요' }))
+  await waitFor(() => expect(readAnswerPractice().reviews.q1.status).toBe('understood'))
+  expect(screen.getByRole('button', { name: '설명할 수 있어요' }).getAttribute('aria-pressed')).toBe('true')
 })

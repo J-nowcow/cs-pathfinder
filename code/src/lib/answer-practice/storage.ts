@@ -3,6 +3,7 @@ import { shiftDay } from '@/lib/streak/storage'
 
 export const ANSWER_PRACTICE_STORAGE_KEY = 'csqt.answer-practice.v2'
 export const LEGACY_ANSWER_PRACTICE_STORAGE_KEY = 'csqt.answer-practice.v1'
+export const ANSWER_PRACTICE_CHANGED = 'csqt-answer-practice-changed'
 export const MAX_ANSWER_LENGTH = 6000
 export const MAX_ANSWER_DRAFTS = 100
 export const MAX_ANSWER_REVIEWS = 500
@@ -26,6 +27,8 @@ export type AnswerPracticeState = {
   drafts: Record<string, AnswerDraft>
   reviews: Record<string, AnswerReview>
   practiceDays: Record<string, string[]>
+  draftDeletions?: Record<string, string>
+  draftDeletionEpoch?: string
 }
 
 const DATE_SHAPE = /^\d{4}-\d{2}-\d{2}$/
@@ -171,6 +174,12 @@ export function deserializeAnswerPractice(raw: string | null): AnswerPracticeSta
       drafts: readDrafts(parsed.drafts),
       reviews: readReviews(parsed.reviews),
       practiceDays: readPracticeDays(parsed.practiceDays),
+      ...(parsed.draftDeletions && typeof parsed.draftDeletions === 'object' ? {
+        draftDeletions: Object.fromEntries(Object.entries(parsed.draftDeletions)
+          .filter((entry): entry is [string, string] => validNodeId(entry[0]) && typeof entry[1] === 'string')
+          .slice(-MAX_ANSWER_REVIEWS)),
+      } : {}),
+      ...(typeof parsed.draftDeletionEpoch === 'string' ? { draftDeletionEpoch: parsed.draftDeletionEpoch } : {}),
     }
   } catch {
     return emptyAnswerPractice()
@@ -227,21 +236,108 @@ export function markAnswerReview(
   }
 }
 
+export function readAnswerPractice(): AnswerPracticeState {
+  const storage = window.localStorage
+  const raw = storage.getItem(ANSWER_PRACTICE_STORAGE_KEY)
+    ?? storage.getItem(LEGACY_ANSWER_PRACTICE_STORAGE_KEY)
+  if (raw === null) return emptyAnswerPractice()
+  const parsed = JSON.parse(raw)
+  if (!parsed || (parsed.version !== 1 && parsed.version !== 2) ||
+      ['drafts', 'reviews', 'practiceDays', 'draftDeletions'].some((field) => {
+        const value = parsed[field]
+        return field in parsed && (!value || typeof value !== 'object' || Array.isArray(value))
+      })) throw new Error('Unreadable answer practice')
+  return deserializeAnswerPractice(raw)
+}
+
 export function loadAnswerPractice(): AnswerPracticeState {
   try {
-    const current = window.localStorage.getItem(ANSWER_PRACTICE_STORAGE_KEY)
-    if (current) return deserializeAnswerPractice(current)
-    return deserializeAnswerPractice(window.localStorage.getItem(LEGACY_ANSWER_PRACTICE_STORAGE_KEY))
+    return readAnswerPractice()
   } catch {
     return emptyAnswerPractice()
   }
 }
 
-export function saveAnswerPractice(state: AnswerPracticeState): boolean {
-  try {
-    window.localStorage.setItem(ANSWER_PRACTICE_STORAGE_KEY, serializeAnswerPractice(state))
-    return true
-  } catch {
-    return false
+export function observeAnswerPractice(refresh: () => void): () => void {
+  const storage = (event: StorageEvent) => {
+    if (event.key === null || event.key === ANSWER_PRACTICE_STORAGE_KEY ||
+      event.key === LEGACY_ANSWER_PRACTICE_STORAGE_KEY) refresh()
   }
+  const visible = () => { if (!document.hidden) refresh() }
+  window.addEventListener('storage', storage)
+  window.addEventListener(ANSWER_PRACTICE_CHANGED, refresh)
+  window.addEventListener('focus', refresh)
+  window.addEventListener('pageshow', refresh)
+  document.addEventListener('visibilitychange', visible)
+  return () => {
+    window.removeEventListener('storage', storage)
+    window.removeEventListener(ANSWER_PRACTICE_CHANGED, refresh)
+    window.removeEventListener('focus', refresh)
+    window.removeEventListener('pageshow', refresh)
+    document.removeEventListener('visibilitychange', visible)
+  }
+}
+
+export type AnswerEditResult =
+  | { status: 'saved' | 'conflict'; state: AnswerPracticeState }
+  | { status: 'failed' }
+
+async function editAnswerPractice(
+  edit: (latest: AnswerPracticeState) => AnswerPracticeState | null,
+): Promise<AnswerEditResult> {
+  try {
+    // localStorage has no atomic read/modify/write operation across tabs.
+    // All answer writers use one origin-scoped lock and never queue a full snapshot.
+    const result = await navigator.locks.request(ANSWER_PRACTICE_STORAGE_KEY, (): AnswerEditResult => {
+      const latest = readAnswerPractice()
+      const next = edit(latest)
+      if (!next) return { status: 'conflict', state: latest }
+      if (next !== latest) window.localStorage.setItem(ANSWER_PRACTICE_STORAGE_KEY, serializeAnswerPractice(next))
+      return { status: 'saved', state: next }
+    })
+    if (result.status === 'saved') window.dispatchEvent(new Event(ANSWER_PRACTICE_CHANGED))
+    return result
+  } catch {
+    return { status: 'failed' }
+  }
+}
+
+export type DraftBase = { draft?: AnswerDraft; deletion?: string; epoch?: string }
+
+export function draftBase(state: AnswerPracticeState, nodeId: string): DraftBase {
+  return { draft: state.drafts[nodeId], deletion: state.draftDeletions?.[nodeId], epoch: state.draftDeletionEpoch }
+}
+
+export function saveAnswerDraft(nodeId: string, text: string, base: DraftBase): Promise<AnswerEditResult> {
+  return editAnswerPractice((latest) => {
+    const current = draftBase(latest, nodeId)
+    if (current.draft?.text !== base.draft?.text || current.draft?.updatedAt !== base.draft?.updatedAt ||
+        (!current.draft && (current.deletion !== base.deletion || current.epoch !== base.epoch))) return null
+    const trimmed = text.slice(0, MAX_ANSWER_LENGTH)
+    if (trimmed === current.draft?.text || (!trimmed.trim() && !current.draft)) return latest
+    const next = updateAnswerDraft(latest, nodeId, trimmed, new Date().toISOString())
+    // Remember an explicit deletion even when a stale tab originally saw no draft.
+    if (!trimmed.trim()) {
+      const deletions = Object.entries(latest.draftDeletions ?? {}).filter(([id]) => id !== nodeId)
+      deletions.push([nodeId, crypto.randomUUID()])
+      next.draftDeletions = Object.fromEntries(deletions.slice(-MAX_ANSWER_REVIEWS))
+      if (deletions.length > MAX_ANSWER_REVIEWS) next.draftDeletionEpoch = crypto.randomUUID()
+    }
+    return next
+  })
+}
+
+export function saveAnswerReview(
+  nodeId: string, status: AnswerReviewStatus, base: AnswerReview | undefined,
+): Promise<AnswerEditResult> {
+  return editAnswerPractice((latest) => {
+    const current = latest.reviews[nodeId]
+    if (!latest.drafts[nodeId] || current?.reviewedAt !== base?.reviewedAt ||
+        current?.reviewCount !== base?.reviewCount || current?.status !== base?.status) return null
+    return markAnswerReview(latest, nodeId, status, new Date().toISOString())
+  })
+}
+
+export function saveAnswerOpenPreference(alwaysOpen: boolean): Promise<AnswerEditResult> {
+  return editAnswerPractice((latest) => latest.alwaysOpen === alwaysOpen ? latest : { ...latest, alwaysOpen })
 }
