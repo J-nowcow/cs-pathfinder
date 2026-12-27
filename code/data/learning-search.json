@@ -35,6 +35,13 @@
     "article": false
   },
   {
+    "path": "/learn/pmp/sources",
+    "title": "PMP 출처와 시험 범위",
+    "description": "PMP 시험 범위의 공식 안내와 수업 참고 자료를 찾아봅니다.",
+    "parent": "/learn/pmp",
+    "article": false
+  },
+  {
     "path": "/learn/pmp/terms",
     "title": "PMP 용어집",
     "description": "PMP 용어의 뜻을 확인하고 연결된 수업에서 개념과 사례를 함께 읽습니다.",

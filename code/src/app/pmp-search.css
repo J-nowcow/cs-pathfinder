@@ -75,3 +75,20 @@
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
+
+.pmp-term-filter { display: grid; gap: .5rem; margin-block: 1rem 2rem; }
+.pmp-term-filter label { font-weight: 650; }
+.pmp-term-filter input {
+  width: min(100%, 32rem);
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.pmp-glossary > [hidden] { display: none; }
+.pmp-source-list ul { list-style: none; padding: 0; }
+.pmp-source-list li { padding-block: .65rem; border-bottom: 1px solid var(--line); }
+.pmp-source-list a { text-decoration: underline; text-underline-offset: .2em; }

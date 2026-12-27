@@ -7,7 +7,7 @@ import { PmpSearchForm } from '@/components/pmp/PmpSearchForm'
 import { PmpLegacyBookmark } from '@/components/pmp/PmpLegacyBookmark'
 import { pmpTermAnchor } from '@/lib/pmp/routes'
 import { StudyDesk } from '@/components/library/StudyDesk'
-import { pmpCourse as c, lessonById, pmpLessonHref } from '@/lib/pmp/course'
+import { pmpCourse as c, lessonById, pmpLessonHref, pmpOrder } from '@/lib/pmp/course'
 export const metadata = learningMetadata('/learn/pmp')
 const legacyRoutes = Object.fromEntries([
   ...c.nodes.flatMap((lesson) => {
@@ -22,18 +22,19 @@ const legacyRoutes = Object.fromEntries([
   ...c.glossary.flatMap((term) => [term.en, term.ko].map((name) =>
     ['glossary/' + name, '/learn/pmp/terms#' + encodeURIComponent(pmpTermAnchor(term.en))],
   )),
+  ['sources', '/learn/pmp/sources'],
   ['map', '/learn/pmp#pmp-map-heading'],
   ['path', '/learn/pmp#pmp-chapters'],
   ['glossary', '/learn/pmp/terms'],
   ['record', '/learn/progress#desk-review-heading'],
   ['lab', '/learn/pmp/n35#evm-lab'],
   ['lab/evm', '/learn/pmp/n35#evm-lab'],
-  ['lab/schedule', '/learn/pmp/n19#lesson-concepts'],
+  ['lab/schedule', '/learn/pmp/n19#schedule-lab'],
   ['lab/float', '/learn/pmp/n44#float-lab'],
   ['lab/risk', '/learn/pmp/n27#risk-lab'],
   ['lab/cases', '/learn/pmp#pmp-cases'],
   ['scope', '/learn/pmp#pmp-scope'],
-  ['scope/cases', '/learn/pmp#pmp-cases'],
+  ['scope/cases', '/learn/pmp#pmp-deep-cases'],
 ])
 export default function PmpHome() {
   return (
@@ -52,6 +53,8 @@ export default function PmpHome() {
       <div className="pmp-home-links">
         <Link href="/learn/pmp/n01">첫 수업 읽기 →</Link>
         <Link href="/learn/pmp/terms">용어 찾아보기 →</Link>
+        <Link href="/learn/pmp/n19#schedule-lab">일정 단축 실습 →</Link>
+        <Link href="/learn/pmp/sources">출처와 시험 범위 →</Link>
         <Link href="/learn/pmp/n44#float-lab">여유시간 실습 →</Link>
         <Link href="/learn/pmp/n35#evm-lab">성과가치 실습 →</Link>
         <Link href="/learn/pmp/n27#risk-lab">기대손실 실습 →</Link>
@@ -93,6 +96,17 @@ export default function PmpHome() {
           </details>
         ))}
       </div>
+      <section className="pmp-cases" id="pmp-deep-cases">
+        <h2>수업별 심화 사례</h2>
+        <p>수업에서 배운 개념을 각각의 상황에 적용해 보세요. <a href="#pmp-cases">프로젝트 전체를 다루는 종합 사례 ↓</a></p>
+        {pmpOrder.map((id) => {
+          const lesson = lessonById.get(id)
+          if (!lesson || !('supplement' in lesson) || !lesson.supplement) return null
+          return <Link key={id} href={pmpLessonHref(id) + '#lesson-case'}>
+            {'supplementTitle' in lesson ? lesson.supplementTitle : lesson.title} →
+          </Link>
+        })}
+      </section>
       <section className="pmp-cases" id="pmp-cases">
         <h2>프로젝트 관리 종합 사례</h2>
         <p>여러 개념을 하나의 가상 프로젝트에 적용해 보세요.</p>
@@ -110,8 +124,7 @@ export default function PmpHome() {
           교육시간을 보장하는 과정은 아닙니다. 본문·비교표·심화 사례·상황
           문제·메모·복습·전체 기록 백업은 서재 안에서 이용합니다. 여유시간
           실습은 44번, 성과가치 실습은 35번, 기대손실 실습은 27번 수업에서
-          이용할 수 있습니다. 4작업 임계 경로 실습은 현재 서재에서 지원하지
-          않습니다.
+          이용할 수 있습니다. 19번 수업에서는 작업 기간을 바꿔 완료일을 비교합니다.
         </p>
       </details>
     </StudyDesk>

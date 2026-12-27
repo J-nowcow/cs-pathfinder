@@ -8,6 +8,7 @@ import { ConceptSteps } from '@/components/library/ConceptSteps'
 import { LibraryShell } from '@/components/library/LibraryShell'
 import { PmpConceptFigure } from '@/components/pmp/PmpConceptFigure'
 import { PmpPractice } from '@/components/pmp/PmpPractice'
+import { PmpScheduleLab } from '@/components/pmp/PmpScheduleLab'
 import { PmpFloatLab } from '@/components/pmp/PmpFloatLab'
 import { PmpEvmLab } from '@/components/pmp/PmpEvmLab'
 import { PmpRiskLab } from '@/components/pmp/PmpRiskLab'
@@ -128,6 +129,7 @@ export default async function PmpLesson({
             source={c.sources.find((s) => s.id === 'cpm')!}
           />
         ) : null}
+        {n.id === 'n19' ? <PmpScheduleLab /> : null}
         {n.id === 'n35' ? <PmpEvmLab /> : null}
         {n.id === 'n27' ? <PmpRiskLab /> : null}
         <PmpPractice key={n.id} question={pmpQuestions.get(n.id)!} visit />
