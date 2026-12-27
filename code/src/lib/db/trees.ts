@@ -8,8 +8,7 @@ import { kstToday } from '@/lib/daily/date'
 /**
  * 게시판과 공유 트리 상세의 데이터 접근층.
  *
- * daily와 shared를 한 테이블에 둔 설계(§5)라 여기 있는 조회는 kind를 가리지 않는다.
- * 게시판은 오늘의 질문과 사용자 트리를 같은 코드로 줄 세운다.
+ * 직접 링크와 달리 게시판에는 발행된 일일 지도만 나온다.
  */
 
 export type BoardTree = {
@@ -292,11 +291,8 @@ export async function listTrees(opts: {
   const db = await getDb()
   const limit = Math.min(Math.max(opts.limit ?? BOARD_PAGE_SIZE, 1), 50)
 
-  const where: string[] = []
-  const params: unknown[] = []
-
-  params.push(kstToday())
-  where.push(NOT_FUTURE_DAILY(params.length))
+  const params: unknown[] = [kstToday()]
+  const where = ["t.kind = 'daily'", 't.publish_date <= $1::date', "n.status = 'ready'"]
 
   if (opts.category) {
     params.push(opts.category)
@@ -315,7 +311,8 @@ export async function listTrees(opts: {
     `select ${TREE_COLUMNS},
             (select count(*) from tree_occurrence o where o.tree_id = t.id)::int as node_count
      from tree t
-     ${where.length > 0 ? `where ${where.join(' and ')}` : ''}
+     join qnode n on n.id = t.root_node_id
+     where ${where.join(' and ')}
      ${orderClause(opts.sort)}
      limit $${params.length}`,
     params,

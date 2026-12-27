@@ -8,7 +8,7 @@ import type { Snapshot } from '@/lib/tree/snapshot'
 const ME = 'anon:11111111-1111-4111-8111-111111111111'
 const YOU = 'anon:22222222-2222-4222-8222-222222222222'
 
-async function makeTree(title: string): Promise<string> {
+async function makeTree(title: string, publishDate?: string): Promise<string> {
   const nodeId = await insertNode({
     identityScope: 'network',
     normalizedQuestion: `${title} 뿌리 질문은?`,
@@ -17,6 +17,17 @@ async function makeTree(title: string): Promise<string> {
     status: 'ready',
     origin: 'on_demand',
   })
+
+  if (publishDate) {
+    const db = await getDb()
+    const slug = `daily-${publishDate}`
+    await db.query(
+      `insert into tree (slug, title, kind, category, root_node_id, publish_date)
+       values ($1, $2, 'daily', '네트워크', $3, $4::date)`,
+      [slug, title, nodeId, publishDate],
+    )
+    return slug
+  }
 
   const snapshot: Snapshot = {
     rootNodeId: nodeId,
@@ -113,8 +124,8 @@ describe('tree votes', () => {
    * 여기가 안 맞으면 나머지가 다 맞아도 소용이 없다.
    */
   it('drives the popular sort', async () => {
-    const quiet = await makeTree('조용한 트리')
-    const loud = await makeTree('인기 트리')
+    const quiet = await makeTree('조용한 트리', '2020-01-01')
+    const loud = await makeTree('인기 트리', '2020-01-02')
 
     await toggleVote(loud, ME)
     await toggleVote(loud, YOU)

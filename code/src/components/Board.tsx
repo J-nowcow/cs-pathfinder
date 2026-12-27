@@ -8,7 +8,7 @@ import type { SortMode } from '@/lib/tree/cursor'
 import { TreeCard, TreeCardSkeleton } from '@/components/TreeCard'
 
 /**
- * 공유된 트리 게시판.
+ * 발행된 질문 지도 게시판.
  *
  * 설계 §7은 "인기 / 최신 / 카테고리 10개"를 한 줄의 탭으로 잡았다. 여기서는 두 줄로
  * 나눴다. 정렬과 필터는 서로 배타적이지 않은데, 한 줄에 섞으면 카테고리를 누르는
@@ -50,7 +50,7 @@ export function Board({ initial }: Props) {
       setLoading(true)
       setFailure(null)
 
-      const params = new URLSearchParams({ sort: nextSort })
+      const params = new URLSearchParams({ sort: nextSort, scope: 'published' })
       if (nextCategory) params.set('category', nextCategory)
       if (nextCursor) params.set('cursor', nextCursor)
 
@@ -104,7 +104,7 @@ export function Board({ initial }: Props) {
   return (
     <section aria-labelledby="board-heading">
       <h2 id="board-heading" className="mb-4 text-[13px] font-medium text-faint">
-        사람들이 공유한 질문 지도
+        발행된 질문 지도
       </h2>
 
       <div className="flex gap-1.5" role="group" aria-label="정렬">
@@ -248,21 +248,18 @@ function Empty({ category }: { category: string | null }) {
     <div className="rounded-lg border border-dashed border-line px-6 py-14 text-center">
       {category ? (
         <>
-          <p className="text-[15px] text-muted">{category} 질문 지도는 아직 공유되지 않았습니다.</p>
+          <p className="text-[15px] text-muted">{category}에 발행된 질문 지도가 없어요.</p>
           <p className="mt-2 text-[13px] text-faint">
-            여기는 사람이 공유한 질문 지도만 모입니다. 질문 자체를 찾는 것이라면{' '}
+            개별 질문은{' '}
             <Link href="/questions" className="rounded-sm text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
               질문 목록
             </Link>
-            에 있습니다.
+            에서 찾을 수 있어요.
           </p>
         </>
       ) : (
         <>
-          <p className="text-[15px] text-muted">아직 공유된 질문 지도가 없습니다.</p>
-          <p className="mt-2 text-[13px] text-faint">
-            오늘의 질문에서 꼬리질문을 고른 뒤 질문 지도를 공유할 수 있습니다.
-          </p>
+          <p className="text-[15px] text-muted">아직 발행된 질문 지도가 없어요.</p>
         </>
       )}
 

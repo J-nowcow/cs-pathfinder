@@ -8,9 +8,6 @@ import { MAX_TITLE_LENGTH } from '@/lib/tree/title'
 /**
  * 판 경로를 링크로 만든다.
  *
- * 제목을 미리 채워둔다. 빈 칸을 주면 대부분 그냥 지나치고, 지나친 트리는 게시판에서
- * 서로 구분되지 않는다. 첫 질문이 이미 좋은 이름이라 그대로 두면 되고 고치고 싶은
- * 사람만 고치면 된다.
  */
 
 type Phase =
@@ -144,7 +141,7 @@ export function ShareSheet({ journey }: { journey: JourneyState }) {
 
       {phase.kind !== 'closed' && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-6"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-6"
           onClick={close}
         >
           <div
@@ -152,8 +149,9 @@ export function ShareSheet({ journey }: { journey: JourneyState }) {
             role="dialog"
             aria-modal="true"
             aria-label="질문 지도 공유하기"
+            aria-describedby={phase.kind === 'done' ? undefined : 'share-scope-help'}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-t-xl border border-line bg-raised p-6 shadow-xl sm:rounded-xl"
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-t-xl border border-line bg-raised p-6 shadow-xl sm:rounded-xl"
           >
             {phase.kind === 'done' ? (
               <Done
@@ -169,8 +167,10 @@ export function ShareSheet({ journey }: { journey: JourneyState }) {
                   질문 지도 공유하기
                 </h2>
                 <p className="mt-2 text-[13px] leading-[1.65] text-muted">
-                  지금까지 이어간 질문 {journey.occurrences.length}개가 그 모습 그대로 남습니다. 나중에
-                  다른 길이 생겨도 이 질문 지도는 바뀌지 않습니다.
+                  지금까지 이어간 질문 {journey.occurrences.length}개를 이대로 담아요.
+                </p>
+                <p id="share-scope-help" className="mt-2 text-[13px] leading-[1.65] text-muted">
+                  게시판에는 올라가지 않아요. 링크를 전달받은 사람도 지도를 열 수 있어요.
                 </p>
 
                 <label htmlFor="share-title" className="mt-5 block text-[13px] font-medium text-muted">
@@ -258,7 +258,7 @@ function Done({
     <>
       <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">링크가 생겼습니다</h2>
       <p className="mt-2 text-[13px] leading-[1.65] text-muted">
-        이 주소를 받은 사람은 질문 지도를 그대로 보고, 같은 자리에서 학습을 이어갈 수 있습니다.
+        이 링크를 받은 사람은 누구나 지도를 보고 공부를 이어갈 수 있어요.
       </p>
 
       <input

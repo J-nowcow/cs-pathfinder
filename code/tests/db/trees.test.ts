@@ -5,6 +5,8 @@ import { createSharedTree, listTrees, loadTreeBySlug, bumpTreeViews } from '@/li
 import { isShareSlug } from '@/lib/tree/slug'
 import { encodeCursor } from '@/lib/tree/cursor'
 import type { Snapshot } from '@/lib/tree/snapshot'
+import { GET as getBoard } from '@/app/api/trees/route'
+import { POST as share } from '@/app/api/share/route'
 
 const node = (question: string, category = '네트워크') =>
   insertNode({
@@ -175,13 +177,15 @@ describe('listTrees', () => {
 
     for (let i = 0; i < count; i += 1) {
       const root = await node(`${category} 질문 ${i}`, category)
-      const res = await createSharedTree({
-        snapshot: { rootNodeId: root, rows: [{ tempId: 'r', nodeId: root, parentTempId: null, position: 0 }] },
-      })
-      if (!res.ok) throw new Error('seed failed')
-      slugs.push(res.slug)
-
-      await db.query('update tree set upvotes = $1 where slug = $2', [i % 3, res.slug])
+      const month = category === '네트워크' ? '01' : '02'
+      const date = `2020-${month}-${String(i + 1).padStart(2, '0')}`
+      const slug = `daily-${date}`
+      await db.query(
+        `insert into tree (slug, title, kind, category, root_node_id, publish_date, published_at, upvotes)
+         values ($1, $2, 'daily', $3, $4, $5::date, $5::date, $6)`,
+        [slug, `${category} 질문 ${i}`, category, root, date, i % 3],
+      )
+      slugs.push(slug)
     }
     return slugs
   }
@@ -268,14 +272,21 @@ describe('listTrees', () => {
   })
 
   it('counts the questions in each tree', async () => {
-    const { snapshot } = await sampleSnapshot()
-    await createSharedTree({ snapshot })
-
+    const [slug] = await seedBoard(1)
+    const db = await getDb()
+    const { ids } = await sampleSnapshot()
+    await db.query(
+      `insert into tree_occurrence (tree_id, qnode_id, position)
+       select t.id, node_id, position
+       from tree t cross join unnest($2::uuid[]) with ordinality as nodes(node_id, position)
+       where t.slug = $1`,
+      [slug, ids],
+    )
     const page = await listTrees({ sort: 'recent', limit: 10 })
     expect(page.trees[0].nodeCount).toBe(4)
   })
 
-  it('comes back empty rather than throwing when nothing is shared yet', async () => {
+  it('comes back empty when nothing is published', async () => {
     const page = await listTrees({ sort: 'recent', limit: 10 })
     expect(page).toEqual({ trees: [], nextCursor: null })
   })
@@ -314,8 +325,8 @@ describe('listTrees — 미래 발행분', () => {
     const db = await getDb()
     const root = await node(question)
     await db.query(
-      `insert into tree (slug, title, kind, category, summary, root_node_id, publish_date)
-       values ($1, $2, 'daily', '네트워크', $3, $4, $5::date)`,
+      `insert into tree (slug, title, kind, category, summary, root_node_id, publish_date, published_at)
+       values ($1, $2, 'daily', '네트워크', $3, $4, $5::date, $5::date)`,
       [`daily-${date}`, question, question, root, date],
     )
   }
@@ -331,14 +342,48 @@ describe('listTrees — 미래 발행분', () => {
     expect(titles).not.toContain('먼 미래의 질문은?')
   })
 
-  /** 공유 트리 slug는 daily- 모양이 아니라 이 필터에 걸리면 안 된다 */
-  it('leaves shared trees alone', async () => {
+  it('excludes link-only maps before pagination or sorting, but keeps direct links', async () => {
     const { snapshot } = await sampleSnapshot()
-    await createSharedTree({ snapshot })
+    const db = await getDb()
+    const legacy = 'zzzzzzzzzzzz'
+    await db.query(
+      `insert into tree (slug, title, kind, category, root_node_id, upvotes)
+       values ($1, 'Legacy link', 'shared', '네트워크', $2, 100)`,
+      [legacy, snapshot.rootNodeId],
+    )
+    const created = await share(new Request('http://localhost/api/share', {
+      method: 'POST',
+      body: JSON.stringify({
+        occurrences: [{ id: 'root', node_id: snapshot.rootNodeId, parent_id: null }],
+        current_id: 'root',
+        title: 'New link',
+      }),
+    }))
+    expect(created.status).toBe(201)
+    const { slug: shared } = await created.json()
+    expect((await loadTreeBySlug(legacy))?.title).toBe('Legacy link')
+    expect((await loadTreeBySlug(shared))?.title).toBe('New link')
+    await daily('2020-01-01', '발행 1')
+    await daily('2020-01-02', '발행 2')
+    await daily('2099-12-31', '미래')
+    await daily('2020-01-03', '비노출')
+    await db.query(
+      "update qnode set status = 'failed' where id = (select root_node_id from tree where slug = 'daily-2020-01-03')",
+    )
+    const page = await listTrees({ sort: 'popular', category: '네트워크', limit: 1 })
+    expect(page.trees).toHaveLength(1)
+    expect(page.nextCursor).toBeTruthy()
+    const second = await listTrees({ sort: 'popular', category: '네트워크', limit: 1, cursor: page.nextCursor })
+    expect(second.nextCursor).toBeNull()
+    expect([...page.trees, ...second.trees].map((tree) => tree.title)).toEqual(['발행 2', '발행 1'])
 
-    const { trees } = await listTrees({ sort: 'recent' })
-    expect(trees.length).toBe(1)
-    expect(isShareSlug(trees[0].slug)).toBe(true)
+    for (const query of ['sort=recent', 'sort=popular&scope=published&category=네트워크']) {
+      const response = await getBoard(new Request(`http://localhost/api/trees?${query}`))
+      expect(response.headers.get('cache-control')).toBe('public, max-age=15, must-revalidate')
+      const payload = await response.json()
+      expect(payload.trees.map((tree: { title: string }) => tree.title)).toEqual(['발행 2', '발행 1'])
+      expect(payload.nextCursor).toBeNull()
+    }
   })
 })
 
