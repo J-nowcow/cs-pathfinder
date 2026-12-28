@@ -45,7 +45,7 @@ const questions = topicIds.flatMap(topic => topics[topic].questions.map(question
   terms: question.homeText ? [question.homeText, ...question.aliases] : question.aliases,
 })));
 
-export function createSearch(items) {
+export function createSearch(items, { matchDescriptions = true, requireExact = false, minTerms = 1 } = {}) {
   const index = [...questions, ...items].map(entry => {
     const aliases = [entry.title, ...(entry.terms ?? [])];
     const strong = [...aliases, entry.collection ?? ''];
@@ -53,7 +53,7 @@ export function createSearch(items) {
       entry,
       aliases: new Set(aliases.map(compact)),
       strong: new Set(words(normalize(strong.join(' ')))),
-      body: new Set(words(normalize(entry.description ?? ''))),
+      body: matchDescriptions ? new Set(words(normalize(entry.description ?? ''))) : new Set(),
     };
   });
   return query => {
@@ -68,11 +68,16 @@ export function createSearch(items) {
     const phrase = compact(text);
     const meaningful = [...new Set(tokens.filter(word => !isBroad(word)))];
     const exact = meaningful.join('');
-    const baseWords = meaningful.map(exactStem).join('');
+    const stems = meaningful.map(exactStem);
+    if (minTerms > 1 && new Set(stems).size < minTerms) {
+      return { state: 'empty', entries: [] };
+    }
+    const baseWords = stems.join('');
     const scored = index.flatMap(item => {
       if (item.aliases.has(phrase)) return [{ entry: item.entry, score: 100 }];
       if (item.aliases.has(exact)) return [{ entry: item.entry, score: 90 }];
       if (item.aliases.has(baseWords)) return [{ entry: item.entry, score: 85 }];
+      if (requireExact) return [];
       const strengths = meaningful.map(word => {
         const forms = words(word).filter(form => form.length > 1 || (meaningful.length > 1 && form === word));
         return forms.some(form => item.strong.has(form)) ? 4

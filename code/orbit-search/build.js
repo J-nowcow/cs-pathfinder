@@ -8,6 +8,7 @@ import origins from '../site-origins.json' with { type: 'json' };
 import publicRoutes from './routes.json' with { type: 'json' };
 import { notes } from './src/notes.js';
 import { publicSearchCatalog } from './catalog.js';
+import { homeQuestionCatalog } from './home-catalog.js';
 
 const { values } = parseArgs({
   options: { out: { type: 'string' }, 'canonical-origin': { type: 'string' }, index: { type: 'boolean' }, service: { type: 'boolean' } },
@@ -40,15 +41,30 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (symbol) =>
 const safeJson = (object) => JSON.stringify(object).replaceAll('<', '\\u003c');
 const app = (html) => '<div id="app">' + html + '</div><div class="announcer" id="announcement" role="status" aria-live="polite"></div>';
 const skip = '<a class="skip" href="#content">본문으로 건너뛰기</a>';
+function desktopHeader(active) {
+  const { explore, practice } = navigation.desktop;
+  const current = id => id === active ? ' aria-current="location"' : '';
+  const links = practice.links.map(({ href, label, secondary }) =>
+    (secondary ? '<li data-secondary="true">' : '<li>') + '<a href="' + escape(href) + '">' + escape(label) + '</a></li>',
+  ).join('');
+  return '<nav class="ss-desktop-nav" aria-label="' + escape(navigation.label) + '">' +
+    '<a class="ss-explore" data-desktop-section="explore" href="' + escape(explore.href) + '"' +
+    current(explore.id) + '>' + escape(explore.label) + '</a>' +
+    '<details class="ss-disclosure"><summary data-desktop-section="practice"' + current(practice.id) +
+    '>' + escape(practice.label) + '</summary><div class="ss-flyout"><ul class="ss-menu-links">' +
+    links + '</ul></div></details></nav>';
+}
 function serviceHeader(active) {
   if (!service) return '';
   return '<header class="ss-header"><div class="ss-header-inner"><a class="ss-brand" href="/" aria-label="' +
     escape(navigation.home) + '"><span class="ss-brand-mark" aria-hidden="true">✦</span>' +
-    escape(navigation.brand) + '</a><nav class="ss-nav" aria-label="' + escape(navigation.label) + '">' +
+    escape(navigation.brand) + '</a><nav class="ss-nav ss-mobile-nav" aria-label="' + escape(navigation.label) + '">' +
     navigation.links.map(({ id, href, label }) =>
       '<a href="' + escape(href) + '" data-section="' + escape(id) + '"' +
       (id === active ? ' aria-current="location"' : '') + '>' + escape(label) + '</a>',
-    ).join('') + '</nav><div class="ss-tools"><button data-js data-site-theme type="button" class="ss-theme-button" aria-label="' +
+    ).join('') + '</nav>' + desktopHeader(active === 'records' ? 'practice' : 'explore') +
+    '<div class="ss-tools"><a class="ss-search" href="' + escape(navigation.search.href) +
+    '" aria-label="' + escape(navigation.search.label) + '"><span aria-hidden="true"></span></a><button data-js data-site-theme type="button" class="ss-theme-button" aria-label="' +
     escape(navigation.theme) + '" title="' + escape(navigation.theme) + '" aria-pressed="false"></button></div></div></header>';
 }
 const image = origin && new URL(root + 'assets/share.jpg', origin).href;
@@ -82,7 +98,7 @@ ${url ? `<link rel="canonical" href="${escape(url)}">
   : '<meta name="robots" content="noindex, nofollow">'}
 <link rel="icon" type="image/webp" href="${root}assets/icon-tail.webp">
 <link rel="stylesheet" href="${root}style.css">
-${service ? '<meta name="theme-color" content="#f4f6fb"><script src="/site-theme.js"></script><link rel="stylesheet" href="/site-shell.css">' : ''}
+${service ? '<meta name="theme-color" content="#f4f6fb"><script src="/site-theme.js"></script><script src="/site-navigation.js" defer></script><link rel="stylesheet" href="/site-shell.css">' : ''}
 ${schema ? `<script type="application/ld+json">${safeJson(schema)}</script>` : ''}
 </head>
 <body>
@@ -183,3 +199,7 @@ const catalog = service ? publicSearchCatalog() : [];
 const searchModule = 'export default ' + safeJson(catalog) + ';\n';
 if (gzipSync(searchModule).byteLength > 8_192) throw new Error('Keep the compressed public search catalog under 8 KiB.');
 await writeFile(join(output, 'catalog.js'), searchModule);
+
+if (service) {
+  await writeFile(join(output, 'home-question-catalog.json'), safeJson(await homeQuestionCatalog()));
+}

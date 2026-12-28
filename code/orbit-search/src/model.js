@@ -28,9 +28,20 @@ export const topics = {
   },
 };
 
+export const homeQuestions = {
+  rag: { id: 'home-documents', text: 'AI는 어떤 문서를 보고 답할까?', label: 'AI가 보는 문서', lesson: 'update' },
+  cache: { id: 'home-page-request', text: '같은 페이지를 다시 열 때도 서버에 물어볼까?', label: '페이지 다시 열기', lesson: 'intro' },
+  git: { id: 'home-branches', text: '여럿이 한 프로젝트에서 어떻게 따로 작업할까?', label: '팀과 따로 작업하기', lesson: 'main' },
+};
+
 export const topicIds = Object.keys(topics);
 export const storageKey = 'orbit.observe.stars.v1';
 export const questionFor = (topic, id) => topics[topic]?.questions.find((question) => question.id === id);
+export function savedQuestionFor(topic, id) {
+  const home = homeQuestions[topic];
+  return home?.id === id ? home : questionFor(topic, id);
+}
+
 export function initialState(topic) {
   if (topic === 'rag') return { document: 'before', indexed: 'before' };
   if (topic === 'cache') return { origin: 'before', stored: null, fresh: false, requests: 0, result: 'idle' };
@@ -95,6 +106,30 @@ export function cacheFromHomeFragment(hash) {
   });
 }
 
+export function relatedExperimentHref(topic, state) {
+  const question = topic === 'git' ? 'main' : 'update';
+  const base = `/orbit/learn/${topic}/${question}`;
+  if (topic === 'git') return state.commits ? `${base}#home-git=${state.commits}` : base;
+  const fields = `${Number(state.document === 'after')}.${Number(state.indexed === 'after')}`;
+  return fields === '0.0' ? base : `${base}#home-rag=${fields}`;
+}
+
+export function relatedFromHomeFragment(topic, hash) {
+  if (topic === 'git') {
+    const match = /^#home-git=([1-9][0-9]{0,15})$/.exec(hash);
+    return match ? trustedState(topic, { commits: Number(match[1]) }) : null;
+  }
+  if (topic === 'rag') {
+    const match = /^#home-rag=([01])\.([01])$/.exec(hash);
+    return match ? trustedState(topic, { document: match[1] === '1' ? 'after' : 'before', indexed: match[2] === '1' ? 'after' : 'before' }) : null;
+  }
+  return null;
+}
+
+export function relatedHomeState(topic, entry) {
+  return entry?.topic === topic ? trustedState(topic, entry.state) : null;
+}
+
 export class InvalidStarsError extends Error {}
 
 function storedEntries(raw, { requireValid = false } = {}) {
@@ -108,9 +143,11 @@ function storedEntries(raw, { requireValid = false } = {}) {
   const unique = new Map();
   let damaged = false;
   for (const entry of entries) {
-    const validQuestion = entry && topicIds.includes(entry.topic) && questionFor(entry.topic, entry.question);
+    const validQuestion = entry && topicIds.includes(entry.topic) && savedQuestionFor(entry.topic, entry.question);
     const state = validQuestion && trustedState(entry.topic, entry.state);
-    if (!state) {
+    const pageRequest = validQuestion === homeQuestions.cache;
+    if (!state || (pageRequest && (!state.fresh || state.requests !== 1 || state.origin !== 'before' ||
+        state.stored !== 'before' || state.result === 'idle'))) {
       if (requireValid) throw new InvalidStarsError('Invalid saved entry');
       damaged = true;
       continue;

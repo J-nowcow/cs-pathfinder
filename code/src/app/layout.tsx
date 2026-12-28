@@ -104,6 +104,7 @@ export default function RootLayout({
         className={`${readingFont.variable} ${headingFont.variable} font-sans antialiased`}
       >
         <script src="/site-theme.js" />
+        <script src="/site-navigation.js" defer />
         <link rel="stylesheet" href="/site-shell.css" precedence="default" />
         <SiteHeader />
         {children}

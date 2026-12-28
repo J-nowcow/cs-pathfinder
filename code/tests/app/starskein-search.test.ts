@@ -7,24 +7,27 @@ import { questionPath, staticBody, topics } from '../../orbit-search/src/app.js'
 
 const catalog = publicSearchCatalog()
 const search = createSearch(catalog)
-const locations = (query: string) => search(query).entries.map(result => result.path ?? result.topic + '/' + result.question)
+const locations = (query: string) => search(query).entries.map(result => 'path' in result ? result.path : result.topic + '/' + result.question)
 
 describe('public lab menu', () => {
-  it('links to every public question once from the menu with the follow-up beside its experiment', () => {
+  it('links to every public question once within its topic, with the experiment and explanation together', () => {
     const html = staticBody('/orbit/')
-    const groups = [...html.matchAll(/<li><a class="activity" href="([^"]+)"[\s\S]*?<a class="activity-next" href="([^"]+)"/g)]
-    expect(groups.map(([, first, next]) => [first, next])).toEqual(
-      Object.entries(topics).map(([topic, { questions }]) =>
-        questions.map(({ id }) => '/orbit/' + questionPath(topic, id).replace(/\/$/, '')),
-      ),
+    const groups = [...html.matchAll(/<section class="topic-panel"[^>]+>([\s\S]*?)<\/section>/g)]
+    const questionsByGroup = groups.map(([, group]) =>
+      [...group.matchAll(/href="(\/orbit\/learn\/[^"]+)"/g)].map(([, href]) => href),
     )
-    for (const [, first, next] of groups) {
-      expect(html.split(`href="${first}"`)).toHaveLength(2)
-      expect(html.split(`href="${next}"`)).toHaveLength(2)
+    expect(questionsByGroup).toHaveLength(Object.keys(topics).length)
+    for (const [topic, { questions: [intro, followUp] }] of Object.entries(topics)) {
+      const [experiment, explanation] = [followUp, intro].map(({ id }) =>
+        '/orbit/' + questionPath(topic, id).replace(/\/$/, ''),
+      )
+      expect(questionsByGroup).toContainEqual([experiment, explanation])
+      expect(html.split(`href="${experiment}"`)).toHaveLength(2)
+      expect(html.split(`href="${explanation}"`)).toHaveLength(2)
     }
     expect(html).toContain('href="#map"')
     expect([...html.matchAll(/href="(\/learn\/[^"]+)"/g)].map(([, href]) => href)).toEqual([
-      '/learn/web-request', '/learn/db-connections', '/learn/engineer/concurrency',
+      '/learn/web-request', '/learn/db-connections', '/learn/engineer/concurrency', '/learn/cases', '/learn/resources',
     ])
   })
 })
@@ -118,6 +121,6 @@ describe('public learning search', () => {
 
   it('keeps the standalone lab limited to the existing questions', () => {
     expect(createSearch([])('웹 요청').entries).toEqual([])
-    expect(createSearch([])('Git').entries[0].topic).toBe('git')
+    expect(createSearch([])('Git').entries[0]).toMatchObject({ kind: 'question', topic: 'git' })
   })
 })

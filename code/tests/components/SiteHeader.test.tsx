@@ -121,19 +121,35 @@ describe('SiteHeader · 공통 탐색', () => {
 
   it('홈 해시와 뒤로 이동할 때 현재 메뉴가 하나만 표시된다', async () => {
     pathname = '/'
-    render(<SiteHeader />)
+    const { container } = render(<SiteHeader />)
     for (const hash of ['#questions', '#my-learning', '']) {
       history.replaceState(null, '', '/' + hash)
       window.dispatchEvent(new PopStateEvent('popstate'))
       await waitFor(() => {
-        const selected = screen.getByRole('navigation', { name: navigation.label })
-          .querySelectorAll('[aria-current]')
+        const selected = container.querySelectorAll('.ss-mobile-nav [aria-current]')
         expect([...selected].map(link => link.textContent)).toEqual(
           hash === '#questions' ? ['질문·연습'] : hash ? ['내 기록'] : [],
         )
         expect(screen.getByRole('link', { name: navigation.home }).hasAttribute('aria-current')).toBe(!hash)
       })
     }
+  })
+
+  it.each([
+    ['/', undefined], ['/learn/web-request', '탐색'], ['/learn/resources', '탐색'],
+    ['/map', '탐색'], ['/learn/progress', '내 학습'], ['/me', '내 학습'],
+  ])('groups the desktop header according to the destination %s', (href, selected) => {
+    pathname = href
+    const { container } = render(<SiteHeader />)
+    const nav = container.querySelector('.ss-desktop-nav')!
+    expect([...nav.querySelectorAll('a.ss-explore, summary')].map(item => item.textContent)).toEqual(['탐색', '내 학습'])
+    expect(nav.querySelector('a.ss-explore')?.getAttribute('href')).toBe('/orbit#topics')
+    expect(nav.querySelector('[aria-current]')?.textContent).toBe(selected)
+    expect(nav.querySelector('a[href="/learn/db-connections"]')).toBeNull()
+    expect(nav.querySelector('a[href="/orbit/private#stars"]')).toBeTruthy()
+    expect(nav.querySelector('a[href="/learn/progress#previous-records"]')).toBeTruthy()
+    expect(screen.getByRole('link', { name: navigation.search.label }).getAttribute('href'))
+      .toBe(href === '/' ? '#ask-a-question' : '/orbit#search')
   })
 
   it('CS 화면의 로그인 기능을 유지한다', () => {

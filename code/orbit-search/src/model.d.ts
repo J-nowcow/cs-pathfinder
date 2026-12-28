@@ -13,11 +13,19 @@ export type Star =
   | { topic: 'cache'; question: string; state: CacheState }
   | { topic: 'git'; question: string; state: GitState }
 
+export const homeQuestions: Record<Topic, { id: string; text: string; label: string; lesson: string }>
+export function savedQuestionFor(topic: Topic, id: string): { id: string; text: string } | undefined
 export const topics: Record<Topic, {
   name: string
   description: string
   questions: { id: string; text: string; homeText?: string }[]
 }>
+export function relatedExperimentHref(topic: 'git', state: GitState): string
+export function relatedExperimentHref(topic: 'rag', state: RagState): string
+export function relatedHomeState(topic: 'git', entry: unknown): GitState | null
+export function relatedHomeState(topic: 'rag', entry: unknown): RagState | null
+export function relatedFromHomeFragment(topic: 'git', hash: string): GitState | null
+export function relatedFromHomeFragment(topic: 'rag', hash: string): RagState | null
 export class InvalidStarsError extends Error {}
 export const storageKey: string
 export function questionFor(topic: Topic, id: string): { id: string; text: string; homeText?: string } | undefined

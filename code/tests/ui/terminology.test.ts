@@ -46,7 +46,7 @@ describe('핵심 화면 용어', () => {
   it('전체 질문 지도와 내 질문 지도를 구분한다', () => {
     const home = readFileSync('src/app/(home)/page.tsx', 'utf8')
     const minimap = readFileSync('src/components/MinimapStrip.tsx', 'utf8')
-    expect(home).toContain('href="/map">CS 질문 지도')
+    expect(home).toMatch(/href: '\/map', text: 'CS 질문 지도'/)
     expect(minimap).toContain('내 질문 지도')
   })
 

@@ -1,9 +1,40 @@
-import { changeState, gitPointers, searchProject } from './model.js';
+import { changeState, gitPointers, homeQuestions, searchProject } from './model.js';
 
 const size = value => value === 'before' ? '10 MB' : value === 'after' ? '50 MB' : '없음';
 const commands = ['before', 'after'].map(version => searchProject(version).command);
 
-export function reviewChallenge(topic, saved) {
+export function pageRequestSummary(saved) {
+  const observed = saved.result === 'cache'
+    ? '두 번째에는 기기에 보관한 응답을 다시 썼어요.'
+    : '처음 열었을 때 서버 응답을 받아 기기에 보관했어요.';
+  return observed + ' 서버 요청은 ' + saved.requests + '회였어요.';
+}
+
+function pageRequestReview(saved) {
+  const device = '기기에 보관한 응답';
+  const server = '서버에서 받은 응답';
+  return {
+    context: pageRequestSummary(saved),
+    scenario: saved.result === 'cache' ? '같은 페이지를 세 번째로 열면 어떤 응답을 쓸까요?'
+      : '같은 페이지를 두 번째로 열면 어떤 응답을 쓸까요?',
+    switchLabel: '다시 열기 전에 보관 기한 끝내기',
+    choices: [device, server],
+    action: '다시 열고 확인',
+    run(expire) {
+      const start = expire ? changeState('cache', saved, 'expire') : saved;
+      const next = changeState('cache', start, 'request');
+      const fromServer = next.result === 'server';
+      return {
+        answer: fromServer ? server : device,
+        reason: (fromServer ? '보관 기한이 끝나 서버에 다시 요청했어요.' : '보관 기한이 남아 응답을 기기에서 꺼냈어요.') +
+          ' 서버 요청 ' + saved.requests + '회 → ' + next.requests + '회.',
+      };
+    },
+  };
+}
+
+export function reviewChallenge(topic, saved, question) {
+  if (topic === 'cache' && question === homeQuestions.cache.id) return pageRequestReview(saved);
   if (topic === 'cache') {
     const hasFreshResponse = saved.fresh && saved.stored !== null;
     const sameValue = hasFreshResponse && saved.stored === saved.origin;

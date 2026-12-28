@@ -4,9 +4,63 @@
   "theme": "사이트 전체 어두운 모드",
   "label": "주 메뉴",
   "links": [
-    { "id": "experiment", "href": "/orbit", "label": "실험" },
-    { "id": "questions", "href": "/#questions", "label": "질문·연습" },
-    { "id": "records", "href": "/#my-learning", "label": "내 기록" },
-    { "id": "resources", "href": "/learn/resources", "label": "자료" }
-  ]
+    {
+      "id": "experiment",
+      "href": "/orbit",
+      "label": "실험"
+    },
+    {
+      "id": "questions",
+      "href": "/#questions",
+      "label": "질문·연습"
+    },
+    {
+      "id": "records",
+      "href": "/#my-learning",
+      "label": "내 기록"
+    },
+    {
+      "id": "resources",
+      "href": "/learn/resources",
+      "label": "자료"
+    }
+  ],
+  "search": {
+    "href": "/orbit#search",
+    "label": "질문이나 수업 찾기"
+  },
+  "desktop": {
+    "explore": {
+      "id": "explore",
+      "label": "탐색",
+      "href": "/orbit#topics"
+    },
+    "practice": {
+      "id": "practice",
+      "label": "내 학습",
+      "links": [
+        {
+          "href": "/orbit/private#stars",
+          "label": "내 별자리"
+        },
+        {
+          "href": "/learn/library",
+          "label": "서재에서 이어서 하기"
+        },
+        {
+          "href": "/learn/progress",
+          "label": "복습 일정 보기"
+        },
+        {
+          "href": "/me#answer-records",
+          "label": "내가 쓴 CS 답변"
+        },
+        {
+          "href": "/learn/progress#previous-records",
+          "label": "이전 주소의 기록 찾기",
+          "secondary": true
+        }
+      ]
+    }
+  }
 }

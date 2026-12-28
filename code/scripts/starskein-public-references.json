@@ -1,0 +1,1869 @@
+[
+  {
+    "id": "rag",
+    "terms": [
+      "검색 증강 생성",
+      "retrieval-augmented generation",
+      "RAG"
+    ],
+    "title": "Google Cloud · RAG Engine overview, Overview",
+    "url": "https://docs.cloud.google.com/gemini/platform/build/rag-engine/rag-overview#overview",
+    "summary": "검색 증강 생성",
+    "note": "검색 증강 생성은 질문과 관련된 자료를 찾아 입력에 보태는 방식이다. 언어 모델은 자료를 보탠 입력으로 답을 생성한다."
+  },
+  {
+    "id": "text-embedding",
+    "terms": [
+      "텍스트 임베딩",
+      "문장 임베딩",
+      "text embedding",
+      "sentence embedding",
+      "임베딩"
+    ],
+    "title": "Google Cloud · Embeddings APIs overview",
+    "url": "https://docs.cloud.google.com/gemini/platform/models/embeddings",
+    "summary": "텍스트 임베딩",
+    "note": "텍스트 임베딩은 문장 같은 입력을 숫자 목록인 벡터로 나타낸다. 검색 시스템은 질문과 문서의 벡터를 비교해 가까운 자료를 찾을 수 있다."
+  },
+  {
+    "id": "llm-token",
+    "terms": [
+      "언어 모델 토큰",
+      "LLM 토큰",
+      "LLM token",
+      "LLM 토큰화",
+      "LLM tokenization"
+    ],
+    "title": "Gemini API · Understand and count tokens, About tokens",
+    "url": "https://aistudio.google.com/docs/tokens#about-tokens",
+    "summary": "언어 모델의 토큰",
+    "note": "토큰은 언어 모델이 입력을 처리할 때 쓰는 조각이다. 텍스트에서 토큰 한 개는 글자 하나, 단어 하나 또는 단어의 일부일 수 있다."
+  },
+  {
+    "id": "llm-context-window",
+    "terms": [
+      "컨텍스트 창",
+      "컨텍스트 윈도우",
+      "context window",
+      "문맥 창",
+      "문맥 길이"
+    ],
+    "title": "Gemini API · Long context, What is a context window?",
+    "url": "https://aistudio.google.com/docs/long-context#what-is-context-window",
+    "summary": "언어 모델의 컨텍스트 창",
+    "note": "컨텍스트 창은 모델이 한 번에 처리할 수 있는 정보량을 토큰 수로 나타낸 것이다."
+  },
+  {
+    "id": "model-quantization",
+    "terms": [
+      "모델 양자화",
+      "가중치 양자화",
+      "model quantization",
+      "weight quantization",
+      "양자화"
+    ],
+    "title": "Transformers · Quantization overview",
+    "url": "https://huggingface.co/docs/transformers/en/quantization/overview",
+    "summary": "모델 양자화",
+    "note": "모델 양자화는 가중치를 더 적은 비트로 표현해 메모리 사용량을 줄이는 방법이다. 양자화 방식에 따라 모델의 중간 계산값도 더 적은 비트로 표현한다. 속도와 정확도에 미치는 영향은 양자화 방식마다 다르다."
+  },
+  {
+    "id": "model-fine-tuning",
+    "terms": [
+      "모델 미세 조정",
+      "파인튜닝",
+      "fine-tuning",
+      "finetuning",
+      "파인 튜닝"
+    ],
+    "title": "Machine Learning Glossary · fine-tuning",
+    "url": "https://developers.google.com/machine-learning/glossary#fine-tuning",
+    "summary": "모델 미세 조정",
+    "note": "미리 학습한 모델을 특정 작업에 맞게 추가로 학습시키는 방법이다. 기존 매개변수 전체를 조정할 수도 있고 일부만 조정하거나 새 층을 붙이는 방법도 있다."
+  },
+  {
+    "id": "model-overfitting",
+    "terms": [
+      "모델 과적합",
+      "과적합",
+      "overfitting"
+    ],
+    "title": "Machine Learning Glossary · overfitting",
+    "url": "https://developers.google.com/machine-learning/glossary#overfitting",
+    "summary": "과적합",
+    "note": "모델이 학습 데이터에 너무 맞춰져 새 데이터에서는 예측을 잘하지 못하는 상태다. 학습 데이터의 종류를 다양하게 늘리면 과적합을 줄이는 데 도움이 될 수 있다."
+  },
+  {
+    "id": "classification-precision",
+    "terms": [
+      "분류 정밀도",
+      "이진 분류 정밀도",
+      "classification precision",
+      "precision score"
+    ],
+    "title": "Machine Learning Glossary · precision",
+    "url": "https://developers.google.com/machine-learning/glossary#precision",
+    "summary": "분류 정밀도",
+    "note": "분류 정밀도는 모델이 양성이라고 예측한 사례 중 실제로 양성인 비율이다."
+  },
+  {
+    "id": "web-same-origin",
+    "terms": [
+      "동일 출처 정책",
+      "same-origin policy",
+      "동일 오리진 정책"
+    ],
+    "title": "MDN · Same-origin policy",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy",
+    "summary": "동일 출처 정책",
+    "note": "일반적인 웹 주소는 스킴, 호스트, 포트가 같으면 동일 출처다. 브라우저는 출처가 다른 문서나 자원에 스크립트가 접근하는 방식을 제한한다."
+  },
+  {
+    "id": "service-worker",
+    "terms": [
+      "서비스 워커",
+      "service worker",
+      "Service Worker API"
+    ],
+    "title": "MDN · Service Worker API",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API#service_worker_concepts_and_usage",
+    "summary": "서비스 워커",
+    "note": "서비스 워커는 등록 범위 안의 네트워크 요청을 가로채 캐시에 저장한 응답을 돌려줄 수 있다. 브라우저는 HTTPS 페이지나 로컬 개발용 localhost처럼 보안 컨텍스트로 인정하는 곳에서 서비스 워커를 쓸 수 있게 한다."
+  },
+  {
+    "id": "web-worker",
+    "terms": [
+      "웹 워커",
+      "web worker",
+      "Web Workers API"
+    ],
+    "title": "MDN · Web Workers API",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API",
+    "summary": "웹 워커",
+    "note": "웹 워커는 웹 앱의 메인 스레드와 별개로 스크립트를 실행한다. 워커 안에서 페이지의 문서 트리(DOM)를 직접 바꿀 수는 없다."
+  },
+  {
+    "id": "indexeddb",
+    "terms": [
+      "IndexedDB",
+      "인덱스드 DB",
+      "브라우저 IndexedDB",
+      "인덱스드디비",
+      "인덱스디비",
+      "indexed db",
+      "인덱스드디비 저장소",
+      "IndexedDB storage",
+      "IndexedDB API",
+      "인덱스드 디비",
+      "인덱스 디비"
+    ],
+    "title": "MDN · IndexedDB API",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API#key_concepts_and_usage",
+    "summary": "IndexedDB",
+    "note": "IndexedDB는 구조가 있는 데이터를 브라우저에 저장한다. 키로 객체를 찾을 수 있으며 데이터는 트랜잭션 안에서 읽고 갱신한다."
+  },
+  {
+    "id": "intersection-observer",
+    "terms": [
+      "교차 관찰 API",
+      "교차 관찰자",
+      "Intersection Observer API",
+      "IntersectionObserver",
+      "인터섹션 옵저버",
+      "Intersection Observer",
+      "인터섹션 옵저버 API",
+      "browser IntersectionObserver",
+      "IntersectionObserver visibility"
+    ],
+    "title": "MDN · Intersection Observer API",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API",
+    "summary": "교차 관찰 API",
+    "note": "대상 요소가 화면에 보이는 영역인 뷰포트나 지정한 조상 요소의 영역과 얼마나 겹치는지 비동기로 관찰한다."
+  },
+  {
+    "id": "shadow-dom",
+    "terms": [
+      "섀도 DOM",
+      "섀도우 DOM",
+      "shadow DOM",
+      "섀도 돔",
+      "섀도우 돔",
+      "쉐도우 돔"
+    ],
+    "title": "MDN · Using shadow DOM",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM",
+    "summary": "섀도 DOM",
+    "note": "섀도 DOM을 쓰면 요소에 별도의 문서 트리(DOM)를 붙여 내부 구조를 감쌀 수 있다. 닫힌 모드에서는 요소의 shadowRoot 속성이 내부 트리를 돌려주지 않지만 이 모드만으로 보안 경계가 생기지는 않는다."
+  },
+  {
+    "id": "css-container-size-query",
+    "terms": [
+      "컨테이너 크기 쿼리",
+      "container size query",
+      "CSS container query",
+      "CSS 컨테이너 쿼리"
+    ],
+    "title": "MDN · Using container size and style queries",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_size_and_style_queries#container_size_queries",
+    "summary": "CSS 컨테이너 크기 쿼리",
+    "note": "컨테이너 크기 쿼리는 크기 조회 대상으로 지정한 컨테이너의 너비 같은 조건을 검사한다. 조건에 맞으면 컨테이너 안의 요소에 스타일을 적용한다."
+  },
+  {
+    "id": "css-cascade",
+    "terms": [
+      "CSS 캐스케이드",
+      "CSS cascade",
+      "CSS 선언 우선순위",
+      "캐스케이드"
+    ],
+    "title": "MDN · Introduction to the CSS cascade",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Introduction#cascading_order",
+    "summary": "CSS 캐스케이드",
+    "note": "CSS 캐스케이드는 한 요소의 같은 속성에 여러 선언이 맞을 때 적용할 값을 고른다. 브라우저는 선택자의 구체성을 비교하기 전에 선언 출처, 중요도, 레이어의 우선순위를 고려한다."
+  },
+  {
+    "id": "js-await",
+    "terms": [
+      "자바스크립트 await",
+      "JavaScript await",
+      "async/await",
+      "async await",
+      "await"
+    ],
+    "title": "MDN · await",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await#description",
+    "summary": "자바스크립트 await",
+    "note": "async 함수에서 await는 Promise의 결과가 정해질 때까지 함수의 나머지 실행을 미룬다. 그동안 메인 스레드는 다른 일을 할 수 있다."
+  },
+  {
+    "id": "js-promise-all",
+    "terms": [
+      "Promise.all",
+      "Promise.all()",
+      "프로미스 올"
+    ],
+    "title": "MDN · Promise.all()",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all",
+    "summary": "Promise.all",
+    "note": "입력 Promise가 모두 이행되면 Promise.all이 반환한 Promise는 결과 값을 배열로 내놓는다. 배열은 각 작업이 끝난 순서와 관계없이 입력 순서를 따른다. 입력 하나라도 거부되면 결과 Promise도 거부되며 나머지 작업은 자동으로 취소되지 않는다."
+  },
+  {
+    "id": "react-hydration",
+    "terms": [
+      "React 하이드레이션",
+      "리액트 하이드레이션",
+      "React hydration",
+      "hydrateRoot",
+      "리액트 하이드레이트"
+    ],
+    "title": "React · hydrateRoot",
+    "url": "https://react.dev/reference/react-dom/client/hydrateRoot#hydrating-server-rendered-html",
+    "summary": "React 하이드레이션",
+    "note": "React 하이드레이션은 서버에서 만든 HTML에 컴포넌트의 동작을 연결해 사용자 입력에 반응하게 한다. 브라우저에서 처음 렌더링한 결과가 서버에서 만든 내용과 같아야 한다."
+  },
+  {
+    "id": "react-state-snapshot",
+    "terms": [
+      "React 상태 스냅샷",
+      "리액트 상태 스냅샷",
+      "React state snapshot"
+    ],
+    "title": "React · State as a Snapshot",
+    "url": "https://react.dev/learn/state-as-a-snapshot",
+    "summary": "React 상태 스냅샷",
+    "note": "React 컴포넌트와 이벤트 처리 함수는 각 렌더링 시점의 상태 값을 사용한다. 상태 변경을 요청하면 React가 새 렌더링을 예약한다."
+  },
+  {
+    "id": "http-idempotency",
+    "terms": [
+      "HTTP 멱등성",
+      "HTTP 메서드 멱등성",
+      "HTTP idempotency",
+      "idempotent HTTP methods",
+      "멱등성",
+      "idempotent",
+      "idempotency"
+    ],
+    "title": "RFC 9110 · Idempotent Methods",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+    "summary": "HTTP 멱등성",
+    "note": "멱등인 HTTP 메서드에서는 같은 요청을 여러 번 보내도 요청이 의도한 서버 쪽 효과는 한 번 보냈을 때와 같다. 응답 내용은 요청마다 달라질 수 있다."
+  },
+  {
+    "id": "http-202",
+    "terms": [
+      "HTTP 202",
+      "202 Accepted",
+      "HTTP 202 접수"
+    ],
+    "title": "RFC 9110 · 202 Accepted",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3",
+    "summary": "HTTP 202 접수 응답",
+    "note": "HTTP 202는 서버가 요청을 접수했으며 응답 시점에 처리가 완료되지 않았음을 뜻한다. 접수한 요청을 나중에 실행할지는 이 응답만으로 알 수 없다."
+  },
+  {
+    "id": "http-204",
+    "terms": [
+      "HTTP 204",
+      "204 No Content",
+      "HTTP 204 응답"
+    ],
+    "title": "RFC 9110 · 204 No Content",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.5",
+    "summary": "HTTP 204 본문 없는 성공 응답",
+    "note": "HTTP 204는 서버가 요청을 성공적으로 처리했다는 뜻이다. 서버는 204 응답에 헤더를 보낼 수 있지만 본문은 보낼 수 없다."
+  },
+  {
+    "id": "openapi-description",
+    "terms": [
+      "OpenAPI 명세",
+      "OpenAPI Specification",
+      "OAS 명세",
+      "오픈API 명세",
+      "OpenAPI",
+      "오픈에이피아이",
+      "오픈 에이피아이 명세",
+      "오픈에이피아이 설명",
+      "OpenAPI Description",
+      "OpenAPI spec"
+    ],
+    "title": "OpenAPI Specification v3.1.1 · Introduction",
+    "url": "https://spec.openapis.org/oas/v3.1.1.html#introduction",
+    "summary": "OpenAPI 명세",
+    "note": "OpenAPI 명세는 HTTP API가 제공하는 기능을 문서로 표현하는 형식을 정의한다. 이 형식은 서비스 구현에 쓰인 프로그래밍 언어와 무관하다."
+  },
+  {
+    "id": "graphql-field-selection",
+    "terms": [
+      "GraphQL 필드 선택",
+      "GraphQL field selection",
+      "GraphQL selection set",
+      "GraphQL 쿼리",
+      "GraphQL",
+      "그래프큐엘",
+      "그래프 큐엘",
+      "그래프큐엘 필드 선택",
+      "그래프큐엘 셀렉션 셋",
+      "GraphQL query fields",
+      "GraphQL field selection set"
+    ],
+    "title": "GraphQL · Queries, Fields",
+    "url": "https://graphql.org/learn/queries/#fields",
+    "summary": "GraphQL 필드 선택",
+    "note": "GraphQL 쿼리는 객체에서 받을 필드를 지정하고 관련 객체의 필드도 이어서 선택할 수 있다. 요청이 정상 처리되면 응답의 data는 쿼리에서 선택한 모양을 따른다."
+  },
+  {
+    "id": "grpc-bidi-streaming",
+    "terms": [
+      "gRPC 양방향 스트리밍",
+      "gRPC bidirectional streaming",
+      "gRPC bidi streaming",
+      "grpc 스트리밍",
+      "지알피씨 양방향 스트리밍",
+      "지알피씨 양방향 스트림",
+      "gRPC bidirectional streaming RPC",
+      "gRPC bidirectional stream"
+    ],
+    "title": "gRPC · Core concepts, architecture and lifecycle",
+    "url": "https://grpc.io/docs/what-is-grpc/core-concepts/",
+    "summary": "gRPC 양방향 스트리밍",
+    "note": "gRPC 양방향 스트리밍에서는 서버와 클라이언트가 각자 여러 메시지를 보낼 수 있다. 두 방향의 전송은 독립적으로 진행되며 각 방향에서는 메시지 순서가 유지된다."
+  },
+  {
+    "id": "python-deque",
+    "terms": [
+      "파이썬 덱",
+      "양방향 큐",
+      "double-ended queue",
+      "collections.deque",
+      "deque",
+      "덱 자료구조",
+      "파이썬 데크",
+      "파이썬 데크 자료구조",
+      "Python deque",
+      "Python double-ended queue"
+    ],
+    "title": "Python · collections, deque objects",
+    "url": "https://docs.python.org/3/library/collections.html#collections.deque",
+    "summary": "파이썬 덱",
+    "note": "덱은 양쪽 끝에서 원소를 넣거나 뺄 수 있는 자료구조다. 파이썬의 collections.deque는 양쪽 끝 모두에서 이 작업을 원소 수에 거의 영향받지 않는 시간에 처리한다."
+  },
+  {
+    "id": "python-min-heap",
+    "terms": [
+      "파이썬 최소 힙",
+      "최소 힙",
+      "min-heap",
+      "min heap",
+      "heapq"
+    ],
+    "title": "Python · heapq, Heap queue algorithm",
+    "url": "https://docs.python.org/3/library/heapq.html",
+    "summary": "파이썬 최소 힙",
+    "note": "최소 힙에서는 부모의 값이 그 자식의 값보다 크지 않아 맨 위에 최솟값이 놓인다. 파이썬 heapq의 heappop은 이 최솟값을 꺼낸 뒤에도 최소 힙의 규칙을 유지한다."
+  },
+  {
+    "id": "python-list-stack",
+    "terms": [
+      "파이썬 리스트 스택",
+      "Python list as stack",
+      "후입선출 스택",
+      "last-in first-out stack",
+      "LIFO 스택"
+    ],
+    "title": "Python · Data Structures, Using Lists as Stacks",
+    "url": "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks",
+    "summary": "파이썬 리스트 스택",
+    "note": "스택은 가장 최근에 넣은 원소부터 꺼내는 자료구조다. 파이썬 리스트에서는 append로 끝에 넣고 인자 없는 pop으로 마지막 원소를 꺼내면 스택처럼 쓸 수 있다."
+  },
+  {
+    "id": "rust-ownership",
+    "terms": [
+      "Rust 소유권",
+      "러스트 소유권",
+      "Rust ownership",
+      "러스트의 소유권"
+    ],
+    "title": "The Rust Programming Language · What Is Ownership?, Ownership Rules",
+    "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#ownership-rules",
+    "summary": "Rust 소유권",
+    "note": "Rust에서는 값마다 한 시점에 소유자가 하나다. 값을 소유한 변수가 유효 범위를 벗어나면 Rust는 그 값을 정리한다."
+  },
+  {
+    "id": "typescript-structural-typing",
+    "terms": [
+      "TypeScript 구조적 타입",
+      "타입스크립트 구조적 타이핑",
+      "structural typing",
+      "structural subtyping"
+    ],
+    "title": "TypeScript Handbook · Type Compatibility",
+    "url": "https://www.typescriptlang.org/docs/handbook/type-compatibility.html",
+    "summary": "TypeScript 구조적 타입",
+    "note": "TypeScript는 객체가 대상 타입에서 요구하는 멤버를 갖췄는지와 각 멤버의 타입이 맞는지 확인한다. 클래스가 인터페이스 구현을 명시하지 않아도 구조가 맞으면 해당 인터페이스 타입으로 쓸 수 있다."
+  },
+  {
+    "id": "go-slice",
+    "terms": [
+      "Go 슬라이스",
+      "Go slice",
+      "Go slice type",
+      "고 슬라이스",
+      "golang slice"
+    ],
+    "title": "The Go Programming Language Specification · Slice types",
+    "url": "https://go.dev/ref/spec#Slice_types",
+    "summary": "Go 슬라이스",
+    "note": "Go 슬라이스는 배열에서 이어진 구간의 원소에 접근할 수 있게 한다. 두 슬라이스가 같은 배열의 같은 원소를 가리키면 한쪽에서 값을 바꿨을 때 다른 쪽에서도 바뀐 값이 보인다."
+  },
+  {
+    "id": "unicode-grapheme-cluster",
+    "terms": [
+      "유니코드 자소 클러스터",
+      "그래핌 클러스터",
+      "grapheme cluster",
+      "자소 군집"
+    ],
+    "title": "UAX #29 · Unicode Text Segmentation, Grapheme Cluster Boundaries",
+    "url": "https://www.unicode.org/reports/tr29/#Grapheme_Cluster_Boundaries",
+    "summary": "유니코드 자소 클러스터",
+    "note": "자소 클러스터는 사람이 글자 하나로 인식하는 단위에 가깝게 텍스트를 나눈 결과다. 글자 하나처럼 보여도 기본 문자와 결합 부호처럼 여러 유니코드 코드 포인트로 이루어질 수 있다."
+  },
+  {
+    "id": "postgres-index",
+    "terms": [
+      "PostgreSQL 인덱스",
+      "PostgreSQL index"
+    ],
+    "title": "PostgreSQL · Indexes, Introduction",
+    "url": "https://www.postgresql.org/docs/current/indexes-intro.html",
+    "summary": "PostgreSQL 인덱스",
+    "note": "PostgreSQL은 비용을 비교해 인덱스를 쓰거나 테이블을 읽는다. 테이블 변경으로 인덱스에 기록된 값이나 행 위치가 바뀌면 인덱스 유지 비용이 생긴다."
+  },
+  {
+    "id": "sql-foreign-key",
+    "terms": [
+      "SQL 외래 키",
+      "외래 키",
+      "외래키",
+      "foreign key",
+      "foreign key constraint"
+    ],
+    "title": "PostgreSQL · Constraints, Foreign Keys",
+    "url": "https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK",
+    "summary": "SQL 외래 키",
+    "note": "외래 키는 참조하는 열의 값이 참조 대상 행에 있는 값과 맞도록 제한한다. PostgreSQL에서는 같은 테이블의 행도 참조할 수 있다. 외래 키가 한 열에 걸려 있고 그 열이 NULL을 허용하면 NULL에는 일치하는 참조 대상이 없어도 된다."
+  },
+  {
+    "id": "sql-primary-key",
+    "terms": [
+      "SQL 기본 키",
+      "기본키",
+      "primary key",
+      "PRIMARY KEY 제약",
+      "기본 키",
+      "프라이머리 키"
+    ],
+    "title": "PostgreSQL · Constraints, Primary Keys",
+    "url": "https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-PRIMARY-KEYS",
+    "summary": "SQL 기본 키",
+    "note": "기본 키는 표의 행을 하나씩 구별하는 값이다. 여러 열을 기본 키로 묶으면 각 열에 NULL이 없어야 하며 값의 조합이 행마다 달라야 한다."
+  },
+  {
+    "id": "postgres-read-committed",
+    "terms": [
+      "PostgreSQL Read Committed",
+      "읽기 커밋 격리 수준",
+      "커밋된 읽기",
+      "Read Committed 격리 수준"
+    ],
+    "title": "PostgreSQL · Transaction Isolation, Read Committed Isolation Level",
+    "url": "https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED",
+    "summary": "PostgreSQL Read Committed",
+    "note": "PostgreSQL의 Read Committed에서 행 잠금을 요청하지 않는 SELECT는 조회를 시작하기 전에 다른 트랜잭션이 커밋한 변경을 볼 수 있다. 같은 트랜잭션에서 앞서 바꾼 행은 커밋하기 전에도 읽을 수 있다."
+  },
+  {
+    "id": "sql-left-join",
+    "terms": [
+      "왼쪽 외부 조인",
+      "좌측 외부 조인",
+      "left outer join",
+      "LEFT JOIN"
+    ],
+    "title": "PostgreSQL · Joins Between Tables",
+    "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+    "summary": "SQL 왼쪽 외부 조인",
+    "note": "내부 조인과 왼쪽 외부 조인은 조건이 일치하는 왼쪽·오른쪽 행의 모든 쌍을 결과에 넣는다. 오른쪽에 같은 키가 두 행 있으면 두 쌍이 나온다. 왼쪽 외부 조인은 일치하는 오른쪽 행이 없어도 왼쪽 행을 남기며 오른쪽 열을 NULL로 채운다. 집계나 DISTINCT는 조인과 별도인 연산이다."
+  },
+  {
+    "id": "sql-window-function",
+    "terms": [
+      "SQL 윈도 함수",
+      "SQL 윈도우 함수",
+      "SQL window function",
+      "SQL 윈도우 함수 OVER",
+      "윈도 함수",
+      "윈도우 함수"
+    ],
+    "title": "PostgreSQL · Window Functions",
+    "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+    "summary": "SQL 윈도 함수",
+    "note": "윈도 함수는 현재 행과 관련된 여러 행을 계산에 쓰면서도 결과 행을 하나로 합치지 않는다. OVER 절로 어떤 행을 함께 볼지 정한다."
+  },
+  {
+    "id": "postgres-explain-analyze",
+    "terms": [
+      "PostgreSQL EXPLAIN ANALYZE",
+      "EXPLAIN ANALYZE",
+      "PostgreSQL 실행 계획 분석"
+    ],
+    "title": "PostgreSQL · EXPLAIN, Description",
+    "url": "https://www.postgresql.org/docs/current/sql-explain.html",
+    "summary": "PostgreSQL EXPLAIN ANALYZE",
+    "note": "PostgreSQL에서 EXPLAIN은 실행 계획과 추정치를 보여준다. ANALYZE 옵션을 붙이면 문장을 실제로 실행해 실행 시간과 계획 단계별 행 수를 측정한다. 데이터를 바꾸는 문장에 이 옵션을 붙이면 실제 변경이 생길 수 있다."
+  },
+  {
+    "id": "docker-image-container",
+    "terms": [
+      "Docker 이미지",
+      "Docker image",
+      "Docker 컨테이너",
+      "Docker container",
+      "도커 이미지",
+      "도커 컨테이너",
+      "Docker image vs container",
+      "Docker image and container"
+    ],
+    "title": "Docker Docs · Storage drivers, Images and layers",
+    "url": "https://docs.docker.com/engine/storage/drivers/#images-and-layers",
+    "summary": "Docker 이미지와 컨테이너",
+    "note": "Docker 이미지는 앱을 실행하기 전에 준비해 둔 파일과 설정을 담은 읽기 전용 묶음이다. 실행 중에 앱이 파일을 쓰면 컨테이너의 쓰기 가능한 층이나 연결한 볼륨으로 간다. 쓰기 가능한 층에 저장한 파일은 컨테이너를 제거하면 사라진다. 앱이 파일을 써도 원래 이미지의 내용은 바뀌지 않는다."
+  },
+  {
+    "id": "docker-multi-stage-build",
+    "terms": [
+      "Docker 멀티스테이지 빌드",
+      "다단계 빌드",
+      "multi-stage build",
+      "Docker multi-stage build",
+      "도커 다단계 빌드",
+      "멀티스테이지 빌드"
+    ],
+    "title": "Docker Docs · Multi-stage builds",
+    "url": "https://docs.docker.com/build/building/multi-stage/#use-multi-stage-builds",
+    "summary": "Docker 멀티스테이지 빌드",
+    "note": "Dockerfile에서 FROM으로 빌드 단계를 나누고 한 단계의 결과물 중 필요한 파일만 다음 단계로 복사할 수 있다. 이렇게 하면 빌드 도구를 최종 이미지에 담지 않고도 빌드 결과를 넣을 수 있다."
+  },
+  {
+    "id": "docker-volume",
+    "terms": [
+      "Docker 볼륨",
+      "도커 볼륨",
+      "Docker volume"
+    ],
+    "title": "Docker Docs · Volumes, A volume's lifecycle",
+    "url": "https://docs.docker.com/engine/storage/volumes/#a-volumes-lifecycle",
+    "summary": "Docker 볼륨",
+    "note": "Docker 볼륨은 실행 중 컨테이너와 분리해서 데이터를 저장한다. 컨테이너를 지워도 볼륨을 따로 삭제하지 않았다면 데이터가 남는다. 기존 볼륨을 새 컨테이너에 연결하면 같은 데이터를 읽을 수 있다."
+  },
+  {
+    "id": "kubernetes-container-probes",
+    "terms": [
+      "Kubernetes probe",
+      "쿠버네티스 프로브",
+      "readiness probe",
+      "liveness probe",
+      "startup probe",
+      "준비 상태 프로브",
+      "활성 상태 프로브",
+      "시작 프로브",
+      "레디니스 프로브",
+      "라이브니스 프로브",
+      "스타트업 프로브",
+      "쿠버네티스 준비성 프로브",
+      "쿠버네티스 레디니스 프로브",
+      "쿠버네티스 라이브니스 프로브",
+      "쿠버네티스 스타트업 프로브",
+      "K8s readiness probe",
+      "K8s liveness probe",
+      "K8s startup probe"
+    ],
+    "title": "Kubernetes · Liveness, Readiness, and Startup Probes",
+    "url": "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+    "summary": "쿠버네티스 컨테이너 상태 검사",
+    "note": "준비 상태 검사에 실패하면 쿠버네티스는 해당 서비스의 트래픽을 그 파드에 보내지 않는다. 활성 상태 검사가 정해진 횟수만큼 연속 실패하면 쿠버네티스는 컨테이너를 종료하고 재시작 정책을 적용한다. 시작 검사를 설정하면 그 검사가 통과할 때까지 나머지 두 검사를 시작하지 않는다."
+  },
+  {
+    "id": "kubernetes-rolling-update",
+    "terms": [
+      "쿠버네티스 롤링 업데이트",
+      "Kubernetes rolling update"
+    ],
+    "title": "Kubernetes · Deployments, Rolling Update Deployment",
+    "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment",
+    "summary": "쿠버네티스 롤링 업데이트",
+    "note": "쿠버네티스 Deployment에서 RollingUpdate 전략을 쓰면 기존 파드를 점차 줄이면서 새 파드를 늘린다. 교체 중 사용할 수 없는 파드 수와 목표를 초과해 만들 파드 수의 한도를 정할 수 있다."
+  },
+  {
+    "id": "git-rebase",
+    "terms": [
+      "Git 리베이스",
+      "git rebase",
+      "깃 리베이스",
+      "기트 리베이스",
+      "리베이스"
+    ],
+    "title": "Pro Git · Git Branching, Rebasing",
+    "url": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing",
+    "summary": "Git 리베이스",
+    "note": "Git 리베이스는 커밋이 만든 변경을 새 기준 커밋 위에 차례로 다시 적용한다. 다른 사람이 기존 커밋에서 작업을 시작했다면 공유 브랜치를 리베이스한 결과로 바꿀 때 그 사람의 변경을 다시 합쳐야 할 수 있다."
+  },
+  {
+    "id": "git-revert",
+    "terms": [
+      "Git 리버트",
+      "git revert",
+      "깃 리버트",
+      "Git 커밋 되돌리기"
+    ],
+    "title": "Git · git-revert Documentation, Description",
+    "url": "https://git-scm.com/docs/git-revert",
+    "summary": "Git 리버트",
+    "note": "Git 리버트는 기존 커밋이 남긴 변경을 반대로 적용하는 새 커밋을 만든다. 되돌릴 변경과 현재 코드가 충돌하면 바로 적용하지 못하고 충돌 해결이 필요할 수 있다."
+  },
+  {
+    "id": "github-actions-workflow",
+    "terms": [
+      "GitHub Actions 워크플로",
+      "GitHub Actions workflow",
+      "깃허브 액션 워크플로",
+      "깃허브 액션",
+      "기트허브 액션",
+      "GitHub Actions"
+    ],
+    "title": "GitHub Docs · Understanding GitHub Actions, Workflows",
+    "url": "https://docs.github.com/en/actions/get-started/understand-github-actions#workflows",
+    "summary": "GitHub Actions 워크플로",
+    "note": "GitHub Actions 워크플로는 빌드나 테스트 같은 작업을 묶어 자동 실행하도록 정의한다. 풀 리퀘스트가 열리는 등 저장소에 이벤트가 생겼을 때 실행하게 하거나, 수동 또는 일정에 따라 실행하도록 설정할 수 있다."
+  },
+  {
+    "id": "js-strict-equality",
+    "terms": [
+      "엄격한 동등 비교",
+      "엄격한 일치 연산자",
+      "strict equality",
+      "JS ===",
+      "엄격한 동등",
+      "==="
+    ],
+    "title": "MDN · Strict equality (===)",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality#description",
+    "summary": "자바스크립트 엄격한 동등 비교",
+    "note": "===는 두 값의 타입이 다르면 타입을 바꾸지 않고 false를 반환한다. 객체끼리 비교할 때는 두 값이 같은 객체를 가리켜야 true다."
+  },
+  {
+    "id": "js-nullish-coalescing",
+    "terms": [
+      "널 병합 연산자",
+      "널 병합",
+      "nullish coalescing",
+      "JS ??",
+      "널리시 코얼레싱",
+      "??"
+    ],
+    "title": "MDN · Nullish coalescing operator (??)",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing#description",
+    "summary": "널 병합 연산자",
+    "note": "??는 왼쪽 값이 null 또는 undefined일 때만 오른쪽 값을 쓴다. 왼쪽 값이 0이나 false, 빈 문자열이면 그 값을 그대로 반환하고 오른쪽은 평가하지 않는다."
+  },
+  {
+    "id": "js-optional-chaining",
+    "terms": [
+      "옵셔널 체이닝",
+      "선택적 연결 연산자",
+      "optional chaining",
+      "JS ?.",
+      "?."
+    ],
+    "title": "MDN · Optional chaining (?.)",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining#description",
+    "summary": "옵셔널 체이닝",
+    "note": "?. 앞의 값이 null 또는 undefined이면 접근이나 호출을 건너뛰고 undefined를 돌려준다. 존재하는 값이 함수가 아니면 ?.()는 여전히 TypeError를 일으킨다. 한 표현식에서 끊기지 않은 체인에만 이 규칙이 이어진다."
+  },
+  {
+    "id": "js-const-binding",
+    "terms": [
+      "const 재할당",
+      "const 객체 변경",
+      "const binding",
+      "JS const"
+    ],
+    "title": "MDN · const",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const#description",
+    "summary": "const 재할당과 객체 변경",
+    "note": "const로 선언한 이름에는 다른 값을 다시 대입할 수 없다. 그 이름이 객체를 가리키더라도 const 자체는 객체 속성의 변경을 막지 않는다."
+  },
+  {
+    "id": "js-array-spread-copy",
+    "terms": [
+      "배열 전개 문법",
+      "배열 스프레드 복사",
+      "array spread copy",
+      "[...array]"
+    ],
+    "title": "MDN · Spread syntax (...) § Copying an array",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax#copying_an_array",
+    "summary": "배열 전개와 얕은 복사",
+    "note": "배열을 [...array]처럼 펼치면 새 배열이 생긴다. 배열 안의 객체는 복제되지 않으므로 원본과 복사본이 같은 객체를 가리킨다."
+  },
+  {
+    "id": "js-number-is-nan",
+    "terms": [
+      "Number.isNaN",
+      "JS NaN 검사",
+      "자바스크립트 NaN 판별",
+      "Number.isNaN()"
+    ],
+    "title": "MDN · Number.isNaN()",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isNaN#description",
+    "summary": "Number.isNaN과 숫자 변환",
+    "note": "Number.isNaN()은 인자가 숫자 타입이고 값이 NaN일 때만 true를 반환한다. 전역 isNaN()과 달리 문자열 등의 인자를 숫자로 바꿔 검사하지 않는다."
+  },
+  {
+    "id": "js-map-object-keys",
+    "terms": [
+      "자바스크립트 맵 객체 키",
+      "JS Map object key",
+      "Map 키 비교",
+      "JavaScript Map 키"
+    ],
+    "title": "MDN · Map § Description",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map#description",
+    "summary": "자바스크립트 Map의 객체 키",
+    "note": "Map은 문자열뿐 아니라 객체도 키로 쓸 수 있다. 객체 키는 속성값이 모두 같아도 서로 다른 객체면 다른 키로 취급된다."
+  },
+  {
+    "id": "python-identity-operator",
+    "terms": [
+      "파이썬 is 연산자",
+      "파이썬 객체 동일성",
+      "Python is operator",
+      "identity comparison in Python"
+    ],
+    "title": "Python Language Reference · Expressions § Identity comparisons",
+    "url": "https://docs.python.org/3/reference/expressions.html#identity-comparisons",
+    "summary": "파이썬 is와 객체 동일성",
+    "note": "파이썬의 is는 두 이름이나 표현식이 같은 객체를 가리킬 때만 True다. 값이 같아도 서로 다른 객체일 수 있다."
+  },
+  {
+    "id": "python-dict-membership",
+    "terms": [
+      "파이썬 딕셔너리 키 검사",
+      "딕셔너리 in 연산자",
+      "Python dict membership",
+      "Python dict in",
+      "딕셔너리 in",
+      "dict membership",
+      "파이썬 딕셔너리 in",
+      "딕셔너리의 in"
+    ],
+    "title": "Python Language Reference · Expressions § Membership test operations",
+    "url": "https://docs.python.org/3/reference/expressions.html#membership-test-operations",
+    "summary": "딕셔너리 in과 키 검사",
+    "note": "파이썬에서 in으로 딕셔너리를 검사하면 찾는 값이 키로 등록돼 있는지 확인한다. not in은 in의 결과를 뒤집는다."
+  },
+  {
+    "id": "python-mutable-default",
+    "terms": [
+      "파이썬 가변 기본 인자",
+      "파이썬 기본값 리스트",
+      "Python mutable default argument",
+      "Python default argument list",
+      "가변 기본 인자",
+      "파이썬 가변 기본값"
+    ],
+    "title": "The Python Tutorial · More Control Flow Tools § Default Argument Values",
+    "url": "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values",
+    "summary": "파이썬의 가변 기본 인자",
+    "note": "파이썬은 기본 인자의 값을 함수가 정의될 때 한 번 계산한다. 기본값으로 둔 리스트 자체를 함수에서 바꾸면 이후 기본값을 쓰는 호출도 그 리스트를 공유한다."
+  },
+  {
+    "id": "python-zip-strict",
+    "terms": [
+      "파이썬 zip 함수",
+      "zip 길이 검사",
+      "Python zip",
+      "zip(strict=True)",
+      "zip 함수",
+      "zip strict"
+    ],
+    "title": "Python Standard Library · Built-in functions § zip",
+    "url": "https://docs.python.org/3/builtins/functions.html#zip",
+    "summary": "zip의 길이 차이와 strict 옵션",
+    "note": "zip()은 여러 입력에서 같은 순서의 요소를 묶고 기본 설정에서는 가장 짧은 입력이 끝나면 멈춘다. strict=True를 주면 순회 중에 한 입력이 다른 입력보다 먼저 끝날 때 ValueError가 난다."
+  },
+  {
+    "id": "python-sorted-vs-list-sort",
+    "terms": [
+      "파이썬 정렬 함수",
+      "sorted와 sort 차이",
+      "Python sorted",
+      "list.sort"
+    ],
+    "title": "Python HOWTOs · Sorting Techniques § Sorting Basics",
+    "url": "https://docs.python.org/3/howto/sorting.html#sorting-basics",
+    "summary": "sorted와 list.sort",
+    "note": "sorted()는 순회할 수 있는 입력을 받아 정렬한 새 리스트를 반환한다. list.sort()는 기존 리스트의 순서를 직접 바꾸고 None을 반환한다."
+  },
+  {
+    "id": "python-pathlib-path-types",
+    "terms": [
+      "파이썬 경로 객체",
+      "파이썬 패스립",
+      "pathlib",
+      "PurePath와 Path",
+      "패스립",
+      "PurePath"
+    ],
+    "title": "Python Standard Library · pathlib · Object-oriented filesystem paths",
+    "url": "https://docs.python.org/3/library/pathlib.html",
+    "summary": "pathlib의 PurePath와 Path",
+    "note": "PurePath는 파일 시스템에 접근하지 않고 경로를 조합하거나 비교하는 데 쓴다. Path는 이런 경로 연산에 더해 파일 시스템을 조회하거나 바꾸는 메서드도 제공한다."
+  },
+  {
+    "id": "python-defaultdict-factory",
+    "terms": [
+      "파이썬 디폴트 딕셔너리",
+      "파이썬 defaultdict",
+      "collections.defaultdict",
+      "defaultdict missing key"
+    ],
+    "title": "Python Standard Library · collections § defaultdict objects",
+    "url": "https://docs.python.org/3/library/collections.html#collections.defaultdict",
+    "summary": "defaultdict의 없는 키",
+    "note": "기본값 생성 함수를 설정한 defaultdict에서 없는 키를 대괄호로 조회하면 함수의 결과를 그 키의 값으로 저장한다. get()으로 조회할 때는 그 생성 함수를 호출하지 않는다."
+  },
+  {
+    "id": "python-tuple-singleton",
+    "terms": [
+      "파이썬 튜플",
+      "파이썬 단일 원소 튜플",
+      "Python tuple",
+      "singleton tuple",
+      "튜플"
+    ],
+    "title": "Python Standard Library · Built-in types § Tuples",
+    "url": "https://docs.python.org/3/builtins/stdtypes.html#tuple",
+    "summary": "파이썬 튜플과 원소 하나",
+    "note": "튜플은 만든 뒤 각 자리에 든 원소를 다른 값으로 바꿀 수 없는 자료형이다. 원소가 하나인 튜플은 (x,)처럼 뒤에 쉼표를 붙여 만든다."
+  },
+  {
+    "id": "browser-fetch-http-status",
+    "terms": [
+      "페치 응답 상태",
+      "fetch HTTP error",
+      "fetch 응답 상태",
+      "Response.ok"
+    ],
+    "title": "MDN · Using the Fetch API § Checking response status",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#checking_response_status",
+    "summary": "fetch의 HTTP 오류 응답",
+    "note": "네트워크 오류로 요청에 실패하면 fetch()의 Promise가 거부된다. 서버가 404 응답을 보낸 경우에는 Promise가 Response를 돌려준다. Response.ok는 HTTP 상태 코드가 200번대일 때 true이며 구체적인 코드는 Response.status로 읽는다."
+  },
+  {
+    "id": "browser-fetch-abort",
+    "terms": [
+      "어보트 컨트롤러",
+      "AbortController.abort",
+      "AbortSignal fetch",
+      "fetch 요청 취소",
+      "AbortController",
+      "어보트컨트롤러"
+    ],
+    "title": "MDN · Using the Fetch API § Canceling a request",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request",
+    "summary": "AbortController로 fetch 취소",
+    "note": "fetch()에 AbortController의 signal을 넘기면 abort()로 진행 중인 요청을 취소할 수 있다. 응답을 받은 뒤 본문을 읽기 전에 abort()로 취소하면 이후 본문을 읽을 때 AbortError가 난다."
+  },
+  {
+    "id": "browser-urlsearchparams-getall",
+    "terms": [
+      "URL 쿼리 중복 파라미터",
+      "URLSearchParams.getAll",
+      "URLSearchParams repeated parameters",
+      "쿼리 파라미터 getAll"
+    ],
+    "title": "MDN · URLSearchParams: getAll() method",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/getAll",
+    "summary": "URLSearchParams의 중복 이름",
+    "note": "URLSearchParams.getAll()은 쿼리에서 같은 이름으로 전달된 값을 모두 문자열 배열에 담아 반환한다. 주어진 이름이 쿼리에 없으면 빈 배열을 돌려준다."
+  },
+  {
+    "id": "browser-web-storage-lifetime",
+    "terms": [
+      "로컬 스토리지",
+      "세션 스토리지",
+      "localStorage",
+      "sessionStorage"
+    ],
+    "title": "MDN · Web Storage API",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API",
+    "summary": "localStorage와 sessionStorage",
+    "note": "sessionStorage는 출처와 탭별로 나뉘며 그 탭을 닫으면 내용이 사라진다. localStorage는 출처별로 나뉘며 일반 모드에서는 브라우저를 닫았다 다시 열어도 남는다."
+  },
+  {
+    "id": "dom-prevent-default",
+    "terms": [
+      "DOM 기본 동작 취소",
+      "프리벤트 디폴트",
+      "Event.preventDefault",
+      "preventDefault vs stopPropagation",
+      "preventDefault"
+    ],
+    "title": "MDN · Event: preventDefault() method",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault",
+    "summary": "기본 동작 취소와 이벤트 전파",
+    "note": "취소 가능한 DOM 이벤트에서 preventDefault()는 링크 이동 같은 브라우저 기본 동작을 막는다. 이벤트가 다른 요소로 전파되는 일까지 막지는 않으며 패시브 리스너에서 호출하면 효과가 없다."
+  },
+  {
+    "id": "http-accept-negotiation",
+    "terms": [
+      "HTTP Accept 헤더",
+      "액셉트 헤더",
+      "Accept request header",
+      "HTTP 응답 형식 협상"
+    ],
+    "title": "MDN · Accept header",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept",
+    "summary": "HTTP 요청의 Accept 헤더",
+    "note": "HTTP 요청의 Accept 헤더는 클라이언트가 받을 수 있는 응답 형식을 미디어 타입으로 알린다. 서버는 이 정보를 참고해 형식을 고르고 응답의 Content-Type에 실제 형식을 적는다."
+  },
+  {
+    "id": "http-401-vs-403",
+    "terms": [
+      "HTTP 401 Unauthorized",
+      "HTTP 403 Forbidden",
+      "HTTP 401 403 차이",
+      "HTTP 인증과 접근 거부",
+      "HTTP 401",
+      "HTTP 403",
+      "401과 403"
+    ],
+    "title": "RFC 9110 · HTTP Semantics § Client Error 4xx",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5",
+    "summary": "HTTP 401과 403",
+    "note": "401은 요청 대상에 필요한 유효한 인증 정보가 없다는 뜻이다. 403은 서버가 이해한 요청을 거부했다는 응답이다. 거부 이유는 인증 정보와 무관할 수도 있다."
+  },
+  {
+    "id": "http-307-redirect-method",
+    "terms": [
+      "HTTP 307",
+      "307 Temporary Redirect",
+      "307 임시 리다이렉트",
+      "리다이렉트 메서드 유지"
+    ],
+    "title": "MDN · 307 Temporary Redirect",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/307",
+    "summary": "307 임시 리다이렉트",
+    "note": "307은 HTTP 클라이언트에 Location 헤더가 가리키는 임시 위치로 다시 요청하라고 알린다. 클라이언트가 그 위치로 요청할 때 원래 요청의 메서드와 본문을 그대로 사용한다."
+  },
+  {
+    "id": "postgres-is-null",
+    "terms": [
+      "SQL 널 비교",
+      "SQL IS NULL",
+      "PostgreSQL IS NOT NULL",
+      "SQL NULL 검사",
+      "IS NULL",
+      "IS NOT NULL"
+    ],
+    "title": "PostgreSQL Documentation · Comparison Functions and Operators",
+    "url": "https://www.postgresql.org/docs/current/functions-comparison.html",
+    "summary": "PostgreSQL의 NULL 판별",
+    "note": "PostgreSQL에서 개별 값이 NULL인지 확인하려면 IS NULL을, NULL이 아닌지 확인하려면 IS NOT NULL을 쓴다. 기본 설정에서 = NULL로 비교하면 알 수 없음을 뜻하는 NULL이 나온다."
+  },
+  {
+    "id": "postgres-where-vs-having",
+    "terms": [
+      "WHERE HAVING 차이",
+      "SQL 그룹 필터",
+      "SQL WHERE clause",
+      "SQL HAVING clause",
+      "WHERE와 HAVING",
+      "WHERE랑 HAVING",
+      "집계 필터"
+    ],
+    "title": "PostgreSQL Tutorial · Aggregate Functions",
+    "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+    "summary": "WHERE와 HAVING의 적용 순서",
+    "note": "PostgreSQL에서 WHERE는 행을 묶고 집계하기 전에 입력 행을 걸러낸다. HAVING은 집계를 계산한 뒤 결과에 포함할 그룹을 고른다."
+  },
+  {
+    "id": "postgres-limit-order",
+    "terms": [
+      "PostgreSQL LIMIT OFFSET",
+      "SQL LIMIT ORDER BY",
+      "SQL 리밋 오프셋",
+      "SQL 페이지네이션 정렬"
+    ],
+    "title": "PostgreSQL Documentation · LIMIT and OFFSET",
+    "url": "https://www.postgresql.org/docs/current/queries-limit.html",
+    "summary": "LIMIT과 정렬 순서",
+    "note": "PostgreSQL은 OFFSET만큼 행을 건너뛴 뒤 LIMIT에 지정한 수까지 행을 반환한다. ORDER BY로 행의 순서를 하나로 정하지 않으면 어떤 행이 선택될지 보장할 수 없다."
+  },
+  {
+    "id": "js-json-stringify-undefined",
+    "terms": [
+      "JSON.stringify undefined",
+      "JSON 문자열화 undefined",
+      "제이슨 직렬화 undefined",
+      "JSON에서 undefined 누락"
+    ],
+    "title": "MDN · JSON.stringify()",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify#description",
+    "summary": "JSON.stringify의 undefined 처리",
+    "note": "별도 변환 동작을 지정하지 않고 JSON.stringify()를 쓰면 값이 undefined인 객체 속성은 결과에서 빠진다. 배열 원소의 값이 undefined면 그 자리에 null이 들어간다."
+  },
+  {
+    "id": "python-csv-reader-newline",
+    "terms": [
+      "파이썬 CSV 읽기",
+      "Python csv.reader",
+      "CSV newline=''",
+      "CSV 따옴표 줄바꿈"
+    ],
+    "title": "Python Standard Library · csv · CSV file reading and writing",
+    "url": "https://docs.python.org/3/library/csv.html",
+    "summary": "파이썬 CSV의 줄바꿈 처리",
+    "note": "파일 객체를 csv.reader()에 넘길 때는 newline=''로 열어 csv 모듈에 줄바꿈 처리를 맡긴다. 이렇게 해야 따옴표로 둘러싼 필드 안의 줄바꿈도 올바르게 읽는다."
+  },
+  {
+    "id": "python-datetime-awareness",
+    "terms": [
+      "파이썬 datetime 시간대",
+      "Python aware datetime",
+      "Python naive datetime",
+      "파이썬 타임존 인식 날짜 시간"
+    ],
+    "title": "Python Standard Library · datetime § Aware and naive objects",
+    "url": "https://docs.python.org/3/library/datetime.html#aware-and-naive-objects",
+    "summary": "datetime의 시간대 포함 여부",
+    "note": "시간대를 인식하는 aware datetime은 시점을 하나로 특정한다. naive datetime에는 시점을 하나로 정할 정보가 없으므로 그 값이 UTC인지 현지 시간인지 프로그램이 정한다."
+  },
+  {
+    "id": "postgres-union-all",
+    "terms": [
+      "SQL 유니온 올",
+      "SQL UNION",
+      "SQL UNION ALL",
+      "UNION 중복 제거",
+      "UNION ALL"
+    ],
+    "title": "PostgreSQL Documentation · Combining Queries (UNION, INTERSECT, EXCEPT)",
+    "url": "https://www.postgresql.org/docs/current/queries-union.html",
+    "summary": "UNION과 UNION ALL의 중복 처리",
+    "note": "PostgreSQL의 UNION은 두 쿼리 결과를 합친 뒤 중복 행을 없애고 UNION ALL은 중복 행도 남긴다. 두 쿼리는 열 수가 같아야 하고 같은 위치의 열끼리 자료형이 호환돼야 한다."
+  },
+  {
+    "id": "gitignore-tracked-files",
+    "terms": [
+      ".gitignore",
+      "깃 이그노어",
+      "gitignore tracked files",
+      "Git 추적 제외 파일 패턴",
+      "깃이그노어",
+      "기트이그노어"
+    ],
+    "title": "Git Documentation · gitignore",
+    "url": "https://git-scm.com/docs/gitignore#_description",
+    "summary": ".gitignore와 이미 추적 중인 파일",
+    "note": ".gitignore의 패턴은 Git이 아직 추적하지 않는 파일을 제외하는 데 쓰인다. 이미 추적 중인 파일 경로를 나중에 .gitignore에 추가해도 Git은 그 파일을 계속 추적한다."
+  },
+  {
+    "id": "git-fetch-remote-tracking",
+    "terms": [
+      "깃 페치",
+      "git fetch",
+      "Git 원격 변경 가져오기",
+      "기트 페치"
+    ],
+    "title": "Pro Git · Working with Remotes § Fetching and Pulling from Your Remotes",
+    "url": "https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes",
+    "summary": "git fetch와 원격 변경",
+    "note": "git fetch는 원격 저장소에 있는 새 데이터를 내려받고 해당 원격 브랜치를 가리키는 참조를 갱신한다. 원격 변경을 현재 브랜치에 자동으로 합치지는 않는다."
+  },
+  {
+    "id": "git-diff-staged",
+    "terms": [
+      "깃 디프 스테이지드",
+      "git diff --staged",
+      "git diff --cached",
+      "Git 스테이징 변경 비교"
+    ],
+    "title": "Git Documentation · git-diff § Description",
+    "url": "https://git-scm.com/docs/git-diff#_description",
+    "summary": "Git의 스테이징 전후 비교",
+    "note": "git diff는 작업 중인 파일을 스테이징 영역과 비교해 아직 담지 않은 변경을 보여 준다. git diff --staged는 기본적으로 스테이징 영역을 마지막 커밋과 비교해 다음 커밋에 담길 변경을 보여 준다."
+  },
+  {
+    "id": "python-venv-isolation",
+    "terms": [
+      "파이썬 가상 환경",
+      "파이썬 venv 가상환경",
+      "Python venv",
+      "Python virtual environment",
+      "venv",
+      "파이썬 가상환경"
+    ],
+    "title": "Python Standard Library · venv · Creation of virtual environments",
+    "url": "https://docs.python.org/3/library/venv.html",
+    "summary": "venv의 패키지 격리",
+    "note": "venv로 만든 가상 환경의 Python 패키지는 기본적으로 시스템과 다른 가상 환경의 패키지와 분리된다. 그 환경의 Python 실행 파일을 직접 지정하면 셸에서 가상 환경을 먼저 활성화할 필요가 없다."
+  },
+  {
+    "id": "npm-ci-lockfile-match",
+    "terms": [
+      "npm ci",
+      "npm 클린 설치",
+      "npm ci lockfile",
+      "엔피엠 ci",
+      "엔피엠 씨아이",
+      "엔피엠 시아이"
+    ],
+    "title": "npm Docs · npm-ci § Description",
+    "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci/#description",
+    "summary": "npm ci와 잠금 파일",
+    "note": "npm ci를 쓰려면 package-lock.json이나 npm-shrinkwrap.json이 이미 있어야 한다. 잠금 파일의 의존성이 package.json의 선언과 맞지 않으면 잠금 파일을 갱신하지 않고 오류로 끝난다."
+  },
+  {
+    "id": "semver-public-api",
+    "terms": [
+      "시맨틱 버저닝",
+      "유의적 버전",
+      "Semantic Versioning",
+      "SemVer"
+    ],
+    "title": "Semantic Versioning 2.0.0 · Semantic Versioning Specification",
+    "url": "https://semver.org/#semantic-versioning-specification-semver",
+    "summary": "SemVer의 호환성 표시",
+    "note": "SemVer에서 안정 버전의 공개 API에 호환되지 않는 변경을 넣으면 메이저 번호를 올린다. 기존 사용법과 호환되는 공개 기능을 더하면 마이너 번호를, 호환되는 버그 수정만 넣으면 패치 번호를 올린다."
+  },
+  {
+    "id": "browser-source-map-debugging",
+    "terms": [
+      "소스 맵 디버깅",
+      "소스맵",
+      "JavaScript source map",
+      "browser source map"
+    ],
+    "title": "MDN Glossary · Source map",
+    "url": "https://developer.mozilla.org/en-US/docs/Glossary/Source_map",
+    "summary": "소스 맵과 원본 코드 디버깅",
+    "note": "소스 맵은 브라우저가 받은 변환된 코드의 위치를 원본 코드의 위치와 연결한다. 브라우저 디버거는 이 정보를 써서 압축이나 변환 전의 코드를 보여 줄 수 있다."
+  },
+  {
+    "id": "node-process-env-scope",
+    "terms": [
+      "Node.js 환경 변수",
+      "노드 환경 변수",
+      "process.env",
+      "Node.js process environment",
+      "노드 환경변수",
+      "노드제이에스 환경 변수"
+    ],
+    "title": "Node.js API · Process § process.env",
+    "url": "https://nodejs.org/api/process.html#processenv",
+    "summary": "Node.js의 process.env 범위",
+    "note": "Node.js는 process.env 객체를 통해 실행 환경의 변수를 읽는다. 여기서 값을 바꿔도 Node.js를 실행한 바깥 셸의 환경 변수에는 반영되지 않는다."
+  },
+  {
+    "id": "react-ui-library",
+    "definition": true,
+    "terms": [
+      "React",
+      "리액트",
+      "React.js",
+      "리액트 컴포넌트 라이브러리"
+    ],
+    "title": "React · Create user interfaces from components",
+    "url": "https://react.dev/",
+    "summary": "React의 뜻과 쓰임",
+    "note": "React는 버튼이나 페이지 같은 화면 조각을 자바스크립트 함수로 만들어 조립하는 UI 라이브러리다. 같은 화면 조각을 여러 곳에서 재사용하거나 작은 조각을 모아 큰 화면을 만들 때 쓴다."
+  },
+  {
+    "id": "vue-js-framework",
+    "definition": true,
+    "terms": [
+      "Vue.js",
+      "Vue 프레임워크",
+      "뷰 제이에스",
+      "Vue 프런트엔드"
+    ],
+    "title": "Vue.js Guide · Introduction",
+    "url": "https://vuejs.org/guide/introduction.html",
+    "summary": "Vue.js의 뜻과 쓰임",
+    "note": "Vue.js는 화면에 보여 줄 내용을 데이터와 연결해 적는 자바스크립트 프레임워크다. 데이터가 달라지면 Vue가 화면을 갱신하므로 변경이 잦은 화면을 만들 때 쓴다."
+  },
+  {
+    "id": "svelte-ui-framework",
+    "definition": true,
+    "terms": [
+      "Svelte",
+      "스벨트",
+      "스벨트 UI 프레임워크",
+      "Svelte framework"
+    ],
+    "title": "Svelte Docs · Overview",
+    "url": "https://svelte.dev/docs/svelte/overview",
+    "summary": "Svelte의 뜻과 쓰임",
+    "note": "Svelte는 HTML, CSS, 자바스크립트로 작성한 화면 조각을 자바스크립트 코드로 변환하는 웹 UI 프레임워크다. 버튼 하나를 만들 때도 모양과 클릭 동작을 함께 작성하고 웹 화면의 일부로 넣을 수 있다."
+  },
+  {
+    "id": "nextjs-web-framework",
+    "definition": true,
+    "terms": [
+      "Next.js",
+      "NextJS",
+      "넥스트 제이에스",
+      "넥스트js"
+    ],
+    "title": "Next.js Docs · What is Next.js?",
+    "url": "https://nextjs.org/docs#what-is-nextjs",
+    "summary": "Next.js의 뜻과 쓰임",
+    "note": "Next.js는 React 화면과 서버 기능을 한 웹 앱에서 개발하도록 돕는 프레임워크다. React로 화면을 만들면서 코드를 변환하거나 배포용 파일을 묶는 도구의 기본 설정을 맡길 수 있다."
+  },
+  {
+    "id": "tailwind-css-framework",
+    "definition": true,
+    "terms": [
+      "Tailwind CSS",
+      "TailwindCSS",
+      "테일윈드 CSS",
+      "테일윈드"
+    ],
+    "title": "Tailwind CSS · Styling with utility classes",
+    "url": "https://tailwindcss.com/docs/styling-with-utility-classes",
+    "summary": "Tailwind CSS의 뜻과 쓰임",
+    "note": "Tailwind CSS는 여백이나 글자 색처럼 한 가지 역할을 하는 짧은 CSS 클래스 이름을 HTML에 조합해 화면을 꾸미는 도구다. 여러 화면에서 같은 여백과 색 규칙을 재사용해 모양을 맞추기 좋다."
+  },
+  {
+    "id": "vite-web-build-tool",
+    "definition": true,
+    "terms": [
+      "Vite",
+      "비트 빌드 도구",
+      "Vite build tool",
+      "Vite 개발 서버"
+    ],
+    "title": "Vite · Getting Started § Overview",
+    "url": "https://vite.dev/guide/#overview",
+    "summary": "Vite의 뜻과 쓰임",
+    "note": "Vite는 웹 프로젝트에서 수정 내용을 확인하는 개발용 서버와 코드를 묶는 기능을 갖춘 도구다. 작업 중에는 변경을 브라우저에서 확인하고 배포할 때는 코드를 웹에 올릴 파일로 묶는다."
+  },
+  {
+    "id": "web-accessibility-intro",
+    "definition": true,
+    "terms": [
+      "웹 접근성",
+      "web accessibility",
+      "웹 a11y",
+      "웹 액세서빌리티"
+    ],
+    "title": "W3C WAI · Introduction to Web Accessibility",
+    "url": "https://www.w3.org/WAI/fundamentals/accessibility-intro/",
+    "summary": "웹 접근성의 뜻과 쓰임",
+    "note": "웹 접근성은 장애가 있는 사람도 웹의 정보를 이해하고 화면을 탐색하거나 조작할 수 있도록 설계하는 원칙이다. 키보드만으로 버튼을 조작하게 하거나 이미지 내용을 글로 제공해 더 많은 사람이 서비스를 쓸 수 있게 한다."
+  },
+  {
+    "id": "storybook-ui-workshop",
+    "definition": true,
+    "terms": [
+      "Storybook",
+      "스토리북",
+      "UI Storybook",
+      "컴포넌트 스토리북"
+    ],
+    "title": "Storybook Docs · Get started with Storybook",
+    "url": "https://storybook.js.org/docs",
+    "summary": "Storybook의 뜻과 쓰임",
+    "note": "Storybook은 웹 앱 전체를 켜지 않고 버튼이나 페이지를 따로 띄우는 화면 개발 도구다. 앱을 켜도 좀처럼 나오지 않는 화면 상태를 따로 만들어 팀과 공유할 때 쓴다."
+  },
+  {
+    "id": "nodejs-runtime-intro",
+    "definition": true,
+    "terms": [
+      "Node.js",
+      "NodeJS",
+      "노드 제이에스",
+      "노드 자바스크립트 런타임"
+    ],
+    "title": "Node.js Learn · Introduction to Node.js",
+    "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs",
+    "summary": "Node.js의 뜻과 쓰임",
+    "note": "Node.js는 웹 브라우저 밖에서 자바스크립트 코드를 실행하는 환경이다. 화면에 쓰는 자바스크립트를 서버 코드에도 쓰고 네트워크나 파일에 접근할 수 있다."
+  },
+  {
+    "id": "typescript-language-intro",
+    "definition": true,
+    "terms": [
+      "TypeScript",
+      "타입스크립트",
+      "TypeScript 타입 검사",
+      "TS 언어"
+    ],
+    "title": "TypeScript Handbook · TypeScript for the New Programmer",
+    "url": "https://www.typescriptlang.org/docs/handbook/typescript-from-scratch.html",
+    "summary": "TypeScript의 뜻과 쓰임",
+    "note": "TypeScript는 자바스크립트 문법을 바탕으로 어떤 종류의 값을 넣고 받을지 검사하는 언어다. 숫자가 필요한 곳에 배열을 넘기는 등 값의 종류가 맞지 않는 오류를 실행 전에 찾을 수 있다."
+  },
+  {
+    "id": "eslint-linter-intro",
+    "definition": true,
+    "terms": [
+      "ESLint",
+      "이에스린트",
+      "자바스크립트 ESLint",
+      "ESLint linter"
+    ],
+    "title": "ESLint · Core Concepts",
+    "url": "https://eslint.org/docs/latest/use/core-concepts",
+    "summary": "ESLint의 뜻과 쓰임",
+    "note": "ESLint는 자바스크립트 코드가 설정한 규칙을 지키는지 검사하는 도구다. 실행 중 문제가 될 만한 코드나 팀이 합의한 작성 규칙을 어긴 코드를 찾을 때 쓴다."
+  },
+  {
+    "id": "playwright-web-testing",
+    "definition": true,
+    "terms": [
+      "Playwright Test",
+      "Playwright",
+      "플레이라이트",
+      "플레이라이트 테스트"
+    ],
+    "title": "Playwright Docs · Writing tests",
+    "url": "https://playwright.dev/docs/writing-tests",
+    "summary": "Playwright Test의 뜻과 쓰임",
+    "note": "Playwright Test는 브라우저에서 웹 페이지를 열고 링크 클릭 같은 동작을 재현하는 테스트 도구다. 화면을 조작한 뒤 기대한 페이지나 요소가 나타나는지 자동으로 검사할 때 쓴다."
+  },
+  {
+    "id": "pytest-testing-intro",
+    "definition": true,
+    "terms": [
+      "pytest",
+      "파이테스트",
+      "파이썬 pytest",
+      "pytest framework"
+    ],
+    "title": "pytest Documentation · pytest: helps you write better programs",
+    "url": "https://docs.pytest.org/en/stable/",
+    "summary": "pytest의 뜻과 쓰임",
+    "note": "pytest는 파이썬으로 작성한 프로그램이 기대대로 동작하는지 검사하는 테스트 도구다. 작은 함수부터 여러 부분이 함께 동작하는 앱까지 검사할 수 있고 실패한 비교가 무엇인지 확인할 수 있다."
+  },
+  {
+    "id": "npm-package-management",
+    "definition": true,
+    "terms": [
+      "npm",
+      "엔피엠",
+      "npm 패키지 관리자",
+      "npm package manager"
+    ],
+    "title": "npm Docs · About npm",
+    "url": "https://docs.npmjs.com/about-npm/",
+    "summary": "npm의 뜻과 쓰임",
+    "note": "npm은 자바스크립트 코드 묶음인 패키지를 찾는 저장소와 이를 가져오는 명령줄 도구를 제공한다. 다른 개발자가 만든 코드를 프로젝트에서 재사용하거나 팀이 쓰는 패키지의 버전을 관리할 때 쓴다."
+  },
+  {
+    "id": "chrome-devtools-intro",
+    "definition": true,
+    "terms": [
+      "Chrome DevTools",
+      "크롬 개발자 도구",
+      "크롬 데브툴즈",
+      "Chrome Developer Tools"
+    ],
+    "title": "Chrome for Developers · Chrome DevTools",
+    "url": "https://developer.chrome.com/docs/devtools",
+    "summary": "Chrome DevTools의 뜻과 쓰임",
+    "note": "Chrome DevTools는 크롬 브라우저에 들어 있는 웹 개발 도구 모음이다. 브라우저가 페이지를 어떻게 표시하고 어떤 요청을 보내는지 살펴 화면이나 통신 문제를 찾는다."
+  },
+  {
+    "id": "dev-container-spec",
+    "definition": true,
+    "terms": [
+      "개발 컨테이너",
+      "데브 컨테이너",
+      "Dev Containers",
+      "Development Container Specification"
+    ],
+    "title": "Development Containers · Overview",
+    "url": "https://containers.dev/overview",
+    "summary": "개발 컨테이너의 뜻과 쓰임",
+    "note": "개발 컨테이너는 코드 작업에 필요한 도구와 설정을 담아 개발 환경을 실행하는 방식이다. 팀원이 같은 환경을 다시 만들거나 개발 환경과 자동 검사 환경의 차이를 줄일 때 쓴다."
+  },
+  {
+    "id": "kubernetes-platform-intro",
+    "definition": true,
+    "terms": [
+      "Kubernetes",
+      "K8s",
+      "쿠버네티스",
+      "쿠버네티스 플랫폼"
+    ],
+    "title": "Kubernetes Documentation · Overview",
+    "url": "https://kubernetes.io/docs/concepts/overview/",
+    "summary": "Kubernetes의 뜻과 쓰임",
+    "note": "쿠버네티스는 앱을 담은 컨테이너를 여러 컴퓨터에 배치하고 운영하는 플랫폼이다. 어떤 앱을 몇 개 실행할지 정해 두면 운영 중인 상태를 그 설정에 맞추도록 관리한다."
+  },
+  {
+    "id": "docker-compose-intro",
+    "definition": true,
+    "terms": [
+      "Docker Compose",
+      "도커 컴포즈",
+      "도커 컴포스",
+      "Compose YAML"
+    ],
+    "title": "Docker Docs · Docker Compose",
+    "url": "https://docs.docker.com/compose/",
+    "summary": "Docker Compose의 뜻과 쓰임",
+    "note": "Docker Compose는 서로 연결된 여러 컨테이너의 설정을 한 파일에 적고 함께 실행하는 도구다. 웹 서버와 데이터베이스처럼 함께 필요한 서비스를 묶어 시작하고 멈출 때 쓴다."
+  },
+  {
+    "id": "virtual-machine-intro",
+    "definition": true,
+    "terms": [
+      "가상 머신",
+      "virtual machine",
+      "VM 가상 머신",
+      "시스템 VM"
+    ],
+    "title": "Google Cloud · What is a virtual machine?",
+    "url": "https://cloud.google.com/learn/what-is-a-virtual-machine",
+    "summary": "가상 머신의 뜻과 쓰임",
+    "note": "가상 머신은 실제 컴퓨터의 자원을 빌리는 소프트웨어 기반 컴퓨터로, 자체 운영체제와 프로그램을 실행한다. 한 컴퓨터에서 여러 운영체제를 실행하되 각 환경을 서로 분리해야 할 때 쓴다."
+  },
+  {
+    "id": "cdn-content-delivery",
+    "definition": true,
+    "terms": [
+      "CDN",
+      "콘텐츠 전송 네트워크",
+      "콘텐츠 배포 네트워크",
+      "content delivery network",
+      "씨디엔"
+    ],
+    "title": "AWS · What is a CDN?",
+    "url": "https://aws.amazon.com/what-is/cdn/",
+    "summary": "CDN의 뜻과 쓰임",
+    "note": "CDN은 여러 지역에 서버를 두고 사용자 가까이에서 웹 콘텐츠를 전달하는 네트워크다. 이미지나 동영상 사본을 가까운 서버에서 받을 수 있게 해 멀리 있는 원본 서버까지 왕복하는 시간을 줄인다."
+  },
+  {
+    "id": "cloud-serverless-computing",
+    "definition": true,
+    "terms": [
+      "서버리스 컴퓨팅",
+      "서버리스",
+      "serverless computing",
+      "serverless cloud"
+    ],
+    "title": "Google Cloud · What is serverless computing?",
+    "url": "https://cloud.google.com/discover/what-is-serverless-computing",
+    "summary": "서버리스 컴퓨팅의 뜻과 쓰임",
+    "note": "서버리스는 클라우드 제공자가 코드를 실행할 서버의 준비와 운영을 맡는 방식이다. 개발자가 서버를 직접 관리하는 일을 줄이고, 서비스에 필요한 실행 자원을 제공자가 상황에 맞게 할당하도록 맡길 수 있다."
+  },
+  {
+    "id": "http-reverse-proxy-intro",
+    "definition": true,
+    "terms": [
+      "리버스 프록시",
+      "역방향 프록시",
+      "reverse proxy",
+      "reverse proxy server"
+    ],
+    "title": "F5 · What Is a Reverse Proxy?",
+    "url": "https://www.f5.com/glossary/reverse-proxy",
+    "summary": "리버스 프록시의 뜻과 쓰임",
+    "note": "리버스 프록시는 실제 웹 서버 앞에 서서 사용자 요청을 받아 뒤쪽 서버로 전달하고 응답을 돌려주는 중간 서버다. 사용자에게는 하나의 접점을 보여 주면서 요청을 어느 서버에 보낼지 조정할 때 쓴다."
+  },
+  {
+    "id": "json-data-format",
+    "definition": true,
+    "terms": [
+      "JSON",
+      "제이슨 데이터 형식",
+      "JSON 형식",
+      "JavaScript Object Notation"
+    ],
+    "title": "RFC 8259 · The JavaScript Object Notation (JSON) Data Interchange Format",
+    "url": "https://www.rfc-editor.org/rfc/rfc8259.html",
+    "summary": "JSON의 뜻과 쓰임",
+    "note": "JSON은 이름과 값의 짝이나 순서가 있는 목록 같은 데이터를 문자로 나타내는 형식이다. 서로 다른 언어로 작성한 프로그램끼리 데이터를 주고받을 때 공통 형식으로 쓴다."
+  },
+  {
+    "id": "yaml-data-format",
+    "definition": true,
+    "terms": [
+      "YAML",
+      "야믈",
+      "YAML 설정 파일",
+      "YAML Ain’t Markup Language"
+    ],
+    "title": "YAML Specification · Introduction to YAML",
+    "url": "https://yaml.org/spec/1.2.2/#chapter-1-introduction-to-yaml",
+    "summary": "YAML의 뜻과 쓰임",
+    "note": "YAML은 사람이 읽고 편집하기 좋게 설계한 텍스트 데이터 형식이다. 사람과 프로그램이 같은 설정 파일을 읽고 필요할 때 사람이 설정값을 직접 고칠 수 있다."
+  },
+  {
+    "id": "protobuf-data-format",
+    "definition": true,
+    "terms": [
+      "Protocol Buffers",
+      "프로토콜 버퍼",
+      "Protobuf",
+      "프로토버프"
+    ],
+    "title": "Protocol Buffers Documentation · Overview",
+    "url": "https://protobuf.dev/overview/",
+    "summary": "Protocol Buffers의 뜻과 쓰임",
+    "note": "Protocol Buffers는 미리 정한 데이터 구조에 맞춰 값을 바이트로 쓰고 다시 읽는 방식이다. 데이터 구조를 한 번 적어 두면 여러 언어에서 그 형식을 읽고 쓰는 코드를 만들어 통신이나 저장에 쓸 수 있다."
+  },
+  {
+    "id": "sqlite-embedded-database",
+    "definition": true,
+    "terms": [
+      "SQLite",
+      "에스큐엘라이트",
+      "시퀄라이트",
+      "SQLite database"
+    ],
+    "title": "SQLite · About SQLite",
+    "url": "https://sqlite.org/about.html",
+    "summary": "SQLite의 뜻과 쓰임",
+    "note": "SQLite는 데이터를 표로 저장하고 SQL로 조회하는 기능을 앱에 넣을 수 있는 도구다. 별도의 서버 프로그램을 실행할 필요 없이 앱이 데이터 파일을 직접 읽고 쓸 때 사용한다."
+  },
+  {
+    "id": "redis-in-memory-store",
+    "definition": true,
+    "terms": [
+      "Redis",
+      "레디스",
+      "Redis 캐시",
+      "Redis in-memory store"
+    ],
+    "title": "Redis Docs · Quick starts",
+    "url": "https://redis.io/docs/latest/develop/get-started/",
+    "summary": "Redis의 뜻과 쓰임",
+    "note": "Redis는 메모리에 여러 종류의 자료를 담아 두는 데이터 저장소다. 자주 꺼내 쓰는 값을 보관하거나 프로그램 사이의 메시지를 다루는 데 쓸 수 있다."
+  },
+  {
+    "id": "amazon-s3-object-storage",
+    "definition": true,
+    "terms": [
+      "Amazon S3",
+      "AWS S3",
+      "아마존 에스쓰리",
+      "S3 객체 저장소"
+    ],
+    "title": "Amazon S3 User Guide · What is Amazon S3?",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+    "summary": "Amazon S3의 뜻과 쓰임",
+    "note": "Amazon S3는 파일과 파일을 설명하는 정보를 묶어 객체 단위로 보관하는 클라우드 저장 서비스다. 웹에 넣을 파일이나 백업 자료를 저장하고 저장 공간 안에서 각 객체의 이름으로 찾을 때 쓴다."
+  },
+  {
+    "id": "postgresql-database-intro",
+    "definition": true,
+    "terms": [
+      "PostgreSQL",
+      "Postgres",
+      "포스트그레스",
+      "포스트그레SQL"
+    ],
+    "title": "PostgreSQL Documentation · What Is PostgreSQL?",
+    "url": "https://www.postgresql.org/docs/current/intro-whatis.html",
+    "summary": "PostgreSQL의 뜻과 쓰임",
+    "note": "PostgreSQL은 표를 중심으로 데이터를 저장하고 SQL로 조회하는 데이터베이스 관리 도구다. 여러 표의 데이터를 조건에 맞춰 찾거나 업무에 필요한 자료형과 함수를 추가해야 할 때 쓴다."
+  },
+  {
+    "id": "rest-api-architecture",
+    "definition": true,
+    "terms": [
+      "REST API",
+      "레스트 API",
+      "RESTful API",
+      "레스트풀 API",
+      "Representational State Transfer"
+    ],
+    "title": "AWS AppSync Developer Guide · What is REST?",
+    "url": "https://docs.aws.amazon.com/appsync/latest/devguide/what-is-rest.html",
+    "summary": "REST API의 뜻과 쓰임",
+    "note": "REST API는 리소스를 주소로 구분하고, 클라이언트와 서버가 리소스의 상태를 나타내는 데이터를 주고받도록 설계한다. 서버는 각 요청을 독립적으로 처리할 수 있게, 클라이언트가 요청마다 처리에 필요한 정보를 보낸다."
+  },
+  {
+    "id": "llm-introduction",
+    "definition": true,
+    "terms": [
+      "대규모 언어 모델",
+      "거대 언어 모델",
+      "large language model",
+      "LLM",
+      "엘엘엠"
+    ],
+    "title": "Google Machine Learning Crash Course · LLMs: What's a large language model?",
+    "url": "https://developers.google.com/machine-learning/crash-course/llm/transformers",
+    "summary": "대규모 언어 모델의 뜻과 쓰임",
+    "note": "대규모 언어 모델은 많은 데이터에서 글의 패턴을 배워 다음에 올 텍스트나 빠진 부분을 예측하는 AI 모델이다. 질문에 답하거나 글을 이어 쓸 때 쓰며 그럴듯한 문장에도 틀린 내용이 들어갈 수 있다."
+  },
+  {
+    "id": "transformer-model-architecture",
+    "definition": true,
+    "terms": [
+      "트랜스포머 모델",
+      "트랜스포머 아키텍처",
+      "Transformer architecture",
+      "Transformer model"
+    ],
+    "title": "Google Machine Learning Crash Course · LLMs: What's a large language model? § What's a Transformer?",
+    "url": "https://developers.google.com/machine-learning/crash-course/llm/transformers",
+    "summary": "트랜스포머의 뜻과 쓰임",
+    "note": "트랜스포머는 입력의 각 부분을 해석할 때 다른 부분이 얼마나 관련 있는지 따져 보는 신경망 구조다. 한 단어의 뜻이 주변 문장에 따라 달라지는 경우처럼 문맥을 함께 살펴야 하는 번역이나 문장 생성에 쓴다."
+  },
+  {
+    "id": "multimodal-ai-intro",
+    "definition": true,
+    "terms": [
+      "멀티모달 AI",
+      "멀티모달 모델",
+      "multimodal AI",
+      "multimodal model"
+    ],
+    "title": "Google Cloud · Multimodal AI",
+    "url": "https://cloud.google.com/use-cases/multimodal-ai",
+    "summary": "멀티모달 AI의 뜻과 쓰임",
+    "note": "멀티모달 AI는 글, 사진, 소리처럼 서로 다른 형태의 정보를 처리할 수 있는 AI다. 지원하는 형식에 따라 사진을 보고 내용을 글로 설명하는 등 한 형식의 정보를 다른 형식으로 풀어낼 때도 쓴다."
+  },
+  {
+    "id": "model-inference-intro",
+    "definition": true,
+    "terms": [
+      "AI 모델 추론",
+      "모델 인퍼런스",
+      "model inference",
+      "ML inference"
+    ],
+    "title": "Google Cloud Documentation · Overview of getting inferences on Gemini platform",
+    "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions",
+    "summary": "AI 모델 추론의 뜻과 쓰임",
+    "note": "모델 추론은 학습을 마친 모델에 새 데이터를 넣어 예측이나 출력을 얻는 과정이다. 앱에서 바로 답이 필요할 때나 모아 둔 데이터를 한꺼번에 처리할 때 쓴다."
+  },
+  {
+    "id": "diffusion-model-image",
+    "definition": true,
+    "terms": [
+      "이미지 확산 모델",
+      "디퓨전 모델",
+      "diffusion model",
+      "image diffusion model"
+    ],
+    "title": "Hugging Face Diffusion Course · Introduction to Diffusers",
+    "url": "https://huggingface.co/learn/diffusion-course/en/unit1/2",
+    "summary": "이미지 확산 모델의 뜻과 쓰임",
+    "note": "이미지 확산 모델은 이미지에 섞인 잡음을 줄이는 방법을 배워 새 이미지를 만드는 모델이다. 무작위 잡음에서 시작해 모델의 예측으로 잡음을 조금씩 줄이며 이미지를 생성할 때 쓴다."
+  },
+  {
+    "id": "prompt-engineering-intro",
+    "definition": true,
+    "terms": [
+      "프롬프트 엔지니어링",
+      "프롬프트 설계",
+      "prompt engineering",
+      "AI prompt design"
+    ],
+    "title": "OpenAI · Prompt engineering",
+    "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#prompt-engineering",
+    "summary": "프롬프트 엔지니어링의 뜻과 쓰임",
+    "note": "프롬프트 엔지니어링은 AI 모델에 줄 지시와 참고 정보를 목적에 맞게 쓰고 고치는 일이다. 원하는 형식이나 조건을 모델에 알리고 여러 입력에서 그 조건을 지키는지 확인하는 데 쓴다."
+  },
+  {
+    "id": "ai-function-calling-intro",
+    "definition": true,
+    "terms": [
+      "AI 도구 호출",
+      "AI 함수 호출",
+      "AI tool calling",
+      "LLM function calling",
+      "툴 콜링"
+    ],
+    "title": "OpenAI · Function calling",
+    "url": "https://developers.openai.com/api/docs/guides/function-calling",
+    "summary": "AI 도구 호출의 뜻과 쓰임",
+    "note": "AI 도구 호출은 모델이 앱에 등록된 기능의 실행을 요청하면 앱이 그 기능을 실행하는 방식이다. 앱이 결과를 다시 보내면 모델은 조회해 온 데이터나 다른 기능의 실행 결과를 답변에 쓸 수 있다."
+  },
+  {
+    "id": "generative-ai-evaluation-intro",
+    "definition": true,
+    "terms": [
+      "생성 AI 평가",
+      "생성형 AI 모델 평가",
+      "generative AI evaluation",
+      "LLM evals"
+    ],
+    "title": "Google Cloud Documentation · Gen AI evaluation service overview",
+    "url": "https://docs.cloud.google.com/gemini/platform/models/evaluation?hl=en",
+    "summary": "생성 AI 평가의 뜻과 쓰임",
+    "note": "생성 AI 평가는 모델이 특정 입력에 대해 내놓은 결과를 미리 정한 기준으로 살펴보는 작업이다. 작업에 맞는 기준을 적용해 모델을 바꾸거나 지시를 고친 뒤 결과가 어떻게 달라졌는지 확인할 수 있다."
+  },
+  {
+    "id": "git-version-control-intro",
+    "definition": true,
+    "terms": [
+      "Git",
+      "깃 버전 관리",
+      "깃 소스 관리",
+      "Git version control",
+      "깃"
+    ],
+    "title": "Pro Git · What is Git?",
+    "url": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F",
+    "summary": "Git의 뜻과 쓰임",
+    "note": "Git은 커밋으로 기록한 프로젝트 파일의 상태를 버전별로 남기는 도구다. 이전 상태와 지금의 변경을 비교하거나 인터넷 연결 없이 내 컴퓨터에서 변경 내역을 기록할 때 쓴다."
+  },
+  {
+    "id": "github-pull-request-intro",
+    "definition": true,
+    "terms": [
+      "GitHub pull request",
+      "깃허브 풀 리퀘스트",
+      "GitHub PR",
+      "깃허브 피알"
+    ],
+    "title": "GitHub Docs · Pull requests",
+    "url": "https://docs.github.com/en/pull-requests/reference/pull-requests",
+    "summary": "GitHub 풀 리퀘스트의 뜻과 쓰임",
+    "note": "풀 리퀘스트는 작성한 코드 변경을 공동 프로젝트에 합치자고 제안하는 GitHub 기능이다. 팀이 실제로 합치기 전에 바뀐 파일과 검사 결과를 보고 의견을 나눌 때 쓴다."
+  },
+  {
+    "id": "github-issues-intro",
+    "definition": true,
+    "terms": [
+      "GitHub Issues",
+      "깃허브 이슈",
+      "깃허브 이슈 추적",
+      "GitHub issue tracker"
+    ],
+    "title": "GitHub Docs · About issues",
+    "url": "https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issues",
+    "summary": "GitHub Issues의 뜻과 쓰임",
+    "note": "GitHub Issues는 코드 저장소에서 오류 보고, 할 일, 제안 등을 항목으로 남기는 기능이다. 팀이 고치거나 만들 내용을 논의하고 어떤 작업이 남았는지 확인할 때 쓴다."
+  },
+  {
+    "id": "continuous-integration-intro",
+    "definition": true,
+    "terms": [
+      "지속적 통합",
+      "continuous integration",
+      "개발 CI",
+      "CI 빌드 테스트"
+    ],
+    "title": "GitHub Docs · Continuous integration",
+    "url": "https://docs.github.com/en/actions/get-started/continuous-integration#about-continuous-integration",
+    "summary": "지속적 통합의 뜻과 쓰임",
+    "note": "지속적 통합은 팀원이 변경한 코드를 공동 저장소에 자주 합치고 새 코드가 들어올 때 빌드와 테스트로 검사하는 개발 방식이다. 변경을 조금씩 확인하면 문제가 생겼을 때 원인을 더 일찍 찾기 쉽다."
+  },
+  {
+    "id": "continuous-delivery-intro",
+    "definition": true,
+    "terms": [
+      "지속적 전달",
+      "연속 전달",
+      "continuous delivery",
+      "배포 절차 자동화 CD"
+    ],
+    "title": "Microsoft Learn · What is continuous delivery?",
+    "url": "https://learn.microsoft.com/en-gb/devops/deliver/what-is-continuous-delivery",
+    "summary": "지속적 전달의 뜻과 쓰임",
+    "note": "지속적 전달은 배포에 쓸 파일을 만들고 검사하는 일부터 새 버전을 배포하는 일까지 자동화하는 방식이다. 같은 절차로 변경을 반복해서 내보낼 때 쓰며, 다음 단계로 넘어가기 전에 사람의 승인을 요구하도록 설정할 수 있다."
+  },
+  {
+    "id": "terraform-iac-intro",
+    "definition": true,
+    "terms": [
+      "Terraform",
+      "테라폼",
+      "Terraform IaC",
+      "Terraform infrastructure as code"
+    ],
+    "title": "HashiCorp Developer · What is Terraform",
+    "url": "https://developer.hashicorp.com/terraform/intro",
+    "summary": "Terraform의 뜻과 쓰임",
+    "note": "Terraform은 서버, 저장소, 네트워크에 필요한 구성을 파일에 적어 실제 자원을 만들고 관리하는 도구다. 팀이 기반 시설의 설정을 코드처럼 공유하고 변경 전 예상 작업을 살펴보거나 같은 설정을 재사용할 때 쓴다."
+  },
+  {
+    "id": "scrum-team-framework",
+    "definition": true,
+    "terms": [
+      "Scrum",
+      "스크럼 개발 방법",
+      "스크럼 팀",
+      "Scrum framework"
+    ],
+    "title": "The Scrum Guide · Scrum Definition",
+    "url": "https://scrumguides.org/scrum-guide.html#scrum-definition",
+    "summary": "스크럼의 뜻과 쓰임",
+    "note": "스크럼은 팀이 복잡한 일을 스프린트라는 짧은 기간으로 나눠 조금씩 진행하는 협업 방식이다. 기간마다 결과를 살펴 다음에 할 일을 조정하므로 처음부터 모든 계획을 확정하기 어려운 프로젝트에 쓴다."
+  },
+  {
+    "id": "feature-flag-intro",
+    "definition": true,
+    "terms": [
+      "기능 플래그",
+      "피처 플래그",
+      "feature flag",
+      "feature toggle",
+      "기능 토글"
+    ],
+    "title": "LaunchDarkly Documentation · Get started with LaunchDarkly",
+    "url": "https://launchdarkly.com/docs/home/getting-started",
+    "summary": "기능 플래그의 뜻과 쓰임",
+    "note": "기능 플래그는 이미 배포된 코드에서 설정값으로 특정 기능을 켜거나 끄는 장치다. 코드를 다시 배포하지 않고 먼저 일부 사용자에게 기능을 열어 결과를 살펴볼 때 쓴다."
+  }
+]
