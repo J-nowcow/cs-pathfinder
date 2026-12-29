@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from 'react'
  */
 const REPO = 'https://github.com/J-nowcow/cs-pathfinder'
 const ISSUE = `${REPO}/issues/new`
-const MAIL = 'wkdgusdn0321@naver.com'
+const MAIL = 'changhw93@gmail.com'
 const SUBJECT = encodeURIComponent('[별타래] 문의')
 
 export function ContactMenu() {

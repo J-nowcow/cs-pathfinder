@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 /** 이 약관이 마지막으로 사실과 대조된 날 */
 const REVIEWED = '2026년 8월 13일'
-const CONTACT = 'wkdgusdn0321@naver.com'
+const CONTACT = 'changhw93@gmail.com'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

@@ -58,9 +58,9 @@ describe('SiteHeader · 바깥 링크', () => {
     expect(screen.getByRole('menuitem', { name: /GitHub/ }).getAttribute('href')).toContain(
       '/issues/new',
     )
-    expect(screen.getByText('wkdgusdn0321@naver.com')).toBeTruthy()
+    expect(screen.getByText('changhw93@gmail.com')).toBeTruthy()
     expect(screen.getByRole('menuitem', { name: /메일 앱/ }).getAttribute('href')).toContain(
-      'mailto:wkdgusdn0321@naver.com',
+      'mailto:changhw93@gmail.com',
     )
     await waitFor(() =>
       expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: /GitHub/ })),
