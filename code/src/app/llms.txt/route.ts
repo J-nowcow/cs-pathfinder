@@ -1,5 +1,7 @@
 import { ensureSeeded } from '@/lib/db/bootstrap'
-import { publicCatalog } from '@/lib/public-content/read'
+import { kstToday } from '@/lib/daily/date'
+import { byPublication } from '@/lib/public-content/derived'
+import { getPublicContent, projectedCatalog, sourceCatalog } from '@/lib/public-content/read'
 import { renderLlms } from '@/lib/seo/llms'
 import { siteUrl } from '@/lib/site'
 
@@ -11,10 +13,16 @@ import { siteUrl } from '@/lib/site'
  */
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+const render = byPublication((snapshot, date) => renderLlms(projectedCatalog(snapshot, false, date), siteUrl().origin))
+
+async function liveDocument() {
   await ensureSeeded()
-  const catalog = await publicCatalog()
-  return new Response(renderLlms(catalog, siteUrl().origin), {
+  return renderLlms(await sourceCatalog(false), siteUrl().origin)
+}
+
+export async function GET() {
+  const snapshot = await getPublicContent()
+  return new Response(snapshot ? render(snapshot, kstToday()) : await liveDocument(), {
     headers: {
       'content-type': 'text/plain; charset=utf-8',
       // Keep search results on canonical HTML while retrieval clients can read this file.

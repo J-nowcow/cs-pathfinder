@@ -1,13 +1,17 @@
 import { getDb, type Tx } from '@/lib/db/client'
 import { kstToday } from '@/lib/daily/date'
 import { projectPublicContent } from './project'
-import { fencePublicContent, publicContentEnabled, registerDirectLinks, writePublicContent } from './store'
+import { fencePublicContent, PUBLIC_LEASE_DRAIN_MS, publicContentEnabled, registerDirectLinks, writePublicContent } from './store'
 
 async function lock(tx: Tx) {
   await tx.query('select pg_advisory_xact_lock(8602, 1)')
 }
 
-export async function refreshPublicContent() {
+async function drainLeases(tx: Tx) {
+  await tx.query('select pg_sleep($1)', [PUBLIC_LEASE_DRAIN_MS / 1_000])
+}
+
+export async function refreshPublicContent(options: { leases?: boolean } = {}) {
   const db = await getDb()
   await db.transaction(async (tx) => {
     await lock(tx)
@@ -18,9 +22,15 @@ export async function refreshPublicContent() {
     if (!content.nodes.length) throw new Error('Refusing to publish an empty public corpus')
     // A failed DB commit must not leave a ready snapshot while legacy writes remain enabled.
     const version = await fencePublicContent()
-    await tx.query('update public_content_control set guarded = true where not guarded')
-    return { version, content }
-  }).then(async ({ version, content }) => {
+    if (options.leases === false) await drainLeases(tx)
+    const [{ lease_writers_only: leased }] = await tx.query<{ lease_writers_only: boolean }>(
+      `update public_content_control
+          set guarded = true, lease_writers_only = coalesce($1, lease_writers_only)
+        returning lease_writers_only`,
+      [options.leases ?? null],
+    )
+    return { version, content, leased }
+  }).then(async ({ version, content, leased }) => {
     await db.transaction(async (tx) => {
       await lock(tx)
       const nodes = await tx.query<{ id: string; number: number | null }>(
@@ -32,7 +42,7 @@ export async function refreshPublicContent() {
         links.push(['node', node.id])
         if (node.number !== null) links.push(['node', String(node.number)])
       }
-      await writePublicContent(version, content, links)
+      await writePublicContent(version, content, links, leased)
     })
   })
 }
@@ -48,7 +58,12 @@ export async function changePublicContent<T>(
     await lock(tx)
     await fencePublicContent()
     fenced = true
-    await tx.query("select set_config('starskein.public_content_writer', 'on', true)")
+    const [{ lease_writers_only: leased }] = await tx.query<{ lease_writers_only: boolean }>(
+      'select lease_writers_only from public_content_control',
+    )
+    if (leased) await drainLeases(tx)
+    await tx.query(`select set_config('starskein.public_content_writer', 'on', true),
+                          set_config('starskein.public_content_lease_writer', 'on', true)`)
     return change(tx)
   }).catch(async (error: unknown) => {
     if (fenced) {

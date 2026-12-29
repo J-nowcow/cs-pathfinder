@@ -1,5 +1,37 @@
 import { publicNode } from '@/lib/public-content/read'
 
+type Node = NonNullable<Awaited<ReturnType<typeof publicNode>>>
+const serializedNodes = new WeakMap<Node, string>()
+
+function serializeNode(node: Node) {
+  const existing = serializedNodes.get(node)
+  if (existing !== undefined) return existing
+  const body = JSON.stringify({
+    id: node.id,
+    number: node.number,
+    question: node.question,
+    body: node.body,
+    identity_scope: node.identityScope,
+    category: node.primaryCategory,
+    tags: node.tags,
+    level: node.level,
+    suggestions: node.suggestions.map((s) => ({
+      id: s.id,
+      text: s.text,
+      resolved: s.targetNodeId !== null,
+    })),
+    related: (node.related ?? []).map((r) => ({
+      id: r.id,
+      number: r.number,
+      question: r.question,
+      category: r.category,
+      reason: r.reason,
+    })),
+  })
+  serializedNodes.set(node, body)
+  return body
+}
+
 /**
  * 공개 노드 조회.
  *
@@ -23,29 +55,7 @@ export async function GET(
     return Response.json({ error: 'not_found' }, { status: 404 })
   }
 
-  return Response.json(
-    {
-      id: node.id,
-      number: node.number,
-      question: node.question,
-      body: node.body,
-      identity_scope: node.identityScope,
-      category: node.primaryCategory,
-      tags: node.tags,
-      level: node.level,
-      suggestions: node.suggestions.map((s) => ({
-        id: s.id,
-        text: s.text,
-        resolved: s.targetNodeId !== null,
-      })),
-      related: (node.related ?? []).map((r) => ({
-        id: r.id,
-        number: r.number,
-        question: r.question,
-        category: r.category,
-        reason: r.reason,
-      })),
-    },
-    { headers: { 'cache-control': 'private, no-store' } },
-  )
+  return new Response(serializeNode(node), {
+    headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store' },
+  })
 }

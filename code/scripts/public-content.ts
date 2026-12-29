@@ -5,8 +5,8 @@ import { publicContentEnabled } from '../src/lib/public-content/store'
 async function main() {
   if (!publicContentEnabled()) throw new Error('Public content store is required')
   const [action, id] = process.argv.slice(2)
-  if (action === 'refresh' && !id) {
-    await refreshPublicContent()
+  if (!id && (action === 'refresh' || action === 'enable-leases' || action === 'disable-leases')) {
+    await refreshPublicContent({ leases: action === 'refresh' ? undefined : action === 'enable-leases' })
     return
   }
 
@@ -23,7 +23,7 @@ async function main() {
     await refreshPublicContent()
     return
   }
-  throw new Error('Usage: tsx scripts/public-content.ts refresh | hide UUID | unhide UUID | remove UUID')
+  throw new Error('Usage: tsx scripts/public-content.ts refresh | enable-leases | disable-leases | hide UUID | unhide UUID | remove UUID')
 }
 
 try {

@@ -1,4 +1,5 @@
 import { ensureSeeded } from '@/lib/db/bootstrap'
+import { byPublication, publicNodeIndex } from '@/lib/public-content/derived'
 import { getPublicContent } from '@/lib/public-content/read'
 import { getDb } from '@/lib/db/client'
 import { kstToday } from '@/lib/daily/date'
@@ -55,15 +56,7 @@ async function liveFeed() {
 
 }
 
-export async function GET() {
-  const snapshot = await getPublicContent()
-  const rows = snapshot
-    ? snapshot.daily.slice(0, LIMIT).map((tree) => {
-        const node = snapshot.nodes.find((entry) => entry.id === tree.rootNodeId)!
-        return { slug: tree.slug, title: node.question, category: node.primaryCategory,
-          summary: node.body.split('\n\n')[0] ?? '', date: tree.publishDate }
-      })
-    : await liveFeed()
+function render(rows: Awaited<ReturnType<typeof liveFeed>>) {
   const items: FeedItem[] = rows.map((r) => ({
     title: r.title,
     link: `${SITE_URL}/t/${r.slug}`,
@@ -73,13 +66,27 @@ export async function GET() {
     guid: r.slug,
   }))
 
+  return buildRss({
+    siteUrl: SITE_URL,
+    title: `${SITE_NAME} · 오늘의 질문`,
+    description: '하루에 CS 면접 질문 하나. 궁금한 곳으로 계속 파고들 수 있다.',
+    items,
+  })
+}
+
+const projectedFeed = byPublication((snapshot) => {
+  const nodes = publicNodeIndex(snapshot)
+  return render(snapshot.daily.slice(0, LIMIT).map((tree) => {
+    const node = nodes.get(tree.rootNodeId)!
+    return { slug: tree.slug, title: node.question, category: node.primaryCategory,
+      summary: node.body.split('\n\n')[0] ?? '', date: tree.publishDate }
+  }))
+})
+
+export async function GET() {
+  const snapshot = await getPublicContent()
   return new Response(
-    buildRss({
-      siteUrl: SITE_URL,
-      title: `${SITE_NAME} · 오늘의 질문`,
-      description: '하루에 CS 면접 질문 하나. 궁금한 곳으로 계속 파고들 수 있다.',
-      items,
-    }),
+    snapshot ? projectedFeed(snapshot) : render(await liveFeed()),
     {
       headers: {
         'content-type': 'application/rss+xml; charset=utf-8',

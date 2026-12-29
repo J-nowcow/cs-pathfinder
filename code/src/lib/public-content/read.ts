@@ -10,8 +10,9 @@ import { isNodeKey, loadNode } from '@/lib/expand/cache'
 import { isDailySlug, isValidSlug } from '@/lib/tree/slug'
 import { decodeCursor, encodeCursor } from '@/lib/tree/cursor'
 import { refreshPublicContent } from './publish'
+import { byPublication, publicDailyIndex, publicNodeIndex } from './derived'
 import { claimBoundaryRefresh, mayHaveDirectLink, publicContentEnabled, publicBoardViews, publicTreeViews, readPublicContent } from './store'
-import type { DailyRead } from './model'
+import type { DailyRead, PublicContent } from './model'
 
 async function readSnapshot() {
   if (process.env.PUBLIC_CONTENT_READ_FROM_SOURCE === '1') return null
@@ -26,12 +27,12 @@ async function readSnapshot() {
         // Only the claimant opens the DB for the normal date transition.
         for (let attempt = 0; attempt < 12; attempt++) {
           await new Promise((resolve) => setTimeout(resolve, 250))
-          const current = await readPublicContent()
+          const current = await readPublicContent({ fresh: true })
           if (current && current.builtFor >= today) return current
         }
         return null
       }
-      return readPublicContent()
+      return readPublicContent({ fresh: true })
     }
     return snapshot
   } catch {
@@ -46,7 +47,7 @@ export async function publicNode(key: string, withRelated = false) {
   if (!isNodeKey(key)) return null
   const snapshot = await getPublicContent()
   const normalized = key.toLowerCase()
-  const projected = snapshot?.nodes.find((node) => node.id === normalized || String(node.number) === key)
+  const projected = snapshot && publicNodeIndex(snapshot).get(normalized)
   if (projected) return projected
   if (snapshot && !await mayHaveDirectLink('node', key).catch(() => true)) return null
   // Membership only selects the live path. The SQL visibility rules still apply.
@@ -59,7 +60,7 @@ export async function publicTree(slug: string) {
   const snapshot = await getPublicContent()
   if (isDailySlug(slug)) {
     if (snapshot) {
-      const projected = snapshot.daily.find((tree) => tree.slug === slug)
+      const projected = publicDailyIndex(snapshot).get(slug)
       if (!projected) return null
       const extra = await publicTreeViews(projected.id).catch(() => 0)
       return { ...projected, views: projected.views + extra }
@@ -73,14 +74,18 @@ export async function publicTree(slug: string) {
   return { ...tree, views: tree.views + extra }
 }
 
+export const projectedRoots = byPublication(({ roots }) => roots.map(({ searchText: _, ...root }) => root))
+
+export async function sourceRoots(opts: { limit?: number } = {}) {
+  await ensureSeeded()
+  return listRoots(opts)
+}
+
 export async function publicRoots(opts: { limit?: number } = {}) {
   const snapshot = await getPublicContent()
-  if (!snapshot) {
-    await ensureSeeded()
-    return listRoots(opts)
-  }
-  const roots = opts.limit ? snapshot.recentRoots.slice(0, opts.limit) : snapshot.roots
-  return roots.map(({ searchText: _, ...root }) => root)
+  if (!snapshot) return sourceRoots(opts)
+  if (!opts.limit) return projectedRoots(snapshot)
+  return snapshot.recentRoots.slice(0, opts.limit).map(({ searchText: _, ...root }) => root)
 }
 
 export async function publicSearchableRoots() {
@@ -110,27 +115,37 @@ export async function publicMap() {
   return loadMapData()
 }
 
-export async function publicCatalog(withBody = false) {
-  const snapshot = await getPublicContent()
-  const today = kstToday()
-  if (!snapshot) return loadCatalog(undefined, withBody ? { canonicalOnly: true, withBody } : { canonicalOnly: true })
+const catalogWithoutBody = byPublication((snapshot) => {
   const entry = ({ body, ...fields }: typeof snapshot.catalog.entries[number]) => (
-    withBody ? { ...fields, body } : fields
+    fields
   )
   return {
-    date: today,
     entries: snapshot.catalog.entries.map(entry),
     byCategory: snapshot.catalog.byCategory.map(({ category, entries }) => ({
       category, entries: entries.map(entry),
     })),
   }
+})
+
+export function projectedCatalog(snapshot: PublicContent, withBody: boolean, date = kstToday()) {
+  return { ...(withBody ? snapshot.catalog : catalogWithoutBody(snapshot)), date }
+}
+
+export function sourceCatalog(withBody: boolean) {
+  return loadCatalog(undefined, withBody ? { canonicalOnly: true, withBody } : { canonicalOnly: true })
+}
+
+export async function publicCatalog(withBody = false) {
+  const snapshot = await getPublicContent()
+  if (!snapshot) return sourceCatalog(withBody)
+  return projectedCatalog(snapshot, withBody)
 }
 
 export async function publicTodayFeature() {
   const snapshot = await getPublicContent()
   if (!snapshot) return getTodayFeature()
-  const tree = snapshot.daily.find((row) => row.slug === snapshot.featuredSlug)
-  const node = tree && snapshot.nodes.find((item) => item.id === tree.rootNodeId)
+  const tree = snapshot.featuredSlug && publicDailyIndex(snapshot).get(snapshot.featuredSlug)
+  const node = tree && publicNodeIndex(snapshot).get(tree.rootNodeId)
   if (!node) return null
   return {
     nodeId: node.id,
@@ -142,6 +157,16 @@ export async function publicTodayFeature() {
   }
 }
 
+function compareTrees(a: Pick<DailyRead, 'upvotes' | 'publishedAt' | 'id'>, b: typeof a, popular: boolean) {
+  return (popular ? b.upvotes - a.upvotes : 0)
+    || Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || b.id.localeCompare(a.id)
+}
+
+const orderedTrees = byPublication(({ daily }) => ({
+  popular: [...daily].sort((a, b) => compareTrees(a, b, true)),
+  recent: [...daily].sort((a, b) => compareTrees(a, b, false)),
+}))
+
 export async function publicBoard(opts: Parameters<typeof listTrees>[0]) {
   const snapshot = await getPublicContent()
   if (!snapshot) {
@@ -150,19 +175,22 @@ export async function publicBoard(opts: Parameters<typeof listTrees>[0]) {
   }
 
   const cursor = decodeCursor(opts.cursor)
-  const limit = Math.min(Math.max(opts.limit ?? 12, 1), 50)
-  function compare(a: Pick<DailyRead, 'upvotes' | 'publishedAt' | 'id'>, b: typeof a) {
-    const byVotes = opts.sort === 'popular' ? b.upvotes - a.upvotes : 0
-    return byVotes || Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || b.id.localeCompare(a.id)
+  const limit = Math.trunc(Math.min(Math.max(opts.limit ?? 12, 1), 50)) || 0
+  const popular = opts.sort === 'popular'
+  const ordered = orderedTrees(snapshot)[popular ? 'popular' : 'recent']
+  const page: DailyRead[] = []
+  for (const tree of ordered) {
+    if (opts.category && tree.category !== opts.category) continue
+    if (cursor && compareTrees(tree, cursor, popular) <= 0) continue
+    page.push(tree)
+    if (page.length > limit) break
   }
-  const ordered = snapshot.daily
-    .filter((tree) => (!opts.category || tree.category === opts.category) && (!cursor || compare(tree, cursor) > 0))
-    .sort(compare)
-  const page = ordered.slice(0, limit)
+  const hasNext = page.length > limit
+  if (hasNext) page.pop()
   const counts = await publicBoardViews(page.map((row) => row.id)).catch(() => [])
   const trees: BoardTree[] = page.map(({ nodes, rootNodeId: _, ...tree }, i) => ({
     ...tree, nodeCount: nodes.length, views: tree.views + (counts[i] ?? 0),
   }))
   const last = trees.at(-1)
-  return { trees, nextCursor: ordered.length > limit && last ? encodeCursor(last) : null }
+  return { trees, nextCursor: hasNext && last ? encodeCursor(last) : null }
 }

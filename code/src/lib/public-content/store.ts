@@ -24,8 +24,13 @@ async function decodeContent(stored: string) {
 }
 
 function settings() {
-  const url = process.env.PUBLIC_CONTENT_REDIS_URL
-  const token = process.env.PUBLIC_CONTENT_REDIS_TOKEN
+  const restUrl = process.env.PUBLIC_CONTENT_KV_REST_API_URL
+  const restToken = process.env.PUBLIC_CONTENT_KV_REST_API_TOKEN
+  const useRest = restUrl !== undefined || restToken !== undefined
+  const legacyUrl = process.env.PUBLIC_CONTENT_REDIS_URL
+  // Earlier deployments used this name for HTTPS. Ignore raw Redis DSNs.
+  const url = useRest ? restUrl : /^https?:\/\//i.test(legacyUrl ?? '') ? legacyUrl : undefined
+  const token = useRest ? restToken : url ? process.env.PUBLIC_CONTENT_REDIS_TOKEN : undefined
   const namespace = process.env.PUBLIC_CONTENT_NAMESPACE
   if (!url && !token && !namespace) return null
   if (!url || !token || !namespace || !/^[a-zA-Z0-9_-]+$/.test(namespace)) {
@@ -66,6 +71,11 @@ function key(name: string) {
 
 const pointer = () => key('pointer')
 const payload = (version: string) => key('content:' + version)
+const leasedPrefix = 'ready:leased-v1:'
+const leaseMs = 750
+
+// Keep this bound across every writer version that can see a v1 generation.
+export const PUBLIC_LEASE_DRAIN_MS = 1_500
 
 export async function fencePublicContent(): Promise<string> {
   const fence = 'fenced:' + randomUUID()
@@ -96,13 +106,16 @@ export async function registerDirectLinks(links: Array<[LinkKind, string]>) {
 }
 
 export async function mayHaveDirectLink(kind: LinkKind, value: string) {
-  return await redis<number>('SISMEMBER', legacyLinks(), linkDigest(kind, value)) === 1
+  const digest = linkDigest(kind, value)
+  if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') return requestBatches().link(digest)
+  return await redis<number>('SISMEMBER', legacyLinks(), digest) === 1
 }
 
 export async function writePublicContent(
   fence: string, content: PublicContent, links: Array<[LinkKind, string]>,
+  leased = false,
 ) {
-  const version = 'ready:' + randomUUID()
+  const version = (leased ? leasedPrefix : 'ready:') + randomUUID()
   const changed = await redis<number>('EVAL', `
     if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
     redis.call('SET', KEYS[2], ARGV[2])
@@ -118,18 +131,59 @@ export async function writePublicContent(
 }
 
 type SnapshotRead = Promise<PublicContent | null>
+type CheckStart = {
+  monotonic: number
+  wall: number
+}
+type Authority = CheckStart & { version: string | null }
 type SnapshotCache = {
   endpoint: string
   token: string
   prefix: string
   latest?: { version: string; content: SnapshotRead }
   pending: Map<string, SnapshotRead>
+  authority?: Authority
+  checking?: CheckStart & { result: Promise<Authority> }
 }
 
 // Next may load the store in multiple bundles in one Node runtime.
 const processCache = globalThis as typeof globalThis & { starskeinPublicSnapshotCache?: SnapshotCache }
 
-export async function readPublicContent(): Promise<PublicContent | null> {
+function withinLease(check: CheckStart) {
+  const elapsed = Date.now() - check.wall
+  return elapsed >= 0 && elapsed < leaseMs && performance.now() - check.monotonic < leaseMs
+}
+
+function leaseValid(check: Authority | undefined): check is Authority {
+  return Boolean(check?.version?.startsWith(leasedPrefix) && withinLease(check))
+}
+
+async function checkAuthority(start = { monotonic: performance.now(), wall: Date.now() }): Promise<Authority> {
+  const version = await redis<string | null>('GET', pointer())
+  return { ...start, version }
+}
+
+async function currentAuthority(cache: SnapshotCache): Promise<Authority> {
+  if (process.env.PUBLIC_CONTENT_READ_LEASE !== '1') return checkAuthority()
+  if (leaseValid(cache.authority)) return cache.authority
+  if (cache.checking && withinLease(cache.checking)) {
+    const shared = await cache.checking.result
+    // A caller joining after dispatch can only reuse an authorized lease.
+    return leaseValid(shared) ? shared : checkAuthority()
+  }
+  const start = { monotonic: performance.now(), wall: Date.now() }
+  const checking = { ...start, result: checkAuthority(start) }
+  cache.checking = checking
+  try {
+    const result = await checking.result
+    if (cache.checking === checking) cache.authority = leaseValid(result) ? result : undefined
+    return result
+  } finally {
+    if (cache.checking === checking) cache.checking = undefined
+  }
+}
+
+export async function readPublicContent({ fresh = false } = {}): Promise<PublicContent | null> {
   const config = settings()
   if (!config) return null
   const endpoint = config.endpoint.href
@@ -138,8 +192,7 @@ export async function readPublicContent(): Promise<PublicContent | null> {
     cache = { endpoint, prefix: config.prefix, token: config.token, pending: new Map() }
     processCache.starskeinPublicSnapshotCache = cache
   }
-  // The shared authority is checked every request. In-process reuse is only a bandwidth optimization.
-  const version = await redis<string | null>('GET', pointer())
+  const { version } = await (fresh ? checkAuthority() : currentAuthority(cache))
   if (!version?.startsWith('ready:')) {
     cache.latest = undefined
     return null
@@ -165,17 +218,110 @@ export async function readPublicContent(): Promise<PublicContent | null> {
 }
 
 export async function recordPublicTreeView(id: string) {
-  await redis('INCR', key('views:' + id))
+  if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') {
+    await requestBatches().view(id)
+  } else {
+    await redis('INCR', key('views:' + id))
+  }
 }
 
 export async function publicTreeViews(id: string) {
-  return Number(await redis<string | null>('GET', key('views:' + id))) || 0
+  if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') return requestBatches().count(id)
+  return readView(id)
 }
 
 export async function publicBoardViews(ids: string[]): Promise<number[]> {
+  if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') return Promise.all(ids.map(requestBatches().count))
+  return readBoardViews(ids)
+}
+
+async function readView(id: string) {
+  return Number(await redis<string | null>('GET', key('views:' + id))) || 0
+}
+
+async function readBoardViews(ids: string[]): Promise<number[]> {
   if (!ids.length) return []
   const counts = await redis<Array<string | null>>('MGET', ...ids.map((id) => key('views:' + id)))
   return counts.map((count) => Number(count) || 0)
+}
+
+type BatchRequest<T> = { resolve: (value: T) => void; reject: (error: unknown) => void }
+
+function batchRequests<T>(run: (keys: string[]) => Promise<T[]>) {
+  let waiting: Map<string, BatchRequest<T>[]> | undefined
+
+  async function flush(batch: Map<string, BatchRequest<T>[]>) {
+    if (waiting === batch) waiting = undefined
+    try {
+      const results = await run([...batch.keys()])
+      if (results.length !== batch.size) throw new Error('Public content store returned an incomplete batch')
+      for (const [i, requests] of [...batch.values()].entries()) {
+        for (const request of requests) request.resolve(results[i])
+      }
+    } catch (error) {
+      for (const requests of batch.values()) {
+        for (const request of requests) request.reject(error)
+      }
+    }
+  }
+
+  return (id: string) => new Promise<T>((resolve, reject) => {
+    if (!waiting) {
+      const batch = new Map<string, BatchRequest<T>[]>()
+      waiting = batch
+      setTimeout(() => { void flush(batch) }, 2)
+    }
+    const requests = waiting.get(id) ?? []
+    requests.push({ resolve, reject })
+    waiting.set(id, requests)
+  })
+}
+
+function viewIncrements() {
+  const waiting = new Map<string, BatchRequest<void>[]>()
+  return (id: string) => new Promise<void>((resolve, reject) => {
+    const active = waiting.get(id)
+    if (active) {
+      active.push({ resolve, reject })
+      return
+    }
+    const requests = [{ resolve, reject }]
+    waiting.set(id, requests)
+    setTimeout(async () => {
+      waiting.delete(id)
+      try {
+        if (requests.length === 1) await redis('INCR', key('views:' + id))
+        else await redis('INCRBY', key('views:' + id), requests.length)
+        for (const request of requests) request.resolve()
+      } catch (error) {
+        // An ambiguous write must not be retried and counted twice.
+        for (const request of requests) request.reject(error)
+      }
+    }, 2)
+  })
+}
+
+function createBatches() {
+  return {
+    count: batchRequests(async (ids) => ids.length === 1 ? [await readView(ids[0])] : readBoardViews(ids)),
+    link: batchRequests(async (digests) => {
+      // A cohort contains requests admitted before dispatch. Sharing a
+      // finished negative result would hide new direct links.
+      if (digests.length === 1) {
+        return [await redis<number>('SISMEMBER', legacyLinks(), digests[0]) === 1]
+      }
+      return (await redis<number[]>('SMISMEMBER', legacyLinks(), ...digests)).map((found) => found === 1)
+    }),
+    view: viewIncrements(),
+  }
+}
+
+const processBatches = globalThis as typeof globalThis & {
+  starskeinPublicBatches?: ReturnType<typeof createBatches>
+}
+
+function requestBatches() {
+  return processBatches.starskeinPublicBatches ??= createBatches()
 }
 
 export async function claimBoundaryRefresh(date: string) {
