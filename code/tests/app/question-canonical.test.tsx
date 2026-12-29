@@ -34,7 +34,7 @@ describe('question URL consolidation', () => {
 
   it('renders the immutable URL without redirect and retains normal request-specific reads', async () => {
     await expect(ReadPage({ params: Promise.resolve({ nodeId: ID }) })).resolves.toBeTruthy()
-    expect(relatedForDisplay).toHaveBeenCalledExactlyOnceWith(ID)
+    expect(relatedForDisplay).toHaveBeenCalledExactlyOnceWith(ID, undefined, {})
     expect(getQuota).toHaveBeenCalledOnce()
   })
 

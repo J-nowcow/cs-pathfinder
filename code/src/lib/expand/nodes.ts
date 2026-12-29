@@ -393,7 +393,7 @@ export const RELATED_DISPLAY_LIMIT = 5
 export async function relatedForDisplay(
   nodeId: string,
   limit: number = RELATED_DISPLAY_LIMIT,
-  visibility?: { source: Tx; ids?: string[]; vector?: boolean },
+  visibility?: { source?: Tx; ids?: string[]; vector?: boolean },
 ): Promise<RelatedNode[]> {
   if (limit <= 0) return []
 
@@ -425,7 +425,7 @@ export async function relatedForDisplay(
  * `distinct on`으로 표를 가장 많이 받은 한 줄만 남긴다 — 그 줄의 이유가
  * 가장 여러 번 확인된 이유다.
  */
-async function relatedByRelation(nodeId: string, limit: number, visibility?: { source: Tx; ids?: string[]; vector?: boolean }): Promise<RelatedNode[]> {
+async function relatedByRelation(nodeId: string, limit: number, visibility?: { source?: Tx; ids?: string[]; vector?: boolean }): Promise<RelatedNode[]> {
   const db = visibility?.source ?? await getDb()
 
   try {
@@ -493,7 +493,7 @@ async function relatedByRelation(nodeId: string, limit: number, visibility?: { s
  * 질문이고, 그 문턱이 0.76이다. 실측 분포(321편 51,360쌍)에서 0.85는
  * 99분위 위라 목록이 거의 늘 비기도 한다.
  */
-async function relatedByVector(nodeId: string, limit: number, visibility?: { source: Tx; ids?: string[]; vector?: boolean }): Promise<RelatedNode[]> {
+async function relatedByVector(nodeId: string, limit: number, visibility?: { source?: Tx; ids?: string[]; vector?: boolean }): Promise<RelatedNode[]> {
   if (limit <= 0) return []
   const db = visibility?.source ?? await getDb()
 
