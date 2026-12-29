@@ -37,9 +37,8 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: 'no_api_key', detail: 'GOOGLE_GENERATIVE_AI_API_KEY가 없다' }, 503)
   }
 
-  await ensureSeeded()
-
   try {
+    await ensureSeeded()
     const result = await sweepEmbeddings()
     if (publicContentEnabled() && result.filled > 0) await refreshPublicContent()
     /*
@@ -48,10 +47,7 @@ export async function POST(request: Request): Promise<Response> {
      */
     const status = result.failed > 0 ? 502 : 200
     return json({ status: result.failed > 0 ? 'partial' : 'ok', ...result }, status)
-  } catch (e) {
-    return json(
-      { error: 'internal_error', detail: e instanceof Error ? e.message : String(e) },
-      500,
-    )
+  } catch {
+    return json({ error: 'internal_error' }, 500)
   }
 }

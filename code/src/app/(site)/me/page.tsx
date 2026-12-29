@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ensureSeeded } from '@/lib/db/bootstrap'
 import { getDb } from '@/lib/db/client'
+import { publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { kstToday } from '@/lib/daily/date'
 import { MePanel } from '@/components/MePanel'
 import { AccountReturn } from '@/components/AccountReturn'
@@ -49,6 +50,7 @@ export default async function MePage() {
              and t.kind = 'daily'
       where n.status = 'ready'
         and n.origin = 'batch'
+        and not ${publicNodeHiddenSql('n')}
         and n.body <> ''
         and n.number is not null
         and (t.publish_date is null or t.publish_date <= $1::date)

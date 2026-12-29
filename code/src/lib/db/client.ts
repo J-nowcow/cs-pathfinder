@@ -206,6 +206,9 @@ export async function getDb(): Promise<Db> {
 async function open(): Promise<Db> {
   if (!holder.__csqtDb) {
     const url = postgresUrl()
+    if (!url && process.env.VERCEL_ENV === 'production') {
+      throw new Error('Production content source is unavailable')
+    }
     const db = url ? await createPostgres(url) : await createPglite()
 
     // 실제 Postgres는 스키마가 이미 서 있다. 마이그레이션은 배포 시 한 번만 돌린다.

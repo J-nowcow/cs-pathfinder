@@ -8,6 +8,7 @@ async function lock(tx: Tx) {
 }
 
 export async function refreshPublicContent() {
+  if (!publicContentEnabled()) throw new Error('Public content publication is disabled')
   const db = await getDb()
   await db.transaction(async (tx) => {
     await lock(tx)

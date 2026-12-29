@@ -72,9 +72,13 @@ export async function seedExampleNodes(source?: Tx): Promise<{ inserted: number;
    * 그래서 질문으로 먼저 찾는다. 있으면 그 행의 id를 쓴다 -- 짧은 주소가
    * 그대로 살아 있어야 한다.
    */
-  const withdrawn = new Set((await db.query<{ question: string }>(
-    'select question from public_content_withdrawal',
-  )).map((row) => row.question))
+  const [schema] = await db.query<{ ledger: boolean }>(
+    "select to_regclass('public.public_content_withdrawal') is not null as ledger",
+  )
+  const withdrawn = new Set(schema.ledger
+    ? (await db.query<{ question: string }>('select question from public_content_withdrawal'))
+      .map((row) => row.question)
+    : [])
   const existing = new Map<string, string>()
   {
     const rows = await db.query<{ id: string; q: string }>(
@@ -306,7 +310,7 @@ let seeding: Promise<void> | null = null
  * promise를 캐싱해야 동시 요청이 같은 작업을 기다린다.
  */
 export function ensureSeeded(): Promise<void> {
-  if (publicContentEnabled()) return Promise.resolve()
+  if (process.env.VERCEL_ENV === 'production' || publicContentEnabled()) return Promise.resolve()
   if (!seeding) {
     // 질문을 먼저 심는다. 관계는 질문을 찾아 잇는 것이라 순서가 뒤집히면 전부 못 찾는다
     seeding = seedExampleNodes()

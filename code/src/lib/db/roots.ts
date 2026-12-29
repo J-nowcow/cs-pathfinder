@@ -1,3 +1,4 @@
+import { publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb, type Tx } from '@/lib/db/client'
 import { NOT_FOLDED_SQL, CANONICAL_JOIN_SQL } from '@/lib/db/equivalence'
 import { kstToday } from '@/lib/daily/date'
@@ -52,7 +53,7 @@ export async function listRoots(opts: { limit?: number; source?: Tx; today?: str
     `select id, normalized_question, primary_category, tags, level,
             split_part(body, E'\n\n', 1) as excerpt
      from qnode
-     where origin = 'batch' and status = 'ready' and not public_hidden
+     where origin = 'batch' and status = 'ready' and not ${publicNodeHiddenSql('qnode')}
        and ${NOT_FOLDED_SQL('qnode')}
        and not exists (
          select 1 from tree t
@@ -86,7 +87,7 @@ export async function listSearchableRoots(source?: Tx, today = kstToday()): Prom
     `select id, normalized_question, primary_category, body as search_text, tags, level,
             split_part(body, E'\n\n', 1) as excerpt
        from qnode
-      where origin = 'batch' and status = 'ready' and not public_hidden
+      where origin = 'batch' and status = 'ready' and not ${publicNodeHiddenSql('qnode')}
         and ${NOT_FOLDED_SQL('qnode')}
         and not exists (
           select 1 from tree t
@@ -143,11 +144,11 @@ export async function listRootsByQuestions(
             coalesce(canon.level, n.level) as level
        from qnode n
        ${CANONICAL_JOIN_SQL('n')}
-      where n.origin = 'batch' and n.status = 'ready' and not n.public_hidden
+      where n.origin = 'batch' and n.status = 'ready' and not ${publicNodeHiddenSql('n')}
         and n.normalized_question = any($2)
         and not exists (
           select from qnode c where c.id = canon.id
-            and (c.public_hidden or c.status <> 'ready' or c.origin <> 'batch')
+            and (${publicNodeHiddenSql('c')} or c.status <> 'ready' or c.origin <> 'batch')
         )
         and not exists (
           select 1 from tree t
@@ -177,7 +178,7 @@ export async function countRoots(today: string = kstToday(), source?: Tx): Promi
   const rows = await db.query<{ n: string }>(
     `select count(*) as n
        from qnode
-      where origin = 'batch' and status = 'ready' and not public_hidden
+      where origin = 'batch' and status = 'ready' and not ${publicNodeHiddenSql('qnode')}
         and not exists (
           select 1 from tree t
            where t.root_node_id = qnode.id

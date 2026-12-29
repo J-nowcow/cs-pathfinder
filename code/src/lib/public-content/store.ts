@@ -24,44 +24,57 @@ async function decodeContent(stored: string) {
 }
 
 function settings() {
-  const url = process.env.PUBLIC_CONTENT_REDIS_URL
-  const token = process.env.PUBLIC_CONTENT_REDIS_TOKEN
-  const namespace = process.env.PUBLIC_CONTENT_NAMESPACE
-  if (!url && !token && !namespace) return null
+  const managedUrl = process.env.PUBLIC_CONTENT_KV_REST_API_URL
+  const managedToken = process.env.PUBLIC_CONTENT_KV_REST_API_TOKEN
+  const production = process.env.VERCEL_ENV === 'production'
+  const managed = production || managedUrl !== undefined || managedToken !== undefined
+  const url = managed ? managedUrl : process.env.PUBLIC_CONTENT_REDIS_URL
+  const token = managed ? managedToken : process.env.PUBLIC_CONTENT_REDIS_TOKEN
+  const namespace = production ? 'starskein-production-v1' : process.env.PUBLIC_CONTENT_NAMESPACE
   if (!url || !token || !namespace || !/^[a-zA-Z0-9_-]+$/.test(namespace)) {
     throw new Error('Incomplete public content store configuration')
   }
-  const endpoint = new URL(url)
-  if (endpoint.protocol !== 'https:' &&
-      !(endpoint.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(endpoint.hostname))) {
-    throw new Error('Public content store requires HTTPS')
+  let endpoint: URL
+  try {
+    endpoint = new URL(url)
+  } catch {
+    throw new Error('Invalid public content store endpoint')
+  }
+  const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname)
+  const validProtocol = endpoint.protocol === 'https:' ||
+    (!managed && loopback && endpoint.protocol === 'http:')
+  if (!validProtocol || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+    throw new Error('Invalid public content store endpoint')
   }
   return { endpoint, token, prefix: '{' + namespace + ':public}:' }
 }
 
 export function publicContentEnabled(): boolean {
-  return settings() !== null
+  return process.env.PUBLIC_CONTENT_ENABLED === '1'
 }
 
 async function redis<T>(...command: Array<string | number>): Promise<T> {
   const config = settings()
-  if (!config) throw new Error('Public content store is disabled')
-  const res = await fetch(config.endpoint, {
-    method: 'POST',
-    cache: 'no-store',
-    redirect: 'error',
-    headers: { authorization: 'Bearer ' + config.token, 'content-type': 'application/json' },
-    body: JSON.stringify(command),
-    signal: AbortSignal.timeout(4_000),
-  })
-  if (!res.ok) throw new Error('Public content store request failed')
-  const reply = await res.json() as { result?: T; error?: string }
-  if (!('result' in reply)) throw new Error('Public content store command failed')
-  return reply.result as T
+  try {
+    const res = await fetch(config.endpoint, {
+      method: 'POST',
+      cache: 'no-store',
+      redirect: 'error',
+      headers: { authorization: 'Bearer ' + config.token, 'content-type': 'application/json' },
+      body: JSON.stringify(command),
+      signal: AbortSignal.timeout(4_000),
+    })
+    if (!res.ok) throw new Error()
+    const reply = await res.json() as { result?: T; error?: string }
+    if (!('result' in reply) || reply.error) throw new Error()
+    return reply.result as T
+  } catch {
+    throw new Error('Public content store request failed')
+  }
 }
 
 function key(name: string) {
-  return settings()?.prefix + name
+  return settings().prefix + name
 }
 
 const pointer = () => key('pointer')
@@ -85,7 +98,6 @@ type LinkKind = 'node' | 'share'
 
 function linkDigest(kind: LinkKind, value: string) {
   const config = settings()
-  if (!config) throw new Error('Public content store is disabled')
   return createHmac('sha256', config.token).update(kind + ':' + value.toLowerCase()).digest('hex')
 }
 
@@ -130,8 +142,8 @@ type SnapshotCache = {
 const processCache = globalThis as typeof globalThis & { starskeinPublicSnapshotCache?: SnapshotCache }
 
 export async function readPublicContent(): Promise<PublicContent | null> {
+  if (!publicContentEnabled()) return null
   const config = settings()
-  if (!config) return null
   const endpoint = config.endpoint.href
   let cache = processCache.starskeinPublicSnapshotCache
   if (!cache || cache.endpoint !== endpoint || cache.prefix !== config.prefix || cache.token !== config.token) {

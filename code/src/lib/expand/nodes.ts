@@ -1,3 +1,4 @@
+import { publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb, type Tx } from '@/lib/db/client'
 import { isMissingTable } from '@/lib/db/missing-table'
 import { MIN_RELATION_VOTES } from '@/lib/db/relations'
@@ -449,7 +450,7 @@ async function relatedByRelation(nodeId: string, limit: number, visibility?: { s
             and n.id <> $1
             and n.number is not null
             ${visibility?.ids ? 'and n.id = any($4::uuid[])' : visibility ? `and n.origin = 'batch'
-              and not n.public_hidden and not exists (select from tree where root_node_id = n.id
+              and not ${publicNodeHiddenSql('n')} and not exists (select from tree where root_node_id = n.id
                 and publish_date > (now() at time zone 'Asia/Seoul')::date)` : ''}
             and ${NOT_FOLDED_SQL('n')}
           order by n.id, r.votes desc
@@ -516,7 +517,7 @@ async function relatedByVector(nodeId: string, limit: number, visibility?: { sou
           and n.id <> $1
           and n.number is not null
             ${visibility?.ids ? 'and n.id = any($4::uuid[])' : visibility ? `and n.origin = 'batch'
-              and not n.public_hidden and not exists (select from tree where root_node_id = n.id
+              and not ${publicNodeHiddenSql('n')} and not exists (select from tree where root_node_id = n.id
                 and publish_date > (now() at time zone 'Asia/Seoul')::date)` : ''}
           and n.embedding is not null
           and ${NOT_FOLDED_SQL('n')}

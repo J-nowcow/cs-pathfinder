@@ -1,3 +1,4 @@
+import { publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb } from '@/lib/db/client'
 import { NORMALIZER_VERSION } from '@/lib/llm/gate'
 import { relatedForDisplay, type RelatedNode } from '@/lib/expand/nodes'
@@ -99,7 +100,7 @@ export async function loadNode(
 
   const db = await getDb()
 
-  const visibility = opts.publicRead ? `and not qnode.public_hidden
+  const visibility = opts.publicRead ? `and not ${publicNodeHiddenSql('qnode')}
     and not exists (select from tree where root_node_id = qnode.id
       and publish_date > (now() at time zone 'Asia/Seoul')::date)
     ${opts.onDemandOnly ? "and origin = 'on_demand'" : ''}` : ''

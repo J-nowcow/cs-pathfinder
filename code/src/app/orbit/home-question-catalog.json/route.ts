@@ -4,7 +4,9 @@ import { publicCatalog } from '@/lib/public-content/read'
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const { entries } = await publicCatalog(true)
+  // Keep bundled lessons and definitions searchable during a source outage.
+  // The current CS catalog is served only after a successful source or snapshot read.
+  const entries = await publicCatalog(true).then((catalog) => catalog.entries, () => [])
   return Response.json(liveHomeCatalog(entries), {
     headers: { 'cache-control': 'private, no-store' },
   })

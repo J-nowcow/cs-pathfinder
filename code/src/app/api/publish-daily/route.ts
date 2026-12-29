@@ -84,10 +84,7 @@ export async function POST(request: Request): Promise<Response> {
       await refreshPublicContent()
     }
     return respond(outcome)
-  } catch (e) {
-    return json(
-      { error: 'internal_error', detail: e instanceof Error ? e.message : String(e) },
-      500,
-    )
+  } catch {
+    return json({ error: 'internal_error' }, 500)
   }
 }
