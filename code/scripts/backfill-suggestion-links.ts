@@ -3,6 +3,7 @@ import { loadEnvLocal } from '../src/lib/load-env'
 loadEnvLocal()
 
 import { getDb } from '../src/lib/db/client'
+import { linkSuggestion } from '../src/lib/expand/nodes'
 
 /**
  * 이미 판 꼬리질문을 결과 노드와 잇는다.
@@ -48,7 +49,7 @@ async function main() {
       and e.raw_input = s.text
       and e.resulting_qnode_id is not null
      join qnode r on r.id = e.resulting_qnode_id
-     where s.target_node_id is null
+     where s.target_node_id is null and (to_jsonb(s)->>'withdrawn_target') is distinct from 'true'
      order by s.id, e.created_at asc`,
   )
 
@@ -73,13 +74,7 @@ async function main() {
   // is null 조건을 다시 건다. 조회와 갱신 사이에 누군가 팠을 수 있다
   let linked = 0
   for (const r of rows) {
-    const done = await db.query<{ id: string }>(
-      `update qnode_suggestion set target_node_id = $2
-       where id = $1 and target_node_id is null
-       returning id`,
-      [r.suggestion_id, r.target_id],
-    )
-    if (done.length > 0) linked += 1
+    if (await linkSuggestion(r.suggestion_id, r.target_id)) linked += 1
   }
 
   console.log(`${linked}개 이었다.`)

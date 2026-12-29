@@ -1,8 +1,6 @@
 import { cronAuth } from '@/lib/api/cron-auth'
 import { ensureSeeded } from '@/lib/db/bootstrap'
 import { sweepEmbeddings } from '@/lib/embed/backfill'
-import { refreshPublicContent } from '@/lib/public-content/publish'
-import { publicContentEnabled } from '@/lib/public-content/store'
 import { hasApiKey } from '@/lib/llm/keys'
 
 /**
@@ -40,7 +38,6 @@ export async function POST(request: Request): Promise<Response> {
   try {
     await ensureSeeded()
     const result = await sweepEmbeddings()
-    if (publicContentEnabled() && result.filled > 0) await refreshPublicContent()
     /*
      * 실패가 있으면 2xx를 주지 않는다. 워크플로가 초록불이면 아무도 안 본다.
      * publish-daily가 같은 이유로 실패를 5xx로 옮긴다.

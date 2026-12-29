@@ -278,7 +278,7 @@ async function seedRelationsWithPolicy(
 
   try {
     // Only this write targets the optional table; DB setup and qnode lookup must fail normally.
-    await saveRelations(ready, db)
+    await saveRelations(ready, source)
   } catch (e: unknown) {
     /*
      * 관계 표가 없어도 부팅은 끝난다.

@@ -13,8 +13,11 @@ export async function refreshPublicContent() {
   await db.transaction(async (tx) => {
     await tx.query("set local lock_timeout = '5s'")
     await lock(tx)
-    const [control] = await tx.query<{ guarded: boolean }>('select guarded from public_content_control')
-    if (!control) throw new Error('Public content guard is unavailable')
+    const [control] = await tx.query<{ guarded: boolean; derivedGuard: boolean }>(
+      `select guarded, to_regprocedure('public.guard_public_derived_write()') is not null as "derivedGuard"
+         from public_content_control`,
+    )
+    if (!control?.derivedGuard) throw new Error('Public content guard is unavailable')
     // Wait out earlier writes, including legacy writers during initial activation.
     await tx.query(`lock table qnode, tree, qnode_suggestion, tree_occurrence, qnode_equivalence,
       qedge, semantic_relation in share mode`)
@@ -48,24 +51,22 @@ export async function refreshPublicContent() {
 
 export async function changePublicContent<T>(
   change: (tx: Tx) => Promise<T>,
-  options: { refresh?: boolean } = {},
+  options: { refresh?: boolean; affectsProjection?: (tx: Tx) => Promise<boolean> } = {},
 ): Promise<T> {
   const db = await getDb()
   if (!publicContentEnabled()) return db.transaction(change)
   let fenced = false
   const result = await db.transaction(async (tx) => {
     await lock(tx)
+    if (options.affectsProjection && !await options.affectsProjection(tx)) return change(tx)
     await fencePublicContent()
     fenced = true
     await tx.query("select set_config('starskein.public_content_writer', 'on', true)")
     return change(tx)
-  }).catch(async (error: unknown) => {
-    if (fenced) {
-      await refreshPublicContent().catch(() => console.error('[public content] rollback refresh failed'))
-    }
-    throw error
   })
-  if (options.refresh !== false) {
+  // A failed transaction leaves readers on SQL. Only a successful write or an
+  // explicit refresh may publish, especially during the initial activation.
+  if (fenced && options.refresh !== false) {
     try {
       await refreshPublicContent()
     } catch {

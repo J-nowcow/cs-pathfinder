@@ -1,4 +1,4 @@
-import { publicNodeEmbargoSql } from '@/lib/db/public-visibility'
+import { publicNodeEmbargoSql, publicSuggestionVisibleSql } from '@/lib/db/public-visibility'
 import { BACKEND_INTERVIEW_30 } from '../../../data/learning-tracks'
 import { loadCatalog, type Catalog } from '@/lib/db/catalog'
 import type { Tx } from '@/lib/db/client'
@@ -32,10 +32,7 @@ export async function projectPublicContent(tx: Tx, today: string): Promise<Publi
             case when target_node_id = any($1::uuid[]) then target_node_id end as "targetNodeId"
        from qnode_suggestion s
       where qnode_id = any($1::uuid[])
-        and not exists (
-          select from qnode target where target.id = s.target_node_id
-            and (target.public_hidden or ${publicNodeEmbargoSql('target.id', '$2::date')})
-        )
+        and ${publicSuggestionVisibleSql('s', '$2::date')}
       order by position`,
     [publicIds, today],
   )

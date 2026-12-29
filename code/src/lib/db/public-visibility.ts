@@ -23,3 +23,11 @@ export function publicDailyTreeSql(tree: string, date: string) {
          or ${publicNodeHiddenSql('child')} or ${publicNodeEmbargoSql('child.id', date)})
   )`
 }
+
+export function publicSuggestionVisibleSql(alias: string, date: string) {
+  return `(to_jsonb(${alias})->>'withdrawn_target') is distinct from 'true'
+    and not exists (
+      select from qnode target where target.id = ${alias}.target_node_id
+        and (${publicNodeHiddenSql('target')} or ${publicNodeEmbargoSql('target.id', date)})
+    )`
+}

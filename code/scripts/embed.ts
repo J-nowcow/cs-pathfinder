@@ -1,4 +1,5 @@
-import { postgresPoolConfig } from '../src/lib/db/postgres-config'
+import { getPool } from '../src/lib/db/client'
+import { writeEmbeddings } from '../src/lib/embed/backfill'
 import { loadEnvLocal } from '../src/lib/load-env'
 import { EMBED_MODEL, EMBED_DIM } from '../src/lib/embed/model'
 import { embedQuestions } from '../src/lib/embed/gemini'
@@ -34,8 +35,8 @@ async function main() {
   const all = process.argv.includes('--all')
   const probe = process.argv.includes('--probe')
 
-  const { Pool } = await import('pg')
-  const pool = new Pool(postgresPoolConfig(url))
+  const pool = await getPool()
+  if (!pool) throw new Error('PostgreSQL is required')
 
   const where = all || probe ? '' : 'and embedding is null'
   const r = await pool.query<Row>(
@@ -98,12 +99,7 @@ async function main() {
     for (const [j, node] of chunk.entries()) vectors.set(node.id, vecs[j])
 
     if (!probe) {
-      for (const [j, node] of chunk.entries()) {
-        await pool.query(`update qnode set embedding = $2::real[] where id = $1`, [
-          node.id,
-          vecs[j],
-        ])
-      }
+      await writeEmbeddings(chunk.map(({ id }, index) => ({ id, vector: vecs[index] })), all)
     }
 
     done += chunk.length

@@ -47,5 +47,22 @@ describe('public content projection', () => {
     expect(second.nodes.map((row) => row.id)).toEqual(expect.arrayContaining([embargoed, futureChild]))
     expect(second.daily[0].rootNodeId).toBe(embargoed)
     expect(JSON.stringify(second)).not.toMatch(/HIDDEN_CANARY|PERSONAL_CANARY|SHARED_TREE_CANARY|WITHDRAWN_CANARY/)
+
+    await db.query('update public_content_control set guarded = true')
+    try {
+      await expect(db.query('update qnode set embedding = null where id = $1', [visible]))
+        .rejects.toThrow(/publication workflow/)
+      await db.transaction(async (tx) => {
+        await tx.query("select set_config('starskein.public_content_writer', 'on', true)")
+        await tx.query('update qnode set embedding = null where id = $1', [visible])
+        await tx.query('delete from qnode where id = $1', [hidden])
+      })
+      const updated = await projectPublicContent(db, '2026-12-29')
+      const publicRoot = updated.nodes.find((row) => row.id === root)!
+      expect(publicRoot.related).toEqual([])
+      expect(publicRoot.suggestions.map((row) => row.text)).toEqual(['Follow-up'])
+    } finally {
+      await db.query('update public_content_control set guarded = false')
+    }
   })
 })

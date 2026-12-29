@@ -1,4 +1,4 @@
-import { publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
+import { publicNodeEmbargoSql, publicNodeHiddenSql, publicSuggestionVisibleSql } from '@/lib/db/public-visibility'
 import { getDb } from '@/lib/db/client'
 import { NORMALIZER_VERSION } from '@/lib/llm/gate'
 import { relatedForDisplay, type RelatedNode } from '@/lib/expand/nodes'
@@ -122,10 +122,7 @@ export async function loadNode(
   const suggestions = await db.query<SuggestionRow>(
     `select id, text, target_node_id from qnode_suggestion s
      where qnode_id = $1
-      ${opts.publicRead ? `and not exists (
-        select from qnode target where target.id = s.target_node_id
-          and (${publicNodeHiddenSql('target')} or ${publicNodeEmbargoSql('target.id', "(now() at time zone 'Asia/Seoul')::date")})
-      )` : ''}
+      ${opts.publicRead ? `and ${publicSuggestionVisibleSql('s', "(now() at time zone 'Asia/Seoul')::date")}` : ''}
      order by position asc`,
     [n.id],
   )

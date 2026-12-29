@@ -1,4 +1,5 @@
-import { getDb } from '@/lib/db/client'
+import { getDb, type Tx } from '@/lib/db/client'
+import { publicContentEnabled } from '@/lib/public-content/store'
 import { embedQuestions } from '@/lib/embed/gemini'
 
 /**
@@ -16,6 +17,28 @@ import { embedQuestions } from '@/lib/embed/gemini'
  */
 
 export type EmbedFn = (texts: string[]) => Promise<number[][]>
+
+export async function writeEmbeddings(rows: { id: string; vector: number[] }[], overwrite = false) {
+  if (!rows.length) return 0
+  const ids = rows.map(({ id }) => id)
+  const write = async (tx: Tx) => (await tx.query(
+    `update qnode q
+        set embedding = u.emb::real[]
+       from unnest($1::uuid[], $2::text[]) as u(id, emb)
+      where q.id = u.id and ($3::boolean or q.embedding is null)
+      returning q.id`,
+    [ids, rows.map(({ vector }) => `{${vector.join(',')}}`), overwrite],
+  )).length
+  if (!publicContentEnabled()) return write(await getDb())
+  const { changePublicContent } = await import('@/lib/public-content/publish')
+  return changePublicContent(write, {
+    affectsProjection: async (tx) => (await tx.query(
+      `select 1 from qnode where id = any($1::uuid[]) and origin = 'batch'
+        and ($2::boolean or embedding is null) limit 1`,
+      [ids, overwrite],
+    )).length > 0,
+  })
+}
 
 /**
  * 노드 하나를 채운다. **절대 던지지 않는다.**
@@ -35,10 +58,7 @@ export async function backfillEmbedding(nodeId: string, embed: EmbedFn = embedQu
 
     const [vec] = await embed([rows[0].q])
     /* 그 사이 스윕이 채웠으면 덮지 않는다 */
-    await db.query(`update qnode set embedding = $2::real[] where id = $1 and embedding is null`, [
-      nodeId,
-      vec,
-    ])
+    await writeEmbeddings([{ id: nodeId, vector: vec }])
   } catch (e) {
     console.warn('[embed] 백필 실패. 다음 스윕이 줍는다 —', String(e).slice(0, 200))
   }
@@ -86,16 +106,7 @@ export async function sweepEmbeddings(limit = 200, embed: EmbedFn = embedQuestio
        * 최대 200회 순차 왕복이라 함수 예산을 쓰기 지연이 갉아먹는다.
        * 벡터는 Postgres 배열 리터럴 문자열로 실어 `::real[]`로 되살린다.
        */
-      const ids = chunk.map((c) => c.id)
-      const lits = vecs.map((v) => `{${v.join(',')}}`)
-      await db.query(
-        `update qnode q
-            set embedding = u.emb::real[]
-           from unnest($1::uuid[], $2::text[]) as u(id, emb)
-          where q.id = u.id and q.embedding is null`,
-        [ids, lits],
-      )
-      filled += chunk.length
+      filled += await writeEmbeddings(chunk.map(({ id }, index) => ({ id, vector: vecs[index] })))
     } catch (e) {
       /* 한 덩이가 죽어도 다음 덩이는 시도한다. 남은 것은 내일 스윕 몫이다 */
       failed += chunk.length
