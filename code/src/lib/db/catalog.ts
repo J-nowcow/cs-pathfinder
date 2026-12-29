@@ -68,8 +68,8 @@ export async function loadCatalog(
       where n.status = 'ready'
         and n.origin = 'batch' and not ${publicNodeHiddenSql('n')}
         and (t.publish_date is null or t.publish_date <= $1::date)
-        ${opts.canonicalOnly ? `and not ${publicNodeEmbargoSql('n.id', '$1::date')}
-        and not exists (
+        and not ${publicNodeEmbargoSql('n.id', '$1::date')}
+        ${opts.canonicalOnly ? `and not exists (
           select 1 from qnode_equivalence e
           join qnode c on c.id = e.canonical_id
            where e.active

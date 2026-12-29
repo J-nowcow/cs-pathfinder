@@ -1,4 +1,4 @@
-import { publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
+import { publicDailyTreeSql, publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb, type Tx } from '@/lib/db/client'
 import { newSlug } from '@/lib/tree/slug'
 import { normalizeTitle, deriveSummary } from '@/lib/tree/title'
@@ -311,12 +311,8 @@ export async function listTrees(opts: {
   const where = ["t.kind = 'daily'", 't.publish_date <= $1::date',
     `n.status = 'ready' and not ${publicNodeHiddenSql('n')}`]
   if (opts.publicationOnly) {
-    where.push("t.author_id is null and n.origin = 'batch'",
-      `not exists (
-        select from tree_occurrence o join qnode child on child.id = o.qnode_id
-         where o.tree_id = t.id and (${publicNodeHiddenSql('child')} or child.status <> 'ready' or child.origin <> 'batch'
-           or ${publicNodeEmbargoSql('child.id', '$1::date')})
-      )`)
+    where.push("n.origin = 'batch'",
+      `not ${publicNodeEmbargoSql('n.id', '$1::date')}`, publicDailyTreeSql('t', '$1::date'))
   }
 
   if (opts.category) {

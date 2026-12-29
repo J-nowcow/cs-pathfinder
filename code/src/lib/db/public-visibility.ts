@@ -14,3 +14,12 @@ export function publicNodeEmbargoSql(nodeId: string, date: string) {
       ))
   )`
 }
+
+export function publicDailyTreeSql(tree: string, date: string) {
+  return `${tree}.author_id is null and not exists (
+    select from tree_occurrence o join qnode child on child.id = o.qnode_id
+     where o.tree_id = ${tree}.id
+       and (child.origin <> 'batch' or child.status <> 'ready'
+         or ${publicNodeHiddenSql('child')} or ${publicNodeEmbargoSql('child.id', date)})
+  )`
+}

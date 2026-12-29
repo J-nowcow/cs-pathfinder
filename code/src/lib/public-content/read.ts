@@ -146,7 +146,7 @@ export async function publicBoard(opts: Parameters<typeof listTrees>[0]) {
   const snapshot = await getPublicContent()
   if (!snapshot) {
     await ensureSeeded()
-    return listTrees({ ...opts, publicationOnly: publicContentEnabled() })
+    return listTrees({ ...opts, publicationOnly: true })
   }
 
   const cursor = decodeCursor(opts.cursor)

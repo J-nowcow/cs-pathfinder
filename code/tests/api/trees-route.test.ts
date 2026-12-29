@@ -17,7 +17,7 @@ async function seed(question: string, category: string, publishDate?: string) {
     body: '해설',
     primaryCategory: category,
     status: 'ready',
-    origin: 'on_demand',
+    origin: publishDate ? 'batch' : 'on_demand',
   })
   if (publishDate) {
     const db = await getDb()
