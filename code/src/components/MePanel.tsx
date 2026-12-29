@@ -66,7 +66,7 @@ function DueReviewList({ reviews, today }: { reviews: DueReview[]; today: string
   )
 }
 
-export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary }) {
+export function MePanel({ all, track }: { all?: Candidate[]; track?: TrackSummary }) {
   const [view, setView] = useState<View | null>(null)
   const hasLoaded = view !== null
   const answerRecords = useRef<HTMLElement>(null)
@@ -85,7 +85,7 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
       try { answerPractice = readAnswerPractice() }
       catch { answerRecordsUnavailable = true }
       const today = todayKst()
-      const candidatesById = new Map(all.map((candidate) => [candidate.id, candidate]))
+      const candidatesById = new Map(all?.map((candidate) => [candidate.id, candidate]))
       const answerIds = new Set([...Object.keys(answerPractice.drafts), ...Object.keys(answerPractice.reviews)])
       const drafts = [...answerIds].flatMap((nodeId) => {
         const candidate = candidatesById.get(nodeId)
@@ -135,7 +135,7 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
         answered: Object.keys(answerPractice.drafts).length,
         needsReview: drafts.filter((draft) => draft.reviewStatus === 'needs-review').length,
         streak: streakLength(streak, today),
-        next: suggestNext(all, readIds, readCategories, 5),
+        next: all ? suggestNext(all, readIds, readCategories, 5) : [],
         drafts,
         dueReviews,
         trackReviewed: track?.questionIds.filter((id) => answerPractice.reviews[id]).length ?? 0,
@@ -217,7 +217,7 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
               className="shrink-0 select-none"
             />
             <p className="text-[15px] leading-[1.7] text-muted">
-              아직 열어 본 질문이 없습니다. 질문을 열어 본 날이 여기 잔디에 남습니다.{' '}
+              이 브라우저에서 열어 본 질문이 아직 없어요. 질문을 열어 본 날이 잔디에 남아요.{' '}
               <Link href="/cs" className="rounded-sm font-medium text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 오늘의 질문 보기
               </Link>
@@ -283,6 +283,7 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
             </span>
           )}
         </div>
+        {!all && <p role="status" className="mb-3 text-sm text-muted">질문 목록을 불러오지 못해 답변 링크와 복습 일정을 표시할 수 없어요.</p>}
         {view.answerRecordsUnavailable && <p role="status" className="mb-3 text-sm text-muted">CS 답변 기록을 읽지 못했어요. 브라우저 저장 설정을 확인해 주세요.</p>}
         {answerRows.length ? <>
           <p className="mb-3 text-sm text-muted">다시 볼 답부터 보여 줘요. 질문을 열면 저장한 초안을 이어 쓸 수 있어요.</p>
@@ -293,7 +294,7 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
               <ul className="mt-2 flex list-none flex-col gap-2 p-0">{answerRows.slice(5)}</ul>
             </details>
           )}
-        </> : !view.answerRecordsUnavailable && <p className="text-sm text-muted">이 브라우저에 저장한 CS 답안이나 복습 일정이 없어요.</p>}
+        </> : all && !view.answerRecordsUnavailable && <p className="text-sm text-muted">이 브라우저에 저장한 CS 답안이나 복습 일정이 없어요.</p>}
       </section>
 
       <section>
@@ -318,7 +319,9 @@ export function MePanel({ all, track }: { all: Candidate[]; track?: TrackSummary
         <p className="mb-3 text-sm text-muted">
           아직 읽지 않은 질문 가운데 고릅니다. 자주 열어 본 분야를 앞세우되 안 가 본 분야도 하나 섞습니다.
         </p>
-        {view.next.length === 0 ? (
+        {!all ? (
+          <p role="status" className="text-muted">추천 질문을 불러오지 못했어요.</p>
+        ) : view.next.length === 0 ? (
           <p className="text-muted">권할 것이 없습니다. 있는 질문을 모두 읽으셨습니다.</p>
         ) : (
           <ul className="flex list-none flex-col gap-2 p-0">

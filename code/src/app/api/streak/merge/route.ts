@@ -26,7 +26,8 @@ function json(payload: unknown, status: number): Response {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const userId = await readUserId(request.headers)
+  const userId = await readUserId(request.headers).catch(() => undefined)
+  if (userId === undefined) return json({ error: 'session_unavailable' }, 503)
   if (!userId) return json({ error: 'unauthorized' }, 401)
 
   let raw: unknown

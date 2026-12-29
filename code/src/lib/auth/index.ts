@@ -59,6 +59,7 @@ export interface Auth {
   api: {
     getSession: (ctx: {
       headers: Headers
+      query?: { disableRefresh: boolean }
     }) => Promise<{ session: { userId: string }; user: { id: string; email: string } } | null>
   }
 }

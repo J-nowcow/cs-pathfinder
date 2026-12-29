@@ -71,7 +71,9 @@ describe('submission admission and recovery order', () => {
         expect((await route.run(request('{invalid'))).status).toBe(401)
         expect(control.events).toEqual(['session'])
         control.events = []; control.authFailure = new Error('Synthetic auth outage')
-        await expect(route.run(request('{}'))).rejects.toThrow('Synthetic auth outage')
+        const unavailable = await route.run(request('{}'))
+        expect(unavailable.status).toBe(503)
+        await expect(unavailable.json()).resolves.toEqual({ error: 'session_unavailable' })
         expect(control.events).toEqual(['session'])
       })
     }

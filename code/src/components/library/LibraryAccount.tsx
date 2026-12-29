@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { authClient } from '@/lib/auth/client'
+import { authClient, SESSION_UNAVAILABLE_MESSAGE } from '@/lib/auth/client'
 import {
   LibraryAccountClient,
   LibraryAccountError,
@@ -77,9 +77,9 @@ export function LibraryAccountProvider({
   )
 }
 function EnabledLibraryAccount({ children }: { children: React.ReactNode }) {
-  const { data, isPending } = authClient.useSession()
+  const { data, isPending, error: sessionError } = authClient.useSession()
   const user =
-    !isPending && data ? { id: data.user.id, email: data.user.email } : null
+    !isPending && !sessionError && data ? { id: data.user.id, email: data.user.email } : null
   const ownerRef = useRef<string | null>(null)
   ownerRef.current = user?.id ?? null
   const [active, setActive] = useState<LibraryAccountClient | null>(null)
@@ -115,7 +115,7 @@ function EnabledLibraryAccount({ children }: { children: React.ReactNode }) {
     [],
   )
   useEffect(() => {
-    if (isPending) return
+    if (isPending || sessionError) return
     let cancelled = false,
       restoring: LibraryAccountClient | null = null
     if (active && active.owner !== ownerRef.current) {
@@ -151,7 +151,7 @@ function EnabledLibraryAccount({ children }: { children: React.ReactNode }) {
       cancelled = true
       restoring?.dispose()
     }
-  }, [user?.id, isPending])
+  }, [user?.id, isPending, sessionError])
   useEffect(() => () => active?.dispose(), [active])
   useEffect(() => {
     const refresh = () => tick((n) => n + 1)
@@ -168,7 +168,7 @@ function EnabledLibraryAccount({ children }: { children: React.ReactNode }) {
     }
   }, [])
   const scope = useMemo(() => {
-    const ready = !isPending && resolvedOwner === (user?.id ?? null)
+    const ready = !isPending && !sessionError && resolvedOwner === (user?.id ?? null)
     const id = !ready ? 'loading' : client ? 'account:' + client.owner : 'guest'
     if (!drafts.current.has(id)) drafts.current.set(id, new Map())
     return {
@@ -178,12 +178,12 @@ function EnabledLibraryAccount({ children }: { children: React.ReactNode }) {
       pending: drafts.current.get(id)!,
       storage: client?.scopedStorage(),
     }
-  }, [client, generation, resolvedOwner, isPending, user?.id])
+  }, [client, generation, resolvedOwner, isPending, sessionError, user?.id])
   const act = async (
     action: Parameters<AccountView['act']>[0],
     id?: string,
   ) => {
-    if (busy) return
+    if (busy || sessionError) return
     if (action === 'guest') {
       try {
         sessionStorage.removeItem(ACTIVE_KEY)
@@ -248,7 +248,7 @@ function EnabledLibraryAccount({ children }: { children: React.ReactNode }) {
         client,
         user,
         busy,
-        message,
+        message: sessionError ? SESSION_UNAVAILABLE_MESSAGE : message,
         available: true,
         act: (action, id) => {
           void act(action, id)

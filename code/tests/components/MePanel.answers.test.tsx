@@ -14,6 +14,21 @@ beforeEach(() => window.localStorage.clear())
 afterEach(cleanup)
 
 describe('학습 기록의 답변 초안', () => {
+  it('preserves browser records when the question list is unavailable', async () => {
+    const draft = updateAnswerDraft(emptyAnswerPractice(), 'q1', 'fixture', '2026-08-13')
+    const stored = serializeAnswerPractice(draft)
+    localStorage.setItem(ANSWER_PRACTICE_STORAGE_KEY, stored)
+
+    render(<MePanel />)
+
+    expect(await screen.findByText('답변 기록')).toBeTruthy()
+    expect(screen.getByText(/복습 일정을 표시할 수 없어요/)).toBeTruthy()
+    expect(screen.queryByText(/저장한 CS 답안이나 복습 일정이 없어요/)).toBeNull()
+    expect(screen.queryByText(/있는 질문을 모두 읽으셨습니다/)).toBeNull()
+    expect(screen.getByText('1개')).toBeTruthy()
+    expect(localStorage.getItem(ANSWER_PRACTICE_STORAGE_KEY)).toBe(stored)
+  })
+
   it('저장한 초안을 질문 링크로 다시 이어준다', async () => {
     const draft = updateAnswerDraft(emptyAnswerPractice(), 'q1', '내 답', '2026-08-13')
     localStorage.setItem(ANSWER_PRACTICE_STORAGE_KEY, serializeAnswerPractice(markAnswerReview(draft, 'q1', 'needs-review', '2026-08-13')))

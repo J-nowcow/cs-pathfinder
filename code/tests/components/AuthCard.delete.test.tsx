@@ -20,10 +20,12 @@ const { signOut, sessionState } = vi.hoisted(() => ({
   sessionState: {
     data: { user: { email: 'me@example.com' } } as null | { user: { email: string } },
     isPending: false,
+    error: null as Error | null,
   },
 }))
 
-vi.mock('@/lib/auth/client', () => ({
+vi.mock('@/lib/auth/client', async (original) => ({
+  ...await original<typeof import('@/lib/auth/client')>(),
   authClient: {
     useSession: () => sessionState,
     signOut,
@@ -37,6 +39,7 @@ afterEach(() => {
   signOut.mockClear()
   sessionState.data = { user: { email: 'me@example.com' } }
   sessionState.isPending = false
+  sessionState.error = null
 })
 
 /** 응답 코드만 다르게 주는 fetch */
@@ -51,6 +54,15 @@ const openConfirm = async () => {
 }
 
 describe('AuthCard · 로그인 상태 확인', () => {
+  it('blocks account operations when a cached session cannot be verified', () => {
+    sessionState.error = new Error('session unavailable')
+    render(<AuthCard />)
+
+    expect(screen.getByRole('status').textContent).toMatch(/로그인 상태를 확인할 수 없어요/)
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(signOut).not.toHaveBeenCalled()
+  })
+
   it('확인이 끝날 때까지 로더와 상태 문구를 보여준다', () => {
     sessionState.isPending = true
     const { container } = render(<AuthCard />)

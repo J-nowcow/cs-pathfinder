@@ -110,11 +110,12 @@ describe('private sync failure and retry boundaries', () => {
         `${route.operation}:bob`,
       ])
     })
-    it(`${route.name}: authentication errors propagate before corpus or personal-data access`, async () => {
+    it(`${route.name}: unavailable sessions stop before corpus or personal-data access`, async () => {
       control.authFailure = new Error('Synthetic authentication outage')
-      await expect(route.run(request())).rejects.toThrow(
-        'Synthetic authentication outage',
-      )
+      const unavailable = await route.run(request())
+      expect(unavailable.status).toBe(503)
+      expect(unavailable.headers.get('cache-control')).toBe('private, no-store')
+      await expect(unavailable.json()).resolves.toEqual({ error: 'session_unavailable' })
       expect(control.events).toEqual(['session'])
     })
   }
