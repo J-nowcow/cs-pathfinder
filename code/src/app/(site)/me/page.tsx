@@ -68,8 +68,7 @@ export default async function MePage() {
 
       <p className="mt-10 text-sm text-muted">
         {rows && <>지금까지 올라온 질문은 {rows.length}개입니다.{' '}</>}
-        <Link href="/questions">질문 목록</Link>에서 직접 골라도 됩니다. 무엇을 저장하는지는{' '}
-        <Link href="/privacy">개인정보처리방침</Link>에 적어 두었습니다.
+        <Link href="/questions">질문 목록</Link>에서 직접 골라도 됩니다.
       </p>
     </main>
   )

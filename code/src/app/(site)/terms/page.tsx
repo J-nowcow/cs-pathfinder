@@ -5,8 +5,7 @@ import type { Metadata } from 'next'
  *
  * **틀린 약관은 없는 것보다 나쁘다.** 그래서 지킬 수 있는 것만 적는다 —
  * 개인이 운영하는 무료 서비스가 기업 약관을 흉내 내면, 안 지키는 조항이
- * 생기고 그 순간 문서 전체가 못 믿을 것이 된다. `/privacy`의 원칙
- * ("코드에서 확인한 것만")과 같은 결이다.
+ * 생기고 그 순간 문서 전체를 못 믿게 된다.
  *
  * 준거법·분쟁 조항을 안 넣는 이유도 같다. 넣는 순간 그 절차를 실제로
  * 감당할 수 있어야 하는데, 그럴 몸집이 아니다. 문의 창구가 실제 절차다.
@@ -110,11 +109,7 @@ export default function TermsPage() {
           <a className="rounded-sm underline decoration-dotted underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href={`mailto:${CONTACT}`}>
             {CONTACT}
           </a>{' '}
-          또는 GitHub 이슈로 보내 주세요. 개인정보를 어떻게 다루는지는{' '}
-          <a className="rounded-sm underline decoration-dotted underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href="/privacy">
-            개인정보처리방침
-          </a>
-          에 따로 있습니다.
+          또는 GitHub 이슈로 보내 주세요.
         </p>
       </Section>
     </main>

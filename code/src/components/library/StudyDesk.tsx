@@ -55,7 +55,6 @@ export function StudyDesk({
           <div className="study-content desk-content">{children}</div>
           <footer className="desk-footer">
             <div className="flex gap-5">
-              <Link href="/privacy">개인정보처리방침</Link>
               <Link href="/terms">이용약관</Link>
             </div>
           </footer>

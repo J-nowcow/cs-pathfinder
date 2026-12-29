@@ -20,7 +20,6 @@
  *
  * 무료 티어 입력이 무료고, 이미 해설 생성에 쓰는
  * `GOOGLE_GENERATIVE_AI_API_KEY`를 같이 쓴다 — 위탁 처리자가 안 늘어난다.
- * (`/privacy` 4번 항목의 목적 문구에 임베딩을 함께 적었다.)
  */
 export const EMBED_MODEL = 'gemini-embedding-001'
 

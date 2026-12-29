@@ -75,7 +75,6 @@ export default function HomePage() {
         <div>
           <strong>{SITE_DISPLAY_NAME}</strong>
           <nav aria-label="하단 메뉴">
-            <a href="/privacy">개인정보처리방침</a>
             <a href="/terms">이용약관</a>
             <a href="/rss.xml">오늘의 질문 구독</a>
             <a href="https://github.com/J-nowcow/cs-pathfinder/issues">도움말·문의</a>

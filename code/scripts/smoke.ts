@@ -69,7 +69,7 @@ async function req(path: string, init?: RequestInit): Promise<Response> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
   try {
-    return await fetch(`${BASE}${path}`, { ...init, signal: ctrl.signal, redirect: 'manual' })
+    return await fetch(`${BASE}${path}`, { redirect: 'manual', ...init, signal: ctrl.signal })
   } catch (e) {
     /* 네트워크 예외도 검사 실패다. 던져서 위에서 FAIL로 받게 한다 */
     const why = e instanceof Error ? e.message : String(e)
@@ -110,7 +110,7 @@ async function asJson(res: Response): Promise<Record<string, unknown>> {
 }
 
 /* 공개 화면. 무인증 200이 계약이다 */
-const PUBLIC_PAGES = ['/', '/questions', '/map', '/me', '/glossary', '/terms', '/privacy']
+const PUBLIC_PAGES = ['/', '/questions', '/map', '/me', '/glossary', '/terms']
 
 async function main(): Promise<void> {
   console.log(`\n=== 프로덕션 스모크 — ${BASE} ===\n`)
@@ -121,6 +121,14 @@ async function main(): Promise<void> {
       const res = await req(path)
       expectStatus(res, 200)
       return '200'
+    })
+  }
+
+  for (const path of ['/privacy', '/privacy?source=smoke', '/privacy/?source=smoke']) {
+    await check(`GET ${path}`, async () => {
+      const res = await req(path, { redirect: 'follow' })
+      expectStatus(res, 404)
+      return '404'
     })
   }
 

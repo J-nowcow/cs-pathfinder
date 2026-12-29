@@ -72,11 +72,6 @@ export function SiteFooter() {
                   RSS 구독
                 </a>
               </li>
-              {/*
-                개인정보처리방침은 찾을 수 있어야 뜻이 있다. 만들어 두고 아무
-                데서도 안 걸어 두면 없는 것과 같다. 바닥글이 모든 화면에 붙으므로
-                여기가 그 자리다.
-              */}
               <li>
                 <Link href="/glossary" className={FOOTER_LINK}>
                   용어 사전
@@ -85,11 +80,6 @@ export function SiteFooter() {
               <li>
                 <Link href="/terms" className={FOOTER_LINK}>
                   이용약관
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className={FOOTER_LINK}>
-                  개인정보처리방침
                 </Link>
               </li>
             </ul>

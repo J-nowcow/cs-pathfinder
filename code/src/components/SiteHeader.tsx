@@ -39,7 +39,7 @@ export function SiteHeader() {
   if (path === '/study-poc') return null
   const section = currentSection(path, hash)
   const desktopSection = path === '/' || !section ? undefined : section === 'records' ? 'practice' : 'explore'
-  const csTools = /^\/(cs|questions|glossary|concept|q|t|me|privacy|terms)(\/|$)/.test(path)
+  const csTools = /^\/(cs|questions|glossary|concept|q|t|me|terms)(\/|$)/.test(path)
 
   function skip(event: MouseEvent<HTMLAnchorElement>) {
     const main = document.querySelector<HTMLElement>('main')
