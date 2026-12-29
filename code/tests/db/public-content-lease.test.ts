@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createHmac } from 'node:crypto'
 import { PUBLIC_FORMAT, type PublicContent } from '@/lib/public-content/model'
 import {
-  mayHaveDirectLink, publicBoardViews, publicTreeViews, readPublicContent, recordPublicTreeView,
+  confirmPublicTreeView, mayHaveDirectLink, publicBoardViews, publicTreeViews, readPublicContent, recordPublicTreeView,
 } from '@/lib/public-content/store'
 
 const snapshot = { format: PUBLIC_FORMAT, builtFor: '2026-12-29' }
@@ -187,6 +187,43 @@ describe('public snapshot authority', () => {
         ...snapshot, directLinks: { signature: 'invalid', digests: [] },
       }))))
     expect(await mayHaveDirectLink('share', 'candidate', (await readPublicContent())!)).toBe(true)
+  })
+
+  it('acknowledges each confirmed view from the atomic result for its admitted cohort', async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(42))
+      .mockRejectedValueOnce(new Error('lost acknowledgement'))
+    vi.stubGlobal('fetch', fetcher)
+    const first = confirmPublicTreeView('same')
+    const second = confirmPublicTreeView('same')
+    await expect(Promise.all([first, second])).resolves.toEqual([41, 42])
+    await expect(confirmPublicTreeView('same')).rejects.toThrow('Public content store request failed')
+    const commands = fetcher.mock.calls.map(([, options]) => JSON.parse(String(options?.body)))
+    expect(commands.map(([verb]) => verb)).toEqual(['INCRBY', 'INCR'])
+    expect(commands[0][2]).toBe(2)
+  })
+
+  it('refreshes board counts with the authority only when the publication still matches', async () => {
+    vi.stubEnv('PUBLIC_CONTENT_CONFIRMED_VIEWS', '1')
+    const doc = { ...snapshot, daily: [{ id: 'a' }, { id: 'b' }] }
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(version))
+      .mockResolvedValueOnce(response(JSON.stringify(doc)))
+      .mockResolvedValueOnce(response(['1', '2']))
+      .mockResolvedValueOnce(response([version, '3', '4']))
+      .mockResolvedValueOnce(response(['ready:leased-v1:new', '5', '6']))
+      .mockResolvedValueOnce(response(JSON.stringify(doc)))
+      .mockResolvedValueOnce(response(['7', '8']))
+    vi.stubGlobal('fetch', fetcher)
+    const first = (await readPublicContent())!
+    await expect(publicBoardViews(['b', 'a'], first)).resolves.toEqual([2, 1])
+    vi.advanceTimersByTime(751)
+    expect(await readPublicContent()).toBe(first)
+    await expect(publicBoardViews(['a', 'b'], first)).resolves.toEqual([3, 4])
+    vi.advanceTimersByTime(751)
+    const next = (await readPublicContent())!
+    expect(next).not.toBe(first)
+    await expect(publicBoardViews(['a', 'b'], next)).resolves.toEqual([7, 8])
   })
 
   it('samples only the experimental counts and renews after the bounded interval', async () => {

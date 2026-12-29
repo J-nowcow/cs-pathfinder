@@ -32,7 +32,7 @@ import {
  * 링크 판정은 부모가 본문 순서대로 끝내서 토큰으로 넘긴다. 이 컴포넌트는
  * 렌더 중 공유 상태를 바꾸지 않는다.
  */
-function Tokens({ tokens }: { tokens: LinkedToken[] }) {
+function renderTokens(tokens: LinkedToken[]) {
   return (
     <>
       {tokens.map((t, j) => (
@@ -77,19 +77,13 @@ const CALLOUT_LABEL = { note: '핵심 정리', warn: '주의' } as const
  * 라벨을 `p`로 두는 것은 모양 때문이 아니라 순서 때문이다. 낭독기가 상자에
  * 들어서면 "핵심 정리"를 먼저 읽고 내용으로 넘어간다.
  */
-function Callout({
-  kind,
-  paragraphs,
-}: {
-  kind: 'note' | 'warn'
-  paragraphs: LinkedToken[][]
-}) {
+function renderCallout(key: number, kind: 'note' | 'warn', paragraphs: LinkedToken[][]) {
   return (
-    <div className={`callout callout-${kind}`}>
+    <div key={key} className={`callout callout-${kind}`}>
       <p className="cl-label">{CALLOUT_LABEL[kind]}</p>
       {paragraphs.map((tokens, j) => (
         <p key={j}>
-          <Tokens tokens={tokens} />
+          {renderTokens(tokens)}
         </p>
       ))}
     </div>
@@ -182,12 +176,12 @@ function renderProse(body: string) {
           case 'note':
           case 'warn':
             return (
-              <Callout key={i} kind={block.type} paragraphs={calloutTokens.get(i) ?? []} />
+              renderCallout(i, block.type, calloutTokens.get(i) ?? [])
             )
           case 'paragraph':
             return (
               <p key={i} className={i === leadIndex ? 'prose-lead' : undefined}>
-                <Tokens tokens={paragraphTokens.get(i) ?? []} />
+                {renderTokens(paragraphTokens.get(i) ?? [])}
               </p>
             )
         }

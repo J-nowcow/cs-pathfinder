@@ -19,6 +19,7 @@ async function readSnapshot() {
   try {
     const snapshot = await readPublicContent()
     const today = kstToday()
+    if (snapshot && snapshot.builtFor > today) return null
     if (snapshot?.nextPublication && snapshot.nextPublication <= today) {
       const claimed = await claimBoundaryRefresh(today)
       if (claimed) {
@@ -55,13 +56,20 @@ export async function publicNode(key: string, withRelated = false) {
   return loadNode(key, { withRelated, publicRead: true, onDemandOnly: Boolean(snapshot) })
 }
 
-export async function publicTree(slug: string) {
+export async function publicTree(slug: string, includeViews = true) {
   if (!isValidSlug(slug)) return null
-  const snapshot = await getPublicContent()
+  return treeForSnapshot(slug, await getPublicContent(), includeViews)
+}
+
+export async function currentPublicTree(slug: string) {
+  return treeForSnapshot(slug, await readSnapshot(), false)
+}
+
+async function treeForSnapshot(slug: string, snapshot: PublicContent | null, includeViews: boolean) {
   if (isDailySlug(slug)) {
     if (snapshot) {
       const projected = publicDailyIndex(snapshot).get(slug)
-      if (!projected) return null
+      if (!projected || !includeViews) return projected ?? null
       const extra = await publicTreeViews(projected.id, snapshot).catch(() => 0)
       return { ...projected, views: projected.views + extra }
     }
@@ -69,7 +77,7 @@ export async function publicTree(slug: string) {
   if (!isDailySlug(slug) && snapshot && !await mayHaveDirectLink('share', slug, snapshot).catch(() => true)) return null
   await ensureSeeded()
   const tree = await loadTreeBySlug(slug, undefined, undefined, true)
-  if (!tree || !publicContentEnabled() || tree.kind !== 'daily') return tree
+  if (!tree || !includeViews || !publicContentEnabled() || tree.kind !== 'daily') return tree
   const extra = await publicTreeViews(tree.id).catch(() => 0)
   return { ...tree, views: tree.views + extra }
 }

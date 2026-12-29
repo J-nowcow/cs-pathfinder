@@ -10,10 +10,64 @@ import { quotaKeyFromHeaders, anonDailyLimit } from '@/lib/quota/key'
 import { relatedForDisplay } from '@/lib/expand/nodes'
 import { publicContentEnabled } from '@/lib/public-content/store'
 import { getPublicContent } from '@/lib/public-content/read'
-import { publicNodeIndex } from '@/lib/public-content/derived'
+import { byPublication, publicNodeIndex } from '@/lib/public-content/derived'
 import { ReadingView, type ReadingNode } from '@/components/ReadingView'
 
 export const dynamic = 'force-dynamic'
+
+type RenderNode = NonNullable<Awaited<ReturnType<typeof loadPublicNodeForRender>>>
+
+function nodeMetadata({ id, question, body }: RenderNode) {
+  const excerptEnd = body.indexOf('\n\n')
+  const description = body.slice(0, excerptEnd === -1 ? 140 : Math.min(excerptEnd, 140))
+  return socialMeta({ path: '/q/' + id, title: question, description, type: 'article' })
+}
+
+function readingNode(node: RenderNode, related: ReadingNode['related']): ReadingNode {
+  return {
+    id: node.id,
+    number: node.number,
+    question: node.question,
+    body: node.body,
+    tags: node.tags,
+    level: node.level,
+    identityScope: node.identityScope,
+    category: node.primaryCategory,
+    suggestions: node.suggestions.map((s) => ({
+      id: s.id,
+      text: s.text,
+      resolved: s.targetNodeId !== null,
+    })),
+    related,
+  }
+}
+
+function articleJsonLd(node: RenderNode) {
+  return serializeJsonLd(questionArticleJsonLd({
+    question: node.question,
+    body: node.body,
+    url: `${siteUrl().origin}/q/${node.id}`,
+  }))
+}
+
+const byPublishedNode = byPublication(() => new Map<string, {
+  metadata: ReturnType<typeof nodeMetadata>
+  reading: ReadingNode
+  article: string
+}>())
+
+async function publishedRender(node: RenderNode) {
+  if (!publicContentEnabled() || node.body.length > 16_384) return undefined
+  const snapshot = await getPublicContent()
+  if (!snapshot || publicNodeIndex(snapshot).get(node.id) !== node) return undefined
+  const renders = byPublishedNode(snapshot)
+  let render = renders.get(node.id)
+  if (!render && renders.size < 128) {
+    render = { metadata: nodeMetadata(node), reading: readingNode(node, node.related ?? []), article: articleJsonLd(node) }
+    renders.set(node.id, render)
+  }
+  return render
+}
 
 /**
  * 읽기 뷰.
@@ -35,13 +89,7 @@ export async function generateMetadata({
   // 접미는 layout의 title template이 붙인다. 여기서 또 붙이면 두 번 나온다.
   if (!node) return { title: '없는 질문입니다' }
 
-  // 해설 첫 문단이 결론이라 미리보기 두 번째 줄로 알맞다
-  const lead = node.body.split('\n\n')[0]?.slice(0, 140) ?? ''
-
-  return {
-    // title은 socialMeta가 준다. 여기서 또 적으면 두 곳이 갈릴 자리가 생긴다
-    ...socialMeta({ path: '/q/' + node.id, title: node.question, description: lead, type: 'article' }),
-  }
+  return (await publishedRender(node))?.metadata ?? nodeMetadata(node)
 }
 
 export default async function ReadPage({ params }: { params: Promise<{ nodeId: string }> }) {
@@ -51,45 +99,24 @@ export default async function ReadPage({ params }: { params: Promise<{ nodeId: s
   if (nodeId !== node.id) permanentRedirect('/q/' + node.id)
 
   const enabled = publicContentEnabled()
-  const snapshot = enabled ? await getPublicContent() : null
-  const projectedInitialBody = snapshot !== null && publicNodeIndex(snapshot).get(node.id) === node
+  const prepared = await publishedRender(node)
   const quota = enabled ? null : {
     used: (await getQuota(quotaKeyFromHeaders(await headers()))).used,
     limit: anonDailyLimit(),
   }
-  const related = node.related ?? (enabled ? [] : await relatedForDisplay(node.id, undefined, {}))
-  const initial: ReadingNode = {
-    id: node.id,
-    number: node.number,
-    question: node.question,
-    body: node.body,
-    tags: node.tags,
-    level: node.level,
-    identityScope: node.identityScope,
-    category: node.primaryCategory,
-    suggestions: node.suggestions.map((s) => ({
-      id: s.id,
-      text: s.text,
-      resolved: s.targetNodeId !== null,
-    })),
-    related,
-  }
-
-  // The immutable node URL matches sitemap/llms; numeric reader URLs remain usable aliases.
-  const jsonLd = questionArticleJsonLd({
-    question: node.question,
-    body: node.body,
-    url: `${siteUrl().origin}/q/${node.id}`,
-  })
+  const initial = prepared?.reading ?? readingNode(
+    node, node.related ?? (enabled ? [] : await relatedForDisplay(node.id, undefined, {})),
+  )
+  const article = prepared?.article ?? articleJsonLd(node)
 
   return (
     <>
       <script
         type="application/ld+json"
         data-account-return-question={node.origin === 'batch' ? `/q/${node.id}` : undefined}
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: article }}
       />
-      <ReadingView initialNode={initial} initialQuota={quota} projectedInitialBody={projectedInitialBody} />
+      <ReadingView initialNode={initial} initialQuota={quota} projectedInitialBody={Boolean(prepared)} />
     </>
   )
 }

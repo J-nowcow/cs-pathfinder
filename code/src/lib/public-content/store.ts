@@ -25,6 +25,16 @@ async function decodeContent(stored: string) {
   return content
 }
 
+let parsedSettings: {
+  url: string
+  token: string
+  tokenHash: string
+  namespace: string
+  managed: boolean
+  endpoint: URL
+  prefix: string
+} | undefined
+
 function settings() {
   const managedUrl = process.env.PUBLIC_CONTENT_KV_REST_API_URL
   const managedToken = process.env.PUBLIC_CONTENT_KV_REST_API_TOKEN
@@ -33,6 +43,8 @@ function settings() {
   const url = managed ? managedUrl : process.env.PUBLIC_CONTENT_REDIS_URL
   const token = managed ? managedToken : process.env.PUBLIC_CONTENT_REDIS_TOKEN
   const namespace = production ? 'starskein-production-v1' : process.env.PUBLIC_CONTENT_NAMESPACE
+  if (parsedSettings && parsedSettings.url === url && parsedSettings.token === token
+      && parsedSettings.namespace === namespace && parsedSettings.managed === managed) return parsedSettings
   if (!url || !token || !namespace || !/^[a-zA-Z0-9_-]+$/.test(namespace)) {
     throw new Error('Incomplete public content store configuration')
   }
@@ -48,7 +60,9 @@ function settings() {
   if (!validProtocol || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
     throw new Error('Invalid public content store endpoint')
   }
-  return { endpoint, token, prefix: '{' + namespace + ':public}:' }
+  parsedSettings = { url, endpoint, token, tokenHash: createHash('sha256').update(token).digest('hex'),
+    namespace, managed, prefix: '{' + namespace + ':public}:' }
+  return parsedSettings
 }
 
 export function publicContentEnabled(): boolean {
@@ -125,8 +139,7 @@ const directIndexes = new WeakMap<PublicContent, {
   digests: Set<string> | null
 }>()
 
-function validatedDirectIndex(snapshot: PublicContent, version: string, token: string) {
-  const tokenHash = createHash('sha256').update(token).digest('hex')
+function validatedDirectIndex(snapshot: PublicContent, version: string, { token, tokenHash }: ReturnType<typeof settings>) {
   const previous = directIndexes.get(snapshot)
   if (previous?.tokenHash === tokenHash && previous.version === version) return previous.digests
   const manifest = snapshot.directLinks
@@ -143,7 +156,7 @@ export async function mayHaveDirectLink(kind: LinkKind, value: string, snapshot?
   if (process.env.PUBLIC_CONTENT_DIRECT_INDEX === '1') {
     const authority = snapshot && processCache.starskeinPublicSnapshotCache?.observed.get(snapshot)
     if (!snapshot || !leaseValid(authority) || !authority.version) return true
-    const index = validatedDirectIndex(snapshot, authority.version, settings().token)
+    const index = validatedDirectIndex(snapshot, authority.version, settings())
     return !index || !leaseValid(authority) || index.has(digest)
   }
   if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') return requestBatches().link(digest)
@@ -179,7 +192,8 @@ type CheckStart = {
   monotonic: number
   wall: number
 }
-type Authority = CheckStart & { version: string | null }
+type BoardSample = { snapshot: PublicContent; counts: Map<string, number> }
+type Authority = CheckStart & { version: string | null; board?: BoardSample }
 type SnapshotCache = {
   endpoint: string
   tokenHash: string
@@ -189,6 +203,7 @@ type SnapshotCache = {
   authority?: Authority
   checking?: CheckStart & { result: Promise<Authority> }
   observed: WeakMap<PublicContent, Authority>
+  boardSource?: { snapshot: PublicContent; version: string }
 }
 
 // Next may load the store in multiple bundles in one Node runtime.
@@ -203,7 +218,22 @@ function leaseValid(check: Authority | undefined): check is Authority {
   return Boolean(check?.version?.startsWith(leasedPrefix) && withinLease(check))
 }
 
-async function checkAuthority(start = { monotonic: performance.now(), wall: Date.now() }): Promise<Authority> {
+async function checkAuthority(
+  start = { monotonic: performance.now(), wall: Date.now() },
+  source?: SnapshotCache['boardSource'],
+): Promise<Authority> {
+  if (source && confirmedPublicViews()) {
+    const sample = viewSample(source.snapshot)
+    if (sample.ids.length > 0 && sample.ids.length <= maxConfirmedSample
+      && start.monotonic - sample.lastRequested < 2 * viewSampleMs) {
+      const [version, ...counts] = await redis<Array<string | null>>(
+        'MGET', pointer(), ...sample.ids.map((id) => key('views:' + id)),
+      )
+      const board = version === source.version
+        ? { snapshot: source.snapshot, counts: toViewMap(sample.ids, counts) } : undefined
+      return { ...start, version, board }
+    }
+  }
   const version = await redis<string | null>('GET', pointer())
   return { ...start, version }
 }
@@ -217,7 +247,7 @@ async function currentAuthority(cache: SnapshotCache): Promise<Authority> {
     return leaseValid(shared) ? shared : checkAuthority()
   }
   const start = { monotonic: performance.now(), wall: Date.now() }
-  const checking = { ...start, result: checkAuthority(start) }
+  const checking = { ...start, result: checkAuthority(start, cache.boardSource) }
   cache.checking = checking
   try {
     const result = await checking.result
@@ -232,7 +262,7 @@ export async function readPublicContent({ fresh = false } = {}): Promise<PublicC
   if (!publicContentEnabled()) return null
   const config = settings()
   const endpoint = config.endpoint.href
-  const tokenHash = createHash('sha256').update(config.token).digest('hex')
+  const { tokenHash } = config
   let cache = processCache.starskeinPublicSnapshotCache
   if (!cache || cache.endpoint !== endpoint || cache.prefix !== config.prefix || cache.tokenHash !== tokenHash) {
     cache = { endpoint, prefix: config.prefix, tokenHash, pending: new Map(), observed: new WeakMap() }
@@ -242,6 +272,7 @@ export async function readPublicContent({ fresh = false } = {}): Promise<PublicC
   const { version } = authority
   if (!version?.startsWith('ready:')) {
     cache.latest = undefined
+    cache.boardSource = undefined
     return null
   }
   if (cache.latest?.version === version) return observe(cache, authority, await cache.latest.content)
@@ -270,12 +301,32 @@ function observe(cache: SnapshotCache, authority: Authority, snapshot: PublicCon
   if (snapshot && leaseValid(authority)
       && authority.monotonic >= (cache.observed.get(snapshot)?.monotonic ?? -Infinity)) {
     cache.observed.set(snapshot, authority)
+    if (confirmedPublicViews() && authority.version) {
+      cache.boardSource = { snapshot, version: authority.version }
+      if (authority.board?.snapshot === snapshot) {
+        const sample = viewSample(snapshot)
+        if (authority.monotonic >= sample.started) {
+          sample.started = authority.monotonic
+          sample.result = Promise.resolve(authority.board.counts)
+        }
+      }
+    }
   }
   return snapshot
 }
 
+export const PUBLIC_VIEW_RECEIPT = 'x-starskein-confirmed-view'
+
+export function confirmedPublicViews(): boolean {
+  return publicContentEnabled() && process.env.PUBLIC_CONTENT_CONFIRMED_VIEWS === '1'
+}
+
+export async function confirmPublicTreeView(id: string) {
+  return requestBatches().confirmedView(id)
+}
+
 export async function recordPublicTreeView(id: string) {
-  if (experimentalViews()) {
+  if (experimentalViews() && !confirmedPublicViews()) {
     await requestBatches().delayedView(id)
   } else if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') {
     await requestBatches().view(id)
@@ -292,7 +343,10 @@ export async function publicTreeViews(id: string, snapshot?: PublicContent) {
 
 export async function publicBoardViews(ids: string[], snapshot?: PublicContent): Promise<number[]> {
   if (!ids.length) return []
-  if (snapshot && experimentalViews()) {
+  const sampled = confirmedPublicViews()
+    ? snapshot && snapshot.daily.length <= maxConfirmedSample
+    : experimentalViews()
+  if (snapshot && sampled) {
     const counts = await sampledViews(snapshot)
     return ids.map((id) => counts.get(id) ?? 0)
   }
@@ -343,6 +397,7 @@ function batchRequests<T>(run: (keys: string[]) => Promise<T[]>) {
 }
 
 const viewSampleMs = 750
+const maxConfirmedSample = 128
 const viewFlushMs = 250
 
 function experimentalViews() {
@@ -352,15 +407,21 @@ function experimentalViews() {
 const viewSample = byPublication(({ daily }) => ({
   ids: daily.map(({ id }) => id),
   started: -Infinity,
+  lastRequested: -Infinity,
   result: undefined as Promise<Map<string, number>> | undefined,
 }))
+
+function toViewMap(ids: string[], counts: Array<string | number | null>) {
+  return new Map(ids.map((id, i) => [id, Number(counts[i]) || 0]))
+}
 
 function sampledViews(snapshot: PublicContent) {
   const sample = viewSample(snapshot)
   const started = performance.now()
+  sample.lastRequested = started
   if (sample.result && started - sample.started < viewSampleMs) return sample.result
   const result = readBoardViews(sample.ids)
-    .then((counts) => new Map(sample.ids.map((id, i) => [id, counts[i]])))
+    .then((counts) => toViewMap(sample.ids, counts))
     .catch((error: unknown) => {
       if (sample.result === result) sample.result = undefined
       throw error
@@ -370,9 +431,9 @@ function sampledViews(snapshot: PublicContent) {
   return result
 }
 
-function viewIncrements(delay: number) {
-  const waiting = new Map<string, BatchRequest<void>[]>()
-  return (id: string) => new Promise<void>((resolve, reject) => {
+function viewIncrements(schedule: (flush: () => void) => void) {
+  const waiting = new Map<string, BatchRequest<number>[]>()
+  return (id: string) => new Promise<number>((resolve, reject) => {
     const active = waiting.get(id)
     if (active) {
       active.push({ resolve, reject })
@@ -380,17 +441,23 @@ function viewIncrements(delay: number) {
     }
     const requests = [{ resolve, reject }]
     waiting.set(id, requests)
-    setTimeout(async () => {
+    schedule(async () => {
       waiting.delete(id)
       try {
-        if (requests.length === 1) await redis('INCR', key('views:' + id))
-        else await redis('INCRBY', key('views:' + id), requests.length)
-        for (const request of requests) request.resolve()
+        const total = requests.length === 1
+          ? await redis<number>('INCR', key('views:' + id))
+          : await redis<number>('INCRBY', key('views:' + id), requests.length)
+        if (!Number.isSafeInteger(total) || total < requests.length) {
+          throw new Error('Invalid public view acknowledgement')
+        }
+        for (const [index, request] of requests.entries()) {
+          request.resolve(total - requests.length + index + 1)
+        }
       } catch (error) {
         // An ambiguous write must not be retried and counted twice.
         for (const request of requests) request.reject(error)
       }
-    }, delay)
+    })
   })
 }
 
@@ -405,8 +472,9 @@ function createBatches() {
       }
       return (await redis<number[]>('SMISMEMBER', legacyLinks(), ...digests)).map((found) => found === 1)
     }),
-    view: viewIncrements(2),
-    delayedView: viewIncrements(viewFlushMs),
+    view: viewIncrements((run) => { setTimeout(run, 2) }),
+    delayedView: viewIncrements((run) => { setTimeout(run, viewFlushMs) }),
+    confirmedView: viewIncrements((run) => { setImmediate(run) }),
   }
 }
 

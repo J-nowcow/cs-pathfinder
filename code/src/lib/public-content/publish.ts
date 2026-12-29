@@ -72,7 +72,8 @@ export async function changePublicContent<T>(
     await fencePublicContent()
     fenced = true
     const [{ lease_writers_only: leased }] = await tx.query<{ lease_writers_only: boolean }>(
-      'select lease_writers_only from public_content_control',
+      `select coalesce((to_jsonb(control)->>'lease_writers_only')::boolean, false) as lease_writers_only
+         from public_content_control control`,
     )
     if (leased) await drainLeases(tx)
     await tx.query(`select set_config('starskein.public_content_writer', 'on', true),
@@ -100,7 +101,8 @@ export async function changeDirectLinks<T>(
   const result = await db.transaction(async (tx) => {
     await lock(tx)
     const [{ direct_link_index: indexed }] = await tx.query<{ direct_link_index: boolean }>(
-      'select direct_link_index from public_content_control',
+      `select coalesce((to_jsonb(control)->>'direct_link_index')::boolean, false) as direct_link_index
+         from public_content_control control`,
     )
     if (indexed) {
       await fencePublicContent()

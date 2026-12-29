@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { after } from 'next/server'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import type { Metadata } from 'next'
 import { loadPublicTreeForRender } from '@/lib/server/public-render-reads'
-import { publicContentEnabled, recordPublicTreeView } from '@/lib/public-content/store'
+import { confirmedPublicViews, PUBLIC_VIEW_RECEIPT, publicContentEnabled, recordPublicTreeView } from '@/lib/public-content/store'
 import { bumpTreeViews } from '@/lib/db/trees'
 import { isValidSlug } from '@/lib/tree/slug'
 import { socialMeta } from '@/lib/site'
@@ -65,21 +65,27 @@ export default async function SharedTreePage({ params }: { params: Promise<{ slu
   const { slug } = await params
   const tree = await load(slug)
   if (!tree) notFound()
-
-  // 조회수는 응답을 보낸 뒤에 올린다. 화면을 그리는 길목에 쓰기를 끼우면
-  // DB가 느린 날 그만큼 첫 화면이 늦어진다.
-  //
-  // 봇과 미리보기 크롤러도 세어진다. 인증이 없어 사람과 구분할 방법이 지금은 없고,
-  // 조회수는 정렬에 쓰지 않아(인기 탭은 upvotes 기준) 부풀어도 순서를 흔들지 않는다.
-  after(() => publicContentEnabled() && tree.kind === 'daily'
-    ? recordPublicTreeView(tree.id).catch(() => console.error('[public content] view acknowledgement failed'))
-    : bumpTreeViews(slug))
+  const confirm = confirmedPublicViews() && tree.kind === 'daily'
 
   // 식별자가 없으면 아직 아무것도 안 누른 사람이다. 여기서 발급하지 않는다 —
   // 서버 컴포넌트는 쿠키를 못 쓰고, 안 누를 사람에게까지 식별자를 심을 이유도 없다.
   // 처음 누르는 순간 라우트 핸들러가 발급한다.
   const cookieId = (await cookies()).get(VOTER_COOKIE)?.value
   const voted = isVoterId(cookieId) ? await hasVoted(slug, voterKey(cookieId)) : false
+
+  let views = tree.views
+  if (confirm) {
+    const receipt = (await headers()).get(PUBLIC_VIEW_RECEIPT)
+    const [id, count] = receipt?.split(':') ?? []
+    const added = Number(count)
+    if (id !== tree.id || !Number.isSafeInteger(added) || added < 1) notFound()
+    views += added
+  } else {
+    const { id, kind } = tree
+    after(() => publicContentEnabled() && kind === 'daily'
+      ? recordPublicTreeView(id).catch(() => console.error('[public content] view acknowledgement failed'))
+      : bumpTreeViews(slug))
+  }
 
   const rootNodeId = tree.nodes.find((n) => n.parentOccurrenceId === null)?.nodeId ?? tree.rootNodeId
 
@@ -108,7 +114,7 @@ export default async function SharedTreePage({ params }: { params: Promise<{ slu
           {tree.title}
         </h1>
         <p className="mt-2.5 font-mono text-[11px] text-faint">
-          질문 {tree.nodes.length}개 · 조회 {tree.views}
+          질문 {tree.nodes.length}개 · 조회 {views}
         </p>
 
         <div className="mt-4">
