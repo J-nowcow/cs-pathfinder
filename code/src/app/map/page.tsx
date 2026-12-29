@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import dynamic from 'next/dynamic'
-import { ensureSeeded } from '@/lib/db/bootstrap'
-import { loadMapData } from '@/lib/db/graph'
+import { publicMap } from '@/lib/public-content/read'
 import { socialMeta } from '@/lib/site'
 
 export const revalidate = 0
@@ -16,7 +15,6 @@ export const metadata: Metadata = socialMeta({
 const GraphMap = dynamic(() => import('@/components/GraphMap').then((m) => m.GraphMap))
 
 export default async function MapPage() {
-  await ensureSeeded()
-  const data = await loadMapData()
+  const data = await publicMap()
   return <GraphMap data={data} />
 }

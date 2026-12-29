@@ -1,4 +1,4 @@
-import { getDb } from '@/lib/db/client'
+import { getDb, type Tx } from '@/lib/db/client'
 import { NOT_FOLDED_SQL, CANONICAL_JOIN_SQL } from '@/lib/db/equivalence'
 import { kstToday } from '@/lib/daily/date'
 
@@ -43,8 +43,8 @@ type SearchableRow = Row & { search_text: string }
  * 유입이 카톡 링크라 첫 방문 대부분이 폰인데, 오늘 질문 하나 보려고 그만큼을
  * 받는다. 전체 목록은 /questions가 따로 맡는다.
  */
-export async function listRoots(opts: { limit?: number } = {}): Promise<RootSummary[]> {
-  const db = await getDb()
+export async function listRoots(opts: { limit?: number; source?: Tx; today?: string } = {}): Promise<RootSummary[]> {
+  const db = opts.source ?? await getDb()
 
   // 발췌를 DB에서 자른다. 카드는 첫 문단만 쓰는데 본문을 통째로 실어 나르면
   // 예시 스무 개만 해도 20KB가 넘고, 발행이 쌓일수록 매일 한 문서씩 늘어난다.
@@ -52,7 +52,7 @@ export async function listRoots(opts: { limit?: number } = {}): Promise<RootSumm
     `select id, normalized_question, primary_category, tags, level,
             split_part(body, E'\n\n', 1) as excerpt
      from qnode
-     where origin = 'batch' and status = 'ready'
+     where origin = 'batch' and status = 'ready' and not public_hidden
        and ${NOT_FOLDED_SQL('qnode')}
        and not exists (
          select 1 from tree t
@@ -61,7 +61,7 @@ export async function listRoots(opts: { limit?: number } = {}): Promise<RootSumm
        )
      order by created_at ${opts.limit ? 'desc' : 'asc'}, normalized_question asc
      ${opts.limit ? `limit ${Math.max(1, Math.floor(opts.limit))}` : ''}`,
-    [kstToday()],
+    [opts.today ?? kstToday()],
   )
 
   return rows.map((r) => ({
@@ -80,13 +80,13 @@ export async function listRoots(opts: { limit?: number } = {}): Promise<RootSumm
  * `listRoots`에 body를 붙이면 홈과 질문 목록까지 300편의 본문을 매번 읽는다.
  * 이 질의는 개념 페이지에서만 호출해 그 비용을 역탐색 경로 안에 가둔다.
  */
-export async function listSearchableRoots(): Promise<SearchableRootSummary[]> {
-  const db = await getDb()
+export async function listSearchableRoots(source?: Tx, today = kstToday()): Promise<SearchableRootSummary[]> {
+  const db = source ?? await getDb()
   const rows = await db.query<SearchableRow>(
     `select id, normalized_question, primary_category, body as search_text, tags, level,
             split_part(body, E'\n\n', 1) as excerpt
        from qnode
-      where origin = 'batch' and status = 'ready'
+      where origin = 'batch' and status = 'ready' and not public_hidden
         and ${NOT_FOLDED_SQL('qnode')}
         and not exists (
           select 1 from tree t
@@ -94,7 +94,7 @@ export async function listSearchableRoots(): Promise<SearchableRootSummary[]> {
              and t.publish_date > $1::date
         )
       order by created_at asc, normalized_question asc`,
-    [kstToday()],
+    [today],
   )
 
   return rows.map((r) => ({
@@ -116,11 +116,13 @@ export async function listSearchableRoots(): Promise<SearchableRootSummary[]> {
  */
 export async function listRootsByQuestions(
   questions: readonly string[],
+  source?: Tx,
+  today = kstToday(),
 ): Promise<RootQuestionSummary[]> {
   const normalized = [...new Set(questions.map((question) => question.trim()).filter(Boolean))]
   if (normalized.length === 0) return []
 
-  const db = await getDb()
+  const db = source ?? await getDb()
   /*
    * **접힌 질문도 찾아 준다.** 여기서 `NOT_FOLDED_SQL`을 쓰면 안 된다 —
    * 이 함수는 화면에 목록을 뿌리는 것이 아니라 **부르는 쪽이 이미 아는 문장**을
@@ -141,15 +143,19 @@ export async function listRootsByQuestions(
             coalesce(canon.level, n.level) as level
        from qnode n
        ${CANONICAL_JOIN_SQL('n')}
-      where n.origin = 'batch' and n.status = 'ready'
+      where n.origin = 'batch' and n.status = 'ready' and not n.public_hidden
         and n.normalized_question = any($2)
+        and not exists (
+          select from qnode c where c.id = canon.id
+            and (c.public_hidden or c.status <> 'ready' or c.origin <> 'batch')
+        )
         and not exists (
           select 1 from tree t
            where t.root_node_id = coalesce(canon.id, n.id)
              and t.publish_date > $1::date
         )
       order by n.normalized_question asc, coalesce(canon.id, n.id) asc`,
-    [kstToday(), normalized],
+    [today, normalized],
   )
 
   return rows.map((row) => ({
@@ -166,12 +172,12 @@ export async function listRootsByQuestions(
  * 홈은 열두 개만 보여주지만 "지난 질문 N개"의 N은 전체다. 그 숫자를 위해
  * 249행을 다 실어올 이유는 없다.
  */
-export async function countRoots(today: string = kstToday()): Promise<number> {
-  const db = await getDb()
+export async function countRoots(today: string = kstToday(), source?: Tx): Promise<number> {
+  const db = source ?? await getDb()
   const rows = await db.query<{ n: string }>(
     `select count(*) as n
        from qnode
-      where origin = 'batch' and status = 'ready'
+      where origin = 'batch' and status = 'ready' and not public_hidden
         and not exists (
           select 1 from tree t
            where t.root_node_id = qnode.id

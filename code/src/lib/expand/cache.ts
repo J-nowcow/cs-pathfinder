@@ -92,22 +92,26 @@ export function isNodeKey(key: string): boolean {
  */
 export async function loadNode(
   nodeId: string,
-  opts: { withRelated?: boolean } = {},
+  opts: { withRelated?: boolean; publicRead?: boolean; onDemandOnly?: boolean } = {},
 ): Promise<CachedNode | null> {
   /* 번호도 UUID도 아니면 찾을 것이 없다. 질의에 넣으면 500이 난다 */
   if (!isNodeKey(nodeId)) return null
 
   const db = await getDb()
 
+  const visibility = opts.publicRead ? `and not qnode.public_hidden
+    and not exists (select from tree where root_node_id = qnode.id
+      and publish_date > (now() at time zone 'Asia/Seoul')::date)
+    ${opts.onDemandOnly ? "and origin = 'on_demand'" : ''}` : ''
   const nodes = isNumber(nodeId)
     ? await db.query<NodeRow>(
         `select id, number, normalized_question, body, identity_scope, origin, primary_category, tags, level
-         from qnode where number = $1 and status = 'ready'`,
+         from qnode where number = $1 and status = 'ready' ${visibility}`,
         [Number(nodeId)],
       )
     : await db.query<NodeRow>(
         `select id, number, normalized_question, body, identity_scope, origin, primary_category, tags, level
-         from qnode where id = $1 and status = 'ready'`,
+         from qnode where id = $1 and status = 'ready' ${visibility}`,
         [nodeId],
       )
   if (nodes.length === 0) return null
@@ -122,7 +126,7 @@ export async function loadNode(
   )
 
   /* 관련 질문도 찾은 노드의 id로 찾는다. 관계 표는 번호를 모른다 */
-  const related = opts.withRelated ? await relatedForDisplay(n.id) : undefined
+  const related = opts.withRelated ? await relatedForDisplay(n.id, undefined, opts.publicRead ? { source: db } : undefined) : undefined
 
   return {
     id: n.id,
@@ -143,7 +147,7 @@ export async function loadNode(
   }
 }
 
-export async function lookupByHash(hash: string): Promise<CachedNode | null> {
+export async function lookupByHash(hash: string, publicRead = false): Promise<CachedNode | null> {
   const db = await getDb()
 
   const rows = await db.query<{ qnode_id: string }>(
@@ -153,5 +157,5 @@ export async function lookupByHash(hash: string): Promise<CachedNode | null> {
   )
   if (rows.length === 0) return null
 
-  return loadNode(rows[0].qnode_id)
+  return loadNode(rows[0].qnode_id, { publicRead })
 }

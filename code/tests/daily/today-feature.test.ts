@@ -39,7 +39,7 @@ beforeAll(async () => {
   fixture.pg = new PGlite()
   await fixture.pg.waitReady
   await fixture.pg.exec(`
-    create table qnode(id uuid primary key, number int, normalized_question text, body text not null, identity_scope text, primary_category text, tags text[], level text, status text, origin text, created_at timestamptz);
+    create table qnode(id uuid primary key, number int, normalized_question text, body text not null, identity_scope text, primary_category text, tags text[], level text, status text, origin text, created_at timestamptz, public_hidden boolean not null default false);
     create table tree(id uuid primary key, slug text, title text, category text, summary text, publish_date date, published_at timestamptz, root_node_id uuid, kind text);
     create table qnode_suggestion(id uuid primary key, qnode_id uuid, text text, target_node_id uuid, position int);
     create table qnode_equivalence(active boolean, canonical_id uuid, node_a uuid, node_b uuid);

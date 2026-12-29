@@ -53,10 +53,10 @@ export type QuotaSnapshot = { used: number; limit: number }
 
 export function ReadingView({
   initialNode,
-  initialQuota,
+  initialQuota = null,
 }: {
   initialNode: ReadingNode
-  initialQuota: QuotaSnapshot
+  initialQuota?: QuotaSnapshot | null
 }) {
   const [journey, setJourney] = useState<JourneyState>(() => startJourney(toVisited(initialNode)))
   const [node, setNode] = useState<ReadingNode>(initialNode)
@@ -81,8 +81,21 @@ export function ReadingView({
    * 클라이언트가 따로 물으면 한 번 더 왕복하고 그 사이에 숫자가 없는 순간이 생긴다.
    * 이후로는 확장 응답이 실제 값을 실어 오므로 그것으로 갱신한다.
    */
-  const [quota, setQuota] = useState<QuotaSnapshot>(initialQuota)
-  const quotaExceeded = quota.limit > 0 && quota.used >= quota.limit
+  const [quota, setQuota] = useState<QuotaSnapshot | null>(initialQuota)
+  const quotaExceeded = quota !== null && quota.limit > 0 && quota.used >= quota.limit
+  const quotaRequested = useRef(false)
+  function loadQuota() {
+    if (quota || quotaRequested.current) return
+    quotaRequested.current = true
+    void fetch('/api/quota', { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() as Promise<QuotaSnapshot> : null)
+      .then((received) => {
+        if (received) setQuota((current) => current ?? received)
+      })
+      .catch(() => undefined)
+      .finally(() => { quotaRequested.current = false })
+  }
+
   const [justAddedId, setJustAddedId] = useState<string | null>(null)
   const [mapOpen, setMapOpen] = useState(false)
 
@@ -351,7 +364,7 @@ export function ReadingView({
 
         case 'quota_exceeded':
           // 서버가 막았으면 실제로 다 쓴 것이다. 화면 숫자를 그 사실에 맞춘다
-          setQuota((q) => ({ ...q, used: q.limit }))
+          setQuota(res.limit ? { used: res.limit, limit: res.limit } : (q) => q && ({ ...q, used: q.limit }))
           setBanner({ kind: 'quota_exceeded' })
           return
 
@@ -506,7 +519,8 @@ export function ReadingView({
               disabled={busy}
               pending={expanding && pendingId === null}
               quotaExceeded={quotaExceeded}
-              remaining={Math.max(0, quota.limit - quota.used)}
+              remaining={quota ? Math.max(0, quota.limit - quota.used) : null}
+              onFocus={loadQuota}
               onSubmit={(text) => void run({ mode: 'free', rawInput: text })}
             />
           </div>

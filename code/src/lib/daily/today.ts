@@ -133,8 +133,10 @@ export async function getTodayFeature(today: string = kstToday()): Promise<Daily
   // Select the latest tree before checking its root, preserving the fallback boundary.
   const nodes = await db.query<{ id: string; normalized_question: string; body: string }>(
     `select id, normalized_question, body
-       from qnode where id = $1 and status = 'ready'`,
-    [row.root_node_id],
+       from qnode where id = $1 and status = 'ready' and not public_hidden
+        and not exists (select from tree future where future.root_node_id = qnode.id
+          and future.publish_date > $2::date)`,
+    [row.root_node_id, today],
   )
   const node = nodes[0]
   if (!node) return null

@@ -2,8 +2,9 @@ import { loadEnvLocal } from '../src/lib/load-env'
 
 loadEnvLocal()
 
+import { changePublicContent } from '../src/lib/public-content/publish'
 import { getDb } from '../src/lib/db/client'
-import { seedExampleNodes, rootNodeId } from '../src/lib/db/bootstrap'
+import { seedPublicCorpus, rootNodeId } from '../src/lib/db/bootstrap'
 import { TOPIC_SEEDS, CATEGORIES } from '../data/topic-seeds'
 import { EXAMPLE_NODES } from '../data/example-nodes'
 
@@ -33,7 +34,7 @@ async function main() {
     `주제어 시드: 신규 ${Number(after[0].n) - Number(before[0].n)}개 / 정의 ${TOPIC_SEEDS.length}개`,
   )
 
-  const { inserted, refreshed } = await seedExampleNodes()
+  const { inserted, refreshed } = await changePublicContent(seedPublicCorpus)
   console.log(`루트 노드: 신규 ${inserted}개 / 본문 갱신 ${refreshed}개 / 전체 ${EXAMPLE_NODES.length}개`)
   for (const ex of EXAMPLE_NODES) {
     console.log(`  ${ex.category.padEnd(16)} ${rootNodeId(ex)}  ${ex.question}`)

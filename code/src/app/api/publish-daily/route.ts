@@ -2,6 +2,8 @@ import { publishDaily, type PublishOutcome } from '@/lib/daily/publish'
 import { resolveCaller } from '@/lib/llm/resolve'
 import type { DailyTree } from '@/lib/daily/today'
 import { cronAuth } from '@/lib/api/cron-auth'
+import { refreshPublicContent } from '@/lib/public-content/publish'
+import { publicContentEnabled, readPublicContent } from '@/lib/public-content/store'
 
 // 발행은 매번 새로 판단해야 한다. 정적 최적화 대상이 아니다.
 export const dynamic = 'force-dynamic'
@@ -77,7 +79,11 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     // 키가 있으면 undefined가 넘어가 publishDaily가 realCaller를 쓴다.
-    return respond(await publishDaily({ call: resolveCaller() }))
+    const outcome = await publishDaily({ call: resolveCaller() })
+    if (publicContentEnabled() && outcome.kind === 'already_published' && !await readPublicContent()) {
+      await refreshPublicContent()
+    }
+    return respond(outcome)
   } catch (e) {
     return json(
       { error: 'internal_error', detail: e instanceof Error ? e.message : String(e) },

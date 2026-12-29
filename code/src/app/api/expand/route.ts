@@ -100,7 +100,7 @@ export async function POST(request: Request): Promise<Response> {
       return json({ error: 'irrelevant', reason: outcome.reason }, 422)
 
     case 'quota_exceeded':
-      return json({ error: 'quota_exceeded', retry_after: null }, 429)
+      return json({ error: 'quota_exceeded', retry_after: null, limit: anonDailyLimit() }, 429)
 
     case 'busy':
       return json({ error: 'rate_limited', retry_after: BUSY_RETRY_SECONDS }, 429)

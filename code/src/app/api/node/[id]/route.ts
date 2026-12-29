@@ -1,5 +1,4 @@
-import { loadNode, isNodeKey } from '@/lib/expand/cache'
-import { ensureSeeded } from '@/lib/db/bootstrap'
+import { publicNode } from '@/lib/public-content/read'
 
 /**
  * 공개 노드 조회.
@@ -18,9 +17,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const { id } = await params
-  if (!isNodeKey(id)) return Response.json({ error: 'not_found' }, { status: 404 })
-  await ensureSeeded()
-  const node = await loadNode(id, { withRelated: true })
+  const node = await publicNode(id, true)
 
   if (!node) {
     return Response.json({ error: 'not_found' }, { status: 404 })
@@ -49,6 +46,6 @@ export async function GET(
         reason: r.reason,
       })),
     },
-    { headers: { 'cache-control': 'public, max-age=60, stale-while-revalidate=600' } },
+    { headers: { 'cache-control': 'private, no-store' } },
   )
 }

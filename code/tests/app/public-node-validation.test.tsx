@@ -43,6 +43,6 @@ describe('public node validation happens before database seeding', () => {
     expect(isNodeKey(nodeId)).toBe(true)
     await generateMetadata({ params: Promise.resolve({ nodeId }) })
     expect(ensureSeeded).toHaveBeenCalledOnce()
-    expect(loadNode).toHaveBeenCalledWith(nodeId)
+    expect(loadNode).toHaveBeenCalledWith(nodeId, { publicRead: true, withRelated: false, onDemandOnly: false })
   })
 })

@@ -49,7 +49,7 @@ export type ExpandResult =
   | { kind: 'ok'; node: PublicNode; cache: string; quota: { used: number; limit: number } }
   | { kind: 'ancestor_jump'; nodeId: string }
   | { kind: 'rejected'; reason: string }
-  | { kind: 'quota_exceeded' }
+  | { kind: 'quota_exceeded'; limit?: number }
   | { kind: 'rate_limited'; retryAfter: number }
   | { kind: 'gate_unavailable'; fallback: PublicSuggestion[] }
   | { kind: 'error'; message: string }
@@ -196,7 +196,7 @@ export async function requestExpand(
       }
 
     case 429:
-      if (error === 'quota_exceeded') return { kind: 'quota_exceeded' }
+      if (error === 'quota_exceeded') return { kind: 'quota_exceeded', limit: typeof payload.limit === 'number' ? payload.limit : undefined }
       return {
         kind: 'rate_limited',
         retryAfter:

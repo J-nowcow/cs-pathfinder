@@ -12,7 +12,7 @@ const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')
 beforeAll(async () => {
   await db.exec(`
     create table qnode (id uuid primary key, normalized_question text, primary_category text,
-      body text, status text, origin text, created_at timestamptz default now());
+      body text, status text, origin text, created_at timestamptz default now(), public_hidden boolean not null default false);
     create table tree (root_node_id uuid, kind text, publish_date date);
     create table qnode_equivalence (node_a uuid, node_b uuid, canonical_id uuid, active boolean);
   `)

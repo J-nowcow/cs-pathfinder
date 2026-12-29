@@ -1,4 +1,5 @@
-import { getDb, type Tx } from '@/lib/db/client'
+import type { Tx } from '@/lib/db/client'
+import { changePublicContent } from '@/lib/public-content/publish'
 import { questionHash } from '@/lib/expand/hash'
 import { NORMALIZER_VERSION } from '@/lib/llm/gate'
 import type { StructuredCaller } from '@/lib/llm/client'
@@ -56,9 +57,7 @@ async function commitPublish(args: {
   content: DailyRootContent
   replace?: boolean
 }): Promise<CommitResult> {
-  const db = await getDb()
-
-  return db.transaction(async (tx: Tx) => {
+  return changePublicContent(async (tx: Tx) => {
     await tx.query('select pg_advisory_xact_lock($1::int, $2::int)', [
       LOCK_NAMESPACE,
       kstDateKey(args.date),

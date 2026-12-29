@@ -1,3 +1,5 @@
+import { changePublicContent } from '@/lib/public-content/publish'
+import { isDailySlug } from '@/lib/tree/slug'
 import { getDb } from '@/lib/db/client'
 
 /**
@@ -17,7 +19,8 @@ export type VoteResult = { upvotes: number; voted: boolean }
 export async function toggleVote(slug: string, voterKey: string): Promise<VoteResult | null> {
   const db = await getDb()
 
-  return db.transaction(async (tx) => {
+  const transact = isDailySlug(slug) ? changePublicContent : db.transaction.bind(db)
+  return transact(async (tx) => {
     // for update가 이 트리에 들어오는 다른 표를 줄 세운다
     const found = await tx.query<{ id: string }>(
       'select id from tree where slug = $1 for update',

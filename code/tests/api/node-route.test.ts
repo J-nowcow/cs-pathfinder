@@ -6,10 +6,7 @@ import { saveRelations } from '@/lib/db/relations'
 /**
  * 공개 노드 조회가 관련 질문까지 싣는가.
  *
- * 이 응답은 **공개 캐시**(`public, max-age=60`)에 올라간다. 관련 질문은
- * 노드에 딸린 값이라 누가 물어도 같으므로 실어도 안전하다. 반대로 경로·할당량
- * 같은 개인 상태가 한 칸이라도 섞이면 그 순간 캐시가 사용자 사이로 샌다.
- * 그래서 키 목록 자체를 시험이 붙들고 있는다.
+ * Keep the response contract free of user state and require rechecking visibility.
  *
  * 시드는 끈다. 이 시험이 보는 것은 라우트의 배선이지 291편의 예시가 아니고,
  * 매번 심으면 무엇이 목록에 왜 들어왔는지 알 수 없다.
@@ -91,12 +88,10 @@ describe('GET /api/node/[id]', () => {
     )
   })
 
-  it('공개 캐시로 짧게 둔다', async () => {
+  it('does not share a revocable response', async () => {
     const focus = await mk('질문은?')
     const cc = (await get(focus)).headers.get('cache-control') ?? ''
-    expect(cc).toContain('public')
-    expect(cc).not.toContain('no-store')
-    expect(Number(/max-age=(\d+)/.exec(cc)?.[1] ?? '9999')).toBeLessThanOrEqual(60)
+    expect(cc).toBe('private, no-store')
   })
 
   it('없는 노드는 404다', async () => {

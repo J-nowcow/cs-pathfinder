@@ -1,4 +1,4 @@
-import { getDb } from '@/lib/db/client'
+import { getDb, type Tx } from '@/lib/db/client'
 import { newSlug } from '@/lib/tree/slug'
 import { normalizeTitle, deriveSummary } from '@/lib/tree/title'
 import { decodeCursor, encodeCursor, cursorPredicate, orderClause, type SortMode } from '@/lib/tree/cursor'
@@ -117,6 +117,7 @@ export async function createSharedTree(input: {
   title?: string | null
 }): Promise<CreateResult> {
   const db = await getDb()
+  const { changeDirectLinks } = await import('@/lib/public-content/publish')
   const { snapshot } = input
 
   const nodeIds = [...new Set(snapshot.rows.map((r) => r.nodeId))]
@@ -125,7 +126,10 @@ export async function createSharedTree(input: {
   // 여기서 걸러야 500 대신 사유가 있는 400이 나간다.
   const known = await db.query<{ id: string; normalized_question: string; primary_category: string }>(
     `select id, normalized_question, primary_category
-     from qnode where id = any($1::uuid[]) and status = 'ready'`,
+     from qnode where id = any($1::uuid[]) and status = 'ready'
+       and not public_hidden
+       and not exists (select from tree future where future.root_node_id = qnode.id
+         and future.publish_date > (now() at time zone 'Asia/Seoul')::date)`,
     [nodeIds],
   )
   if (known.length !== nodeIds.length) return { ok: false, reason: 'unknown_node' }
@@ -150,7 +154,7 @@ export async function createSharedTree(input: {
     const slug = newSlug()
 
     try {
-      await db.transaction(async (tx) => {
+      await changeDirectLinks(async (tx) => {
         const inserted = await tx.query<{ id: string }>(
           `insert into tree (slug, title, kind, category, root_node_id, summary)
            values ($1, $2, 'shared', $3, $4, $5)
@@ -174,6 +178,7 @@ export async function createSharedTree(input: {
             snapshot.rows.map((r) => r.position),
           ],
         )
+        return { result: undefined, links: [['share', slug]] }
       })
 
       return { ok: true, slug, title }
@@ -219,8 +224,8 @@ const NOT_FUTURE_DAILY = (n: number) =>
  * 실패로 바뀌어도, 조인에서 빠지면 그 자식들이 부모 없는 행이 되어 트리가 끊긴다.
  * 여기서 쓰는 건 질문 문장뿐이라 상태와 무관하다.
  */
-export async function loadTreeBySlug(slug: string): Promise<TreeDetail | null> {
-  const db = await getDb()
+export async function loadTreeBySlug(slug: string, source?: Tx, today = kstToday(), publicRead = false): Promise<TreeDetail | null> {
+  const db = source ?? await getDb()
 
   /*
    * 미래 발행분은 여기서도 없는 것으로 친다.
@@ -231,8 +236,16 @@ export async function loadTreeBySlug(slug: string): Promise<TreeDetail | null> {
    */
   const rows = await db.query<TreeRow>(
     `select ${TREE_COLUMNS} from tree t
-      where t.slug = $1 and ${NOT_FUTURE_DAILY(2)}`,
-    [slug, kstToday()],
+      where t.slug = $1 and ${NOT_FUTURE_DAILY(2)}
+      ${publicRead ? `and not exists (
+        select from qnode n
+         where (n.id = t.root_node_id or exists (
+           select from tree_occurrence o where o.tree_id = t.id and o.qnode_id = n.id))
+           and (n.public_hidden or n.status <> 'ready'
+             or (t.kind = 'daily' and n.origin <> 'batch')
+             or exists (select from tree future where future.root_node_id = n.id and future.publish_date > $2::date))
+      ) and (t.kind <> 'daily' or t.author_id is null)` : ''}`,
+    [slug, today],
   )
   if (rows.length === 0) return null
   const t = rows[0]
@@ -289,12 +302,22 @@ export async function listTrees(opts: {
   category?: string | null
   cursor?: string | null
   limit?: number
+  publicationOnly?: boolean
 }): Promise<{ trees: BoardTree[]; nextCursor: string | null }> {
   const db = await getDb()
   const limit = Math.min(Math.max(opts.limit ?? BOARD_PAGE_SIZE, 1), 50)
 
   const params: unknown[] = [kstToday()]
-  const where = ["t.kind = 'daily'", 't.publish_date <= $1::date', "n.status = 'ready'"]
+  const where = ["t.kind = 'daily'", 't.publish_date <= $1::date',
+    "n.status = 'ready' and not n.public_hidden"]
+  if (opts.publicationOnly) {
+    where.push("t.author_id is null and n.origin = 'batch'",
+      `not exists (
+        select from tree_occurrence o join qnode child on child.id = o.qnode_id
+         where o.tree_id = t.id and (child.public_hidden or child.status <> 'ready' or child.origin <> 'batch'
+           or exists (select from tree future where future.root_node_id = child.id and future.publish_date > $1::date))
+      )`)
+  }
 
   if (opts.category) {
     params.push(opts.category)

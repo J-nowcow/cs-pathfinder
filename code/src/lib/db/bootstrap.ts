@@ -1,4 +1,4 @@
-import { getDb } from '@/lib/db/client'
+import { getDb, type Tx } from '@/lib/db/client'
 import { derivedUuid } from '@/lib/db/uuid'
 import { questionHash } from '@/lib/expand/hash'
 import { NORMALIZER_VERSION } from '@/lib/llm/gate'
@@ -13,6 +13,7 @@ import { NODE_TAGS } from '../../../data/node-tags'
 import { NODE_LEVELS } from '../../../data/node-levels'
 import { SEED_RELATIONS, type SeedRelation } from '../../../data/relations'
 import { saveRelations, type NewRelation } from '@/lib/db/relations'
+import { publicContentEnabled } from '@/lib/public-content/store'
 import { insertSeedAliases, type SeedAlias } from '@/lib/db/seed-aliases'
 
 export function rootNodeId(node: Pick<ExampleNode, 'identityScope' | 'question'>): string {
@@ -37,8 +38,8 @@ function suggestionId(nodeId: string, position: number): string {
  * 내용이 같으면 아무것도 쓰지 않는다. 부팅마다 도는 코드라 매번 쓰면
  * 콜드 스타트에 쓸모없는 왕복이 붙는다.
  */
-export async function seedExampleNodes(): Promise<{ inserted: number; refreshed: number }> {
-  const db = await getDb()
+export async function seedExampleNodes(source?: Tx): Promise<{ inserted: number; refreshed: number }> {
+  const db = source ?? await getDb()
   let inserted = 0
   let refreshed = 0
   const aliases: SeedAlias[] = []
@@ -71,6 +72,9 @@ export async function seedExampleNodes(): Promise<{ inserted: number; refreshed:
    * 그래서 질문으로 먼저 찾는다. 있으면 그 행의 id를 쓴다 -- 짧은 주소가
    * 그대로 살아 있어야 한다.
    */
+  const withdrawn = new Set((await db.query<{ question: string }>(
+    'select question from public_content_withdrawal',
+  )).map((row) => row.question))
   const existing = new Map<string, string>()
   {
     const rows = await db.query<{ id: string; q: string }>(
@@ -110,6 +114,7 @@ export async function seedExampleNodes(): Promise<{ inserted: number; refreshed:
 
   for (const ex of [...EXAMPLE_NODES, ...GENERATED_NODES, ...AUTHORED_NODES, ...ON_DEMAND_NODES]) {
     const q = ex.question.trim()
+    if (withdrawn.has(q) || renamedFrom.get(q)?.some((name) => withdrawn.has(name))) continue
     const oldId = renamedFrom.get(q)?.map((old) => existing.get(old)).find((candidate) => candidate != null)
     const id = existing.get(q) ?? oldId ?? rootNodeId(ex)
 
@@ -238,10 +243,11 @@ export async function seedRelations(rels: SeedRelation[]): Promise<{ inserted: n
 async function seedRelationsWithPolicy(
   rels: SeedRelation[],
   tolerateMissingRelationTable: boolean,
+  source?: Tx,
 ): Promise<{ inserted: number; missing: number }> {
   if (rels.length === 0) return { inserted: 0, missing: 0 }
 
-  const db = await getDb()
+  const db = source ?? await getDb()
 
   // 한 번에 다 찾는다. 관계마다 질의를 날리면 249개에 수백 번이다
   const wanted = new Set(rels.flatMap((r) => [`${r.fromScope}::${r.fromQuestion}`, `${r.toScope}::${r.toQuestion}`]))
@@ -285,6 +291,12 @@ async function seedRelationsWithPolicy(
   return { inserted: ready.length, missing }
 }
 
+export async function seedPublicCorpus(source: Tx) {
+  const result = await seedExampleNodes(source)
+  await seedRelationsWithPolicy(SEED_RELATIONS, false, source)
+  return result
+}
+
 let seeding: Promise<void> | null = null
 
 /**
@@ -294,6 +306,7 @@ let seeding: Promise<void> | null = null
  * promise를 캐싱해야 동시 요청이 같은 작업을 기다린다.
  */
 export function ensureSeeded(): Promise<void> {
+  if (publicContentEnabled()) return Promise.resolve()
   if (!seeding) {
     // 질문을 먼저 심는다. 관계는 질문을 찾아 잇는 것이라 순서가 뒤집히면 전부 못 찾는다
     seeding = seedExampleNodes()

@@ -1,3 +1,4 @@
+import { getSessionCookie } from 'better-auth/cookies'
 import { getAuth } from '@/lib/auth'
 
 /**
@@ -14,7 +15,12 @@ import { getAuth } from '@/lib/auth'
  * 않는다 (quota/key.ts가 같은 방침을 적어 뒀다).
  */
 export async function readUserId(headers: Headers): Promise<string | null> {
+  if (!hasSessionCookie(headers)) return null
   const auth = await getAuth()
   const found = await auth.api.getSession({ headers })
   return found?.user.id ?? null
+}
+
+export function hasSessionCookie(headers: Headers): boolean {
+  return Boolean(getSessionCookie(headers))
 }

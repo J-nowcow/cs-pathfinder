@@ -82,7 +82,7 @@ export async function expand(input: ExpandInput): Promise<ExpandOutcome> {
 }
 
 async function runExpand(input: ExpandInput): Promise<ExpandOutcome> {
-  const parent = await loadNode(input.parentNodeId)
+  const parent = await loadNode(input.parentNodeId, { publicRead: true })
   if (!parent) return { kind: 'not_found', what: 'parent' }
 
   // ── 1. 입력 결정 ──────────────────────────────────────────
@@ -114,7 +114,7 @@ async function runExpand(input: ExpandInput): Promise<ExpandOutcome> {
         })
         return { kind: 'ancestor_jump', ancestorIndex: hit, nodeId: sug.targetNodeId }
       }
-      const node = await loadNode(sug.targetNodeId)
+      const node = await loadNode(sug.targetNodeId, { publicRead: true })
       if (!node) return { kind: 'not_found', what: 'suggestion' }
       await ensureEdge(input.parentNodeId, node.id)
       await recordEvent({
@@ -188,7 +188,7 @@ async function runExpand(input: ExpandInput): Promise<ExpandOutcome> {
       return { kind: 'ancestor_jump', ancestorIndex: hit, nodeId: gate.matchedId }
     }
 
-    const node = await loadNode(gate.matchedId)
+    const node = await loadNode(gate.matchedId, { publicRead: true })
     if (node) {
       await ensureEdge(input.parentNodeId, node.id)
       await recordEvent({
@@ -223,7 +223,7 @@ async function runExpand(input: ExpandInput): Promise<ExpandOutcome> {
 
   // ── 5. 보조 조회 ──────────────────────────────────────────
   // 정확히 같은 문장이 다시 들어온 경우만 잡는다. 적중을 기대하지 않는다.
-  const cached = await lookupByHash(hash)
+  const cached = await lookupByHash(hash, true)
   if (cached) {
     const hit = findAncestorHit(input.ancestorNodeIds, cached.id)
     if (hit !== null) {
@@ -295,7 +295,7 @@ async function runExpand(input: ExpandInput): Promise<ExpandOutcome> {
    * `commitQuota`와 짝이 맞는다.
    */
   if (lease.result === 'done') {
-    const node = lease.qnodeId ? await loadNode(lease.qnodeId) : null
+    const node = lease.qnodeId ? await loadNode(lease.qnodeId, { publicRead: true }) : null
 
     if (node) {
       await releaseQuota(input.quotaKey)
@@ -334,7 +334,7 @@ async function runExpand(input: ExpandInput): Promise<ExpandOutcome> {
      * 손상은 아니지만 LLM 한 번이다.
      */
     if (lease.result === 'done' && lease.qnodeId) {
-      const fresh = await loadNode(lease.qnodeId)
+      const fresh = await loadNode(lease.qnodeId, { publicRead: true })
       if (fresh) {
         await releaseQuota(input.quotaKey)
         await ensureEdge(input.parentNodeId, fresh.id)
@@ -432,7 +432,7 @@ async function runExpand(input: ExpandInput): Promise<ExpandOutcome> {
     gateVersion: NORMALIZER_VERSION,
   })
 
-  const node = await loadNode(nodeId)
+  const node = await loadNode(nodeId, { publicRead: true })
   if (!node) return { kind: 'generation_failed' }
 
   return {

@@ -1,13 +1,14 @@
 import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { loadPublicNodeForRender } from '@/lib/server/public-render-reads'
-import { relatedForDisplay } from '@/lib/expand/nodes'
 import { socialMeta } from '@/lib/site'
+import { questionArticleJsonLd, serializeJsonLd } from '@/lib/seo/jsonld'
+import { siteUrl } from '@/lib/site'
 import { headers } from 'next/headers'
 import { getQuota } from '@/lib/quota'
 import { quotaKeyFromHeaders, anonDailyLimit } from '@/lib/quota/key'
-import { questionArticleJsonLd, serializeJsonLd } from '@/lib/seo/jsonld'
-import { siteUrl } from '@/lib/site'
+import { relatedForDisplay } from '@/lib/expand/nodes'
+import { publicContentEnabled } from '@/lib/public-content/store'
 import { ReadingView, type ReadingNode } from '@/components/ReadingView'
 
 export const dynamic = 'force-dynamic'
@@ -43,24 +44,16 @@ export async function generateMetadata({
 
 export default async function ReadPage({ params }: { params: Promise<{ nodeId: string }> }) {
   const { nodeId } = await params
-  /*
-   * 관련 질문까지 함께 받는다. 화면이 따로 물으면 첫 화면에 목록이 없다가
-   * 뒤늦게 튀어나온다 — 남은 횟수를 서버에서 받아 오는 것과 같은 이유다.
-   */
   const node = await loadPublicNodeForRender(nodeId)
   if (!node) notFound()
-  // Numeric and differently cased UUID aliases keep working through one permanent URL.
-  // Redirect before loading request-specific quota or related-question data.
   if (nodeId !== node.id) permanentRedirect('/q/' + node.id)
-  const related = await relatedForDisplay(node.id)
 
-  // 남은 횟수를 첫 화면부터 보여준다. 클라이언트가 따로 물으면 한 번 더 왕복하고
-  // 그 사이에 숫자가 없는 순간이 생긴다. 확장 API와 같은 키로 조회해야
-  // 화면이 말하는 값과 실제로 차감되는 값이 어긋나지 않는다.
-  const quotaKey = quotaKeyFromHeaders(await headers())
-  const limit = anonDailyLimit()
-  const used = (await getQuota(quotaKey)).used
-
+  const enabled = publicContentEnabled()
+  const quota = enabled ? null : {
+    used: (await getQuota(quotaKeyFromHeaders(await headers()))).used,
+    limit: anonDailyLimit(),
+  }
+  const related = node.related ?? (enabled ? [] : await relatedForDisplay(node.id))
   const initial: ReadingNode = {
     id: node.id,
     number: node.number,
@@ -92,7 +85,7 @@ export default async function ReadPage({ params }: { params: Promise<{ nodeId: s
         data-account-return-question={node.origin === 'batch' ? `/q/${node.id}` : undefined}
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <ReadingView initialNode={initial} initialQuota={{ used, limit }} />
+      <ReadingView initialNode={initial} initialQuota={quota} />
     </>
   )
 }

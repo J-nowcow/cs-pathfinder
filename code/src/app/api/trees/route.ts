@@ -1,10 +1,9 @@
-import { ensureSeeded } from '@/lib/db/bootstrap'
-import { listTrees, BOARD_PAGE_SIZE } from '@/lib/db/trees'
+import { publicBoard } from '@/lib/public-content/read'
+import { BOARD_PAGE_SIZE } from '@/lib/db/trees'
 import { asCategory } from '@/lib/tree/categories'
 import type { SortMode } from '@/lib/tree/cursor'
 
 export async function GET(request: Request): Promise<Response> {
-  await ensureSeeded()
 
   const params = new URL(request.url).searchParams
 
@@ -12,7 +11,7 @@ export async function GET(request: Request): Promise<Response> {
   // 빈 화면이 남는데, 게시판에서 그건 고장으로 읽힌다
   const sort: SortMode = params.get('sort') === 'popular' ? 'popular' : 'recent'
 
-  const page = await listTrees({
+  const page = await publicBoard({
     sort,
     category: asCategory(params.get('category')),
     cursor: params.get('cursor'),
@@ -20,6 +19,6 @@ export async function GET(request: Request): Promise<Response> {
   })
 
   return Response.json(page, {
-    headers: { 'cache-control': 'public, max-age=15, must-revalidate' },
+    headers: { 'cache-control': 'private, no-store' },
   })
 }

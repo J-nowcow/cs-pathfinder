@@ -1,4 +1,4 @@
-import { getDb } from '@/lib/db/client'
+import { getDb, type Tx } from '@/lib/db/client'
 import { CATEGORIES } from '@/lib/tree/categories'
 import { kstToday } from '@/lib/daily/date'
 import { NOT_FOLDED_SQL } from '@/lib/db/equivalence'
@@ -51,8 +51,9 @@ export async function loadCatalog(
   // Crawl discovery may omit a folded copy only when its representative can be published.
   // Keep the default complete catalog for existing source/history exports.
   opts: { withBody?: boolean; canonicalOnly?: boolean } = {},
+  source?: Tx,
 ): Promise<Catalog> {
-  const db = await getDb()
+  const db = source ?? await getDb()
   const rows = await db.query<Row>(
     `select n.id,
             n.normalized_question as question,
@@ -64,7 +65,7 @@ export async function loadCatalog(
               on t.root_node_id = n.id
              and t.kind = 'daily'
       where n.status = 'ready'
-        and n.origin = 'batch'
+        and n.origin = 'batch' and not n.public_hidden
         and (t.publish_date is null or t.publish_date <= $1::date)
         ${opts.canonicalOnly ? `and not exists (
           select 1 from tree future
@@ -76,7 +77,7 @@ export async function loadCatalog(
            where e.active
              and (e.node_a = n.id or e.node_b = n.id)
              and e.canonical_id <> n.id
-             and c.origin = 'batch' and c.status = 'ready'
+             and c.origin = 'batch' and c.status = 'ready' and not c.public_hidden
              and ${NOT_FOLDED_SQL('c')}
              and not exists (
                select 1 from tree future

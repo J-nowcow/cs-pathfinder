@@ -187,10 +187,17 @@ checks.push(
   'A failed read is shared only within its request; the next request retries successfully',
 )
 
+const dailyRoot = await insertNode({
+  identityScope: 'network',
+  normalizedQuestion: 'Synthetic daily boundary question',
+  body: 'Synthetic daily boundary answer',
+  primaryCategory: 'network',
+  origin: 'batch',
+})
 await db.query(
   `insert into tree (slug, title, kind, category, summary, root_node_id, publish_date)
    values ($1, $2, 'daily', 'network', 'Synthetic daily fixture', $3, '2040-01-02')`,
-  ['daily-2040-01-02', 'Synthetic daily tree', key],
+  ['daily-2040-01-02', 'Synthetic daily tree', dailyRoot],
 )
 const NativeDate = globalThis.Date
 let clock = NativeDate.parse('2040-01-01T14:59:59Z')

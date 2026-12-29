@@ -38,7 +38,6 @@ export function HomeQuestionForm({ banner, practiceQuestion, openPractice }: {
   const heading = useRef<HTMLHeadingElement>(null)
   const aiHeading = useRef<HTMLHeadingElement>(null)
   const composing = useRef(false)
-  const catalog = useRef<ReturnType<typeof loadHomeQuestionSearch> | null>(null)
   const pending = useRef<{ question: string; explicit: boolean } | null>(null)
   const focusResult = useRef<'ai' | 'materials' | 'draft' | false>(false)
   const dialog = ai.current !== null
@@ -120,13 +119,9 @@ export function HomeQuestionForm({ banner, practiceQuestion, openPractice }: {
     setState({ kind: 'loading' })
     const form = event.currentTarget
     const focusedAtSubmit = document.activeElement
-    catalog.current ??= loadHomeQuestionSearch().catch(error => {
-      catalog.current = null
-      throw error
-    })
     let next: SearchState
     try {
-      const search = await catalog.current
+      const search = await loadHomeQuestionSearch()
       next = { kind: 'done', question, results: search(question), explicit: request.explicit }
     } catch {
       next = { kind: 'failed', explicit: request.explicit }

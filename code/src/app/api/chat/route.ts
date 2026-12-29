@@ -52,7 +52,7 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: 'invalid_body' }, 400)
   }
 
-  const node = await loadNode(parsed.node_id)
+  const node = await loadNode(parsed.node_id, { publicRead: true })
   if (!node) return json({ error: 'not_found' }, 404)
 
   /* 확장과 다른 몫 — 접두사로 가른다. 화면이 보여줄 남은 횟수도 이 키로 센다 */

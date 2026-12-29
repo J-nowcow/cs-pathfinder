@@ -30,12 +30,14 @@ export function FreeInput({
   quotaExceeded,
   remaining,
   onSubmit,
+  onFocus,
 }: {
   disabled: boolean
   pending: boolean
   quotaExceeded: boolean
   /** 오늘 새로 팔 수 있는 횟수 */
-  remaining: number
+  remaining: number | null
+  onFocus?: () => void
   onSubmit: (text: string) => void
 }) {
   const [text, setText] = useState('')
@@ -65,6 +67,7 @@ export function FreeInput({
           placeholder={
             quotaExceeded ? '오늘 몫은 다 쓰셨습니다' : '이 질문에서 더 궁금한 내용을 적어 주세요'
           }
+          onFocus={onFocus}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && canSend) {
@@ -89,7 +92,7 @@ export function FreeInput({
             className={`font-mono text-[11px] ${over ? 'text-warn' : 'text-faint'}`}
           >
             {text.length}/{MAX}
-            {!quotaExceeded && remaining <= SHOW_REMAINING_AT && (
+            {!quotaExceeded && remaining !== null && remaining <= SHOW_REMAINING_AT && (
               <span className="ml-2">오늘 {remaining}번 남음</span>
             )}
           </span>

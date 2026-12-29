@@ -85,14 +85,9 @@ describe('GET /api/trees', () => {
     expect((await res.json()).trees).toHaveLength(1)
   })
 
-  it('is publicly cacheable but only briefly', async () => {
+  it('does not share a revocable response', async () => {
     const cc = (await GET(req())).headers.get('cache-control') ?? ''
-    expect(cc).toContain('public')
-    expect(cc).toContain('must-revalidate')
-    expect(cc).not.toContain('stale-while-revalidate')
-
-    const maxAge = Number(/max-age=(\d+)/.exec(cc)?.[1] ?? '9999')
-    expect(maxAge).toBeLessThanOrEqual(60)
+    expect(cc).toBe('private, no-store')
   })
 
   it('returns an empty page rather than an error when there are only link-only maps', async () => {

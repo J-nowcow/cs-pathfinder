@@ -379,7 +379,7 @@ describe('listTrees — 미래 발행분', () => {
 
     for (const query of ['sort=recent', 'sort=popular&scope=published&category=네트워크']) {
       const response = await getBoard(new Request(`http://localhost/api/trees?${query}`))
-      expect(response.headers.get('cache-control')).toBe('public, max-age=15, must-revalidate')
+      expect(response.headers.get('cache-control')).toBe('private, no-store')
       const payload = await response.json()
       expect(payload.trees.map((tree: { title: string }) => tree.title)).toEqual(['발행 2', '발행 1'])
       expect(payload.nextCursor).toBeNull()

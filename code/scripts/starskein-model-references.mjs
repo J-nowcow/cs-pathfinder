@@ -3,7 +3,7 @@ import { createHomeQuestionSearch } from '../src/components/home/home-question-s
 import { continuation, mayUsePriorAnswer, referent, refersToNumberedExample, refersToPreviousExample, suppressEarlier } from '../src/components/home/home-dialog-context.ts'
 import { studySources } from './starskein-study-sources.mjs'
 
-const catalogPath = new URL('../public/orbit/home-question-catalog.json', import.meta.url)
+import { homeQuestionCatalog } from '../orbit-search/home-catalog.js'
 const publicPath = new URL('./starskein-public-references.json', import.meta.url)
 const explicitLink = /(?:그것|이것|그거|이거|그걸|이걸|이전\s*방식|앞의\s*방식|방금\s*말한\s*것)(?:이랑|랑|과|와|보다|에서|로)|(?:그|이)\s*(?:방식|기술|방법)(?:이랑|랑|과|와|보다|에서|로)/u
 const otherSSE = /서버\s*측\s*암호화|서버\s*사이드\s*암호화|server.side encryption|(?:SSE.{0,15}암호화|암호화.{0,15}SSE)|\b(?:s3|simd|sse[234])\b|오차\s*제곱합|sum of squared errors/iu
@@ -152,9 +152,8 @@ const sources = [...existing, ...published]
     }
   })
 
-let librarySearch
+const librarySearch = createHomeQuestionSearch(await homeQuestionCatalog())
 function libraryReference(question) {
-  librarySearch ??= createHomeQuestionSearch(JSON.parse(readFileSync(catalogPath, 'utf8')))
   // A catalogue title by itself is material to read, not model evidence.
   const { explanation } = librarySearch(question)
   if (!explanation) return undefined

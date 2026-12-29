@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ensureSeeded } from '@/lib/db/bootstrap'
-import { listRoots } from '@/lib/db/roots'
+import { publicRoots } from '@/lib/public-content/read'
 import { CATEGORIES, categoryAnchor } from '@/lib/tree/categories'
 import { socialMeta } from '@/lib/site'
 import { TAGS, TAG_NAMES } from '../../../../data/tags'
@@ -38,8 +37,7 @@ export default async function QuestionsPage({
 }: {
   searchParams: Promise<{ tag?: string; level?: string; q?: string }>
 }) {
-  await ensureSeeded()
-  const roots = await listRoots()
+  const roots = await publicRoots()
 
   /*
    * 태그·난이도 필터는 주소로 건다(`?tag=동시성&level=심화`).

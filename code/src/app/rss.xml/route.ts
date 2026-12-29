@@ -1,4 +1,5 @@
 import { ensureSeeded } from '@/lib/db/bootstrap'
+import { getPublicContent } from '@/lib/public-content/read'
 import { getDb } from '@/lib/db/client'
 import { kstToday } from '@/lib/daily/date'
 import { buildRss, type FeedItem } from '@/lib/feed/rss'
@@ -21,7 +22,7 @@ export const dynamic = 'force-dynamic'
 
 const LIMIT = 30
 
-export async function GET() {
+async function liveFeed() {
   await ensureSeeded()
   const db = await getDb()
 
@@ -29,7 +30,7 @@ export async function GET() {
    * **미래 발행분은 뺀다.** 자동 발행이 막힐 때를 대비해 다음 날 것을 미리
    * 뽑아 두는데, 그것이 피드에 실리면 홈에는 없는 질문이 구독자에게 먼저 간다.
    */
-  const rows = await db.query<{
+  return db.query<{
     slug: string
     title: string
     category: string
@@ -44,13 +45,25 @@ export async function GET() {
        from tree t
        join qnode n on n.id = t.root_node_id
       where t.kind = 'daily'
-        and n.status = 'ready'
+        and n.status = 'ready' and n.origin = 'batch' and not n.public_hidden
+        and not exists (select from tree future where future.root_node_id = n.id and future.publish_date > $1::date)
         and t.publish_date <= $1::date
       order by t.publish_date desc
       limit ${LIMIT}`,
     [kstToday()],
   )
 
+}
+
+export async function GET() {
+  const snapshot = await getPublicContent()
+  const rows = snapshot
+    ? snapshot.daily.slice(0, LIMIT).map((tree) => {
+        const node = snapshot.nodes.find((entry) => entry.id === tree.rootNodeId)!
+        return { slug: tree.slug, title: node.question, category: node.primaryCategory,
+          summary: node.body.split('\n\n')[0] ?? '', date: tree.publishDate }
+      })
+    : await liveFeed()
   const items: FeedItem[] = rows.map((r) => ({
     title: r.title,
     link: `${SITE_URL}/t/${r.slug}`,
@@ -71,7 +84,7 @@ export async function GET() {
       headers: {
         'content-type': 'application/rss+xml; charset=utf-8',
         /* 하루 한 번 바뀌는 문서다. 10분 캐시면 아침 발행이 늦어도 곧 따라온다 */
-        'cache-control': 'public, max-age=600, s-maxage=600',
+        'cache-control': 'private, no-store',
       },
     },
   )

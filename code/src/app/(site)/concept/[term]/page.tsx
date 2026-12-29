@@ -3,8 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { GLOSSARY } from '../../../../../data/glossary'
 import { socialMeta } from '@/lib/site'
-import { ensureSeeded } from '@/lib/db/bootstrap'
-import { listSearchableRoots } from '@/lib/db/roots'
+import { publicSearchableRoots } from '@/lib/public-content/read'
 import {
   findGlossaryEntry,
   questionsForConcept,
@@ -33,8 +32,7 @@ export default async function ConceptPage({ params }: PageProps) {
   const entry = findGlossaryEntry(GLOSSARY, term)
   if (!entry) notFound()
 
-  await ensureSeeded()
-  const roots = await listSearchableRoots()
+  const roots = await publicSearchableRoots()
   const questions = questionsForConcept(entry, roots, 5)
   const relatedConcepts = relatedConceptsForConcept(entry, GLOSSARY, roots, 5)
   const search = `/questions?q=${encodeURIComponent(entry.term)}`

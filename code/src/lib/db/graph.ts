@@ -1,4 +1,4 @@
-import { getDb } from '@/lib/db/client'
+import { getDb, type Tx } from '@/lib/db/client'
 import { kstToday } from '@/lib/daily/date'
 import { isMissingTable } from '@/lib/db/missing-table'
 import { MIN_RELATION_VOTES } from '@/lib/db/relations'
@@ -53,8 +53,8 @@ export type MapData = {
  * 순서는 `created_at`이다. 배치가 순서에서 나오므로 먼저 만들어진 질문이
  * 안쪽에 남고 새 질문이 바깥에 붙는다.
  */
-export async function loadMapData(today: string = kstToday()): Promise<MapData> {
-  const db = await getDb()
+export async function loadMapData(today: string = kstToday(), source?: Tx): Promise<MapData> {
+  const db = source ?? await getDb()
 
   const nodes = await db.query<MapNode>(
     `select n.id,
@@ -65,9 +65,12 @@ export async function loadMapData(today: string = kstToday()): Promise<MapData> 
               on t.root_node_id = n.id
              and t.kind = 'daily'
       where n.status = 'ready'
-        and n.origin = 'batch'
+        and n.origin = 'batch' and not n.public_hidden
         and (t.publish_date is null or t.publish_date <= $1::date)
         and ${NOT_FOLDED_SQL('n')}
+        and not exists (
+          select from tree future where future.root_node_id = n.id and future.publish_date > $1::date
+        )
       order by n.created_at asc, n.normalized_question asc`,
     [today],
   )

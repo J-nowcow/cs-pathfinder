@@ -4,6 +4,7 @@ import { after } from 'next/server'
 import { cookies } from 'next/headers'
 import type { Metadata } from 'next'
 import { loadPublicTreeForRender } from '@/lib/server/public-render-reads'
+import { publicContentEnabled, recordPublicTreeView } from '@/lib/public-content/store'
 import { bumpTreeViews } from '@/lib/db/trees'
 import { isValidSlug } from '@/lib/tree/slug'
 import { socialMeta } from '@/lib/site'
@@ -70,7 +71,9 @@ export default async function SharedTreePage({ params }: { params: Promise<{ slu
   //
   // 봇과 미리보기 크롤러도 세어진다. 인증이 없어 사람과 구분할 방법이 지금은 없고,
   // 조회수는 정렬에 쓰지 않아(인기 탭은 upvotes 기준) 부풀어도 순서를 흔들지 않는다.
-  after(() => bumpTreeViews(slug))
+  after(() => publicContentEnabled() && tree.kind === 'daily'
+    ? recordPublicTreeView(tree.id).catch(() => console.error('[public content] view acknowledgement failed'))
+    : bumpTreeViews(slug))
 
   // 식별자가 없으면 아직 아무것도 안 누른 사람이다. 여기서 발급하지 않는다 —
   // 서버 컴포넌트는 쿠키를 못 쓰고, 안 누를 사람에게까지 식별자를 심을 이유도 없다.

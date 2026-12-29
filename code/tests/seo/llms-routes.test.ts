@@ -23,12 +23,12 @@ describe('public machine-readable source routes', () => {
   it.each([
     ['index', index, { canonicalOnly: true }],
     ['full', full, { canonicalOnly: true, withBody: true }],
-  ] as const)('%s remains readable and cacheable while HTML remains the search destination', async (_name, get, options) => {
+  ] as const)('%s remains readable and uncacheable while HTML remains the search destination', async (_name, get, options) => {
     const response = await get()
     expect(response.status).toBe(200)
     expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8')
     expect(response.headers.get('x-robots-tag')).toBe('noindex, follow')
-    expect(response.headers.get('cache-control')).toBe('public, max-age=0, s-maxage=3600')
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(mocks.ensureSeeded).toHaveBeenCalledTimes(1)
     expect(mocks.loadCatalog).toHaveBeenCalledExactlyOnceWith(undefined, options)
     expect(mocks.ensureSeeded.mock.invocationCallOrder[0]).toBeLessThan(mocks.loadCatalog.mock.invocationCallOrder[0])

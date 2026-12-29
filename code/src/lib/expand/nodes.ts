@@ -1,4 +1,4 @@
-import { getDb } from '@/lib/db/client'
+import { getDb, type Tx } from '@/lib/db/client'
 import { isMissingTable } from '@/lib/db/missing-table'
 import { MIN_RELATION_VOTES } from '@/lib/db/relations'
 import { normalizeRelationReason } from '@/lib/relations/reason'
@@ -20,8 +20,9 @@ export type NewNode = {
 }
 
 export async function insertNode(node: NewNode): Promise<string> {
-  const db = await getDb()
-  const rows = await db.query<{ id: string }>(
+  const { changeDirectLinks, changePublicContent } = await import('@/lib/public-content/publish')
+  async function insert(tx: Tx) {
+    const [row] = await tx.query<{ id: string; number: number }>(
     /*
      * `number`를 손으로 적는다. `0011`에서 컬럼 기본값을 뗐기 때문이다 --
      * 기본값은 `on conflict` 경로에서 번호를 태웠다. 여기는 충돌 절이 없어
@@ -30,7 +31,7 @@ export async function insertNode(node: NewNode): Promise<string> {
     `insert into qnode
        (identity_scope, normalized_question, body, primary_category, status, origin, number)
      values ($1, $2, $3, $4, $5, $6, nextval('qnode_number_seq'))
-     returning id`,
+     returning id, number`,
     [
       node.identityScope,
       node.normalizedQuestion,
@@ -39,8 +40,14 @@ export async function insertNode(node: NewNode): Promise<string> {
       node.status ?? 'ready',
       node.origin,
     ],
-  )
-  return rows[0].id
+    )
+    return row
+  }
+  if (node.origin === 'batch') return (await changePublicContent(insert)).id
+  return changeDirectLinks(async (tx) => {
+    const { id, number } = await insert(tx)
+    return { result: id, links: [['node', id], ['node', String(number)]] }
+  })
 }
 
 export async function insertSuggestions(qnodeId: string, texts: string[]): Promise<void> {
@@ -77,11 +84,20 @@ export async function bindAlias(
 export async function ensureEdge(parentId: string, childId: string): Promise<void> {
   if (parentId === childId) return
   const db = await getDb()
-  await db.query(
+  const { publicContentEnabled } = await import('@/lib/public-content/store')
+  const { changePublicContent } = await import('@/lib/public-content/publish')
+  const [pair] = publicContentEnabled() ? await db.query<{ visible: boolean }>(
+    `select (select count(*) = 2 from qnode where id in ($1, $2) and origin = 'batch')
+      and not exists (select from qedge where parent_id = $1 and child_id = $2) as visible`,
+    [parentId, childId],
+  ) : []
+  const write = (tx: Tx) => tx.query(
     `insert into qedge (parent_id, child_id) values ($1, $2)
      on conflict (parent_id, child_id) do nothing`,
     [parentId, childId],
   )
+  if (pair?.visible) await changePublicContent(write)
+  else await write(db)
 }
 
 export async function resolveSuggestion(
@@ -376,14 +392,15 @@ export const RELATED_DISPLAY_LIMIT = 5
 export async function relatedForDisplay(
   nodeId: string,
   limit: number = RELATED_DISPLAY_LIMIT,
+  visibility?: { source: Tx; ids?: string[]; vector?: boolean },
 ): Promise<RelatedNode[]> {
   if (limit <= 0) return []
 
-  const out = await relatedByRelation(nodeId, limit)
-  if (out.length >= limit) return out
+  const out = await relatedByRelation(nodeId, limit, visibility)
+  if (out.length >= limit || visibility?.vector === false) return out
 
   const seen = new Set(out.map((r) => r.id))
-  for (const v of await relatedByVector(nodeId, limit)) {
+  for (const v of await relatedByVector(nodeId, limit, visibility)) {
     if (out.length >= limit) break
     if (seen.has(v.id)) continue
     seen.add(v.id)
@@ -407,8 +424,8 @@ export async function relatedForDisplay(
  * `distinct on`으로 표를 가장 많이 받은 한 줄만 남긴다 — 그 줄의 이유가
  * 가장 여러 번 확인된 이유다.
  */
-async function relatedByRelation(nodeId: string, limit: number): Promise<RelatedNode[]> {
-  const db = await getDb()
+async function relatedByRelation(nodeId: string, limit: number, visibility?: { source: Tx; ids?: string[]; vector?: boolean }): Promise<RelatedNode[]> {
+  const db = visibility?.source ?? await getDb()
 
   try {
     const rows = await db.query<{
@@ -431,6 +448,9 @@ async function relatedByRelation(nodeId: string, limit: number): Promise<Related
             and n.status = 'ready'
             and n.id <> $1
             and n.number is not null
+            ${visibility?.ids ? 'and n.id = any($4::uuid[])' : visibility ? `and n.origin = 'batch'
+              and not n.public_hidden and not exists (select from tree where root_node_id = n.id
+                and publish_date > (now() at time zone 'Asia/Seoul')::date)` : ''}
             and ${NOT_FOLDED_SQL('n')}
           order by n.id, r.votes desc
        )
@@ -438,7 +458,7 @@ async function relatedByRelation(nodeId: string, limit: number): Promise<Related
          from picked
         order by votes desc, created_at asc
         limit $2`,
-      [nodeId, limit, MIN_RELATION_VOTES],
+      [nodeId, limit, MIN_RELATION_VOTES, ...(visibility?.ids ? [visibility.ids] : [])],
     )
 
     return rows.map((r) => ({
@@ -473,9 +493,9 @@ async function relatedByRelation(nodeId: string, limit: number): Promise<Related
  * 질문이고, 그 문턱이 0.76이다. 실측 분포(321편 51,360쌍)에서 0.85는
  * 99분위 위라 목록이 거의 늘 비기도 한다.
  */
-async function relatedByVector(nodeId: string, limit: number): Promise<RelatedNode[]> {
+async function relatedByVector(nodeId: string, limit: number, visibility?: { source: Tx; ids?: string[]; vector?: boolean }): Promise<RelatedNode[]> {
   if (limit <= 0) return []
-  const db = await getDb()
+  const db = visibility?.source ?? await getDb()
 
   try {
     const rows = await db.query<{
@@ -495,12 +515,15 @@ async function relatedByVector(nodeId: string, limit: number): Promise<RelatedNo
         where n.status = 'ready'
           and n.id <> $1
           and n.number is not null
+            ${visibility?.ids ? 'and n.id = any($4::uuid[])' : visibility ? `and n.origin = 'batch'
+              and not n.public_hidden and not exists (select from tree where root_node_id = n.id
+                and publish_date > (now() at time zone 'Asia/Seoul')::date)` : ''}
           and n.embedding is not null
           and ${NOT_FOLDED_SQL('n')}
           and 1 - (n.embedding::vector(${EMBED_DIM}) <=> me.v) >= $3
         order by n.embedding::vector(${EMBED_DIM}) <=> me.v asc, n.created_at asc
         limit $2`,
-      [nodeId, limit, RELATION_MIN_SIMILARITY],
+      [nodeId, limit, RELATION_MIN_SIMILARITY, ...(visibility?.ids ? [visibility.ids] : [])],
     )
 
     return rows.map((r) => ({
@@ -544,13 +567,13 @@ export async function linkEquivalent(
 ): Promise<void> {
   if (a === b) return
   const [lo, hi] = a < b ? [a, b] : [b, a]
-  const db = await getDb()
-  await db.query(
+  const { changePublicContent } = await import('@/lib/public-content/publish')
+  await changePublicContent((tx) => tx.query(
     `insert into qnode_equivalence (node_a, node_b, decided_by, decision_id, canonical_id)
      values ($1, $2, $3, $4, $5)
      on conflict (node_a, node_b) do nothing`,
     [lo, hi, decidedBy, decisionId ?? null, canonicalId ?? null],
-  )
+  ))
 }
 
 export async function recordEvent(args: {

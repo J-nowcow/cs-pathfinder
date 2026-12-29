@@ -8,7 +8,6 @@ import origins from '../site-origins.json' with { type: 'json' };
 import publicRoutes from './routes.json' with { type: 'json' };
 import { notes } from './src/notes.js';
 import { publicSearchCatalog } from './catalog.js';
-import { homeQuestionCatalog } from './home-catalog.js';
 
 const { values } = parseArgs({
   options: { out: { type: 'string' }, 'canonical-origin': { type: 'string' }, index: { type: 'boolean' }, service: { type: 'boolean' } },
@@ -199,7 +198,3 @@ const catalog = service ? publicSearchCatalog() : [];
 const searchModule = 'export default ' + safeJson(catalog) + ';\n';
 if (gzipSync(searchModule).byteLength > 8_192) throw new Error('Keep the compressed public search catalog under 8 KiB.');
 await writeFile(join(output, 'catalog.js'), searchModule);
-
-if (service) {
-  await writeFile(join(output, 'home-question-catalog.json'), safeJson(await homeQuestionCatalog()));
-}
