@@ -100,6 +100,7 @@ const leaseMs = 750
 
 // Keep this bound across every writer version that can see a v1 generation.
 export const PUBLIC_LEASE_DRAIN_MS = 1_500
+const fullDrainReadMs = PUBLIC_LEASE_DRAIN_MS - 100
 
 export async function fencePublicContent(): Promise<string> {
   const fence = 'fenced:' + randomUUID()
@@ -211,7 +212,17 @@ const processCache = globalThis as typeof globalThis & { starskeinPublicSnapshot
 
 function withinLease(check: CheckStart) {
   const elapsed = Date.now() - check.wall
-  return elapsed >= 0 && elapsed < leaseMs && performance.now() - check.monotonic < leaseMs
+  const monotonicElapsed = performance.now() - check.monotonic
+  const window = readWindowMs()
+  return elapsed >= 0 && elapsed < window && monotonicElapsed >= 0 && monotonicElapsed < window
+}
+
+function readWindowMs() {
+  // Only an already guarded leased publication can authorize this window.
+  // Reuse the drain required of every v1 writer, including earlier releases.
+  return confirmedPublicViews() && process.env.PUBLIC_CONTENT_FULL_DRAIN_READS === '1'
+    && process.env.PUBLIC_CONTENT_READ_LEASE === '1' && process.env.PUBLIC_CONTENT_DIRECT_INDEX === '1'
+    ? fullDrainReadMs : leaseMs
 }
 
 function leaseValid(check: Authority | undefined): check is Authority {
@@ -225,7 +236,7 @@ async function checkAuthority(
   if (source && confirmedPublicViews()) {
     const sample = viewSample(source.snapshot)
     if (sample.ids.length > 0 && sample.ids.length <= maxConfirmedSample
-      && start.monotonic - sample.lastRequested < 2 * viewSampleMs) {
+      && start.monotonic - sample.lastRequested < 2 * readWindowMs()) {
       const [version, ...counts] = await redis<Array<string | null>>(
         'MGET', pointer(), ...sample.ids.map((id) => key('views:' + id)),
       )
@@ -322,7 +333,9 @@ export function confirmedPublicViews(): boolean {
 }
 
 export async function confirmPublicTreeView(id: string) {
-  return requestBatches().confirmedView(id)
+  const batches = requestBatches()
+  return process.env.PUBLIC_CONTENT_CONFIRMED_VIEW_PAIRS === '1'
+    ? batches.confirmedViewPair(id) : batches.confirmedView(id)
 }
 
 export async function recordPublicTreeView(id: string) {
@@ -396,9 +409,9 @@ function batchRequests<T>(run: (keys: string[]) => Promise<T[]>) {
   })
 }
 
-const viewSampleMs = 750
 const maxConfirmedSample = 128
 const viewFlushMs = 250
+const confirmedPairMs = 4
 
 function experimentalViews() {
   return process.env.PUBLIC_CONTENT_EXPERIMENTAL_VIEWS === '1'
@@ -419,7 +432,7 @@ function sampledViews(snapshot: PublicContent) {
   const sample = viewSample(snapshot)
   const started = performance.now()
   sample.lastRequested = started
-  if (sample.result && started - sample.started < viewSampleMs) return sample.result
+  if (sample.result && started - sample.started < readWindowMs()) return sample.result
   const result = readBoardViews(sample.ids)
     .then((counts) => toViewMap(sample.ids, counts))
     .catch((error: unknown) => {
@@ -431,17 +444,23 @@ function sampledViews(snapshot: PublicContent) {
   return result
 }
 
-function viewIncrements(schedule: (flush: () => void) => void) {
-  const waiting = new Map<string, BatchRequest<number>[]>()
+function viewIncrements(delayMs?: number, pair = false) {
+  const waiting = new Map<string, {
+    requests: BatchRequest<number>[]
+    pair?: { until: number; flush: () => void }
+  }>()
   return (id: string) => new Promise<number>((resolve, reject) => {
     const active = waiting.get(id)
     if (active) {
-      active.push({ resolve, reject })
-      return
+      if (!active.pair || performance.now() < active.pair.until) {
+        active.requests.push({ resolve, reject })
+        active.pair?.flush()
+        return
+      }
+      active.pair.flush()
     }
     const requests = [{ resolve, reject }]
-    waiting.set(id, requests)
-    schedule(async () => {
+    const flush = async () => {
       waiting.delete(id)
       try {
         const total = requests.length === 1
@@ -457,7 +476,19 @@ function viewIncrements(schedule: (flush: () => void) => void) {
         // An ambiguous write must not be retried and counted twice.
         for (const request of requests) request.reject(error)
       }
-    })
+    }
+    if (delayMs === undefined) {
+      waiting.set(id, { requests })
+      setImmediate(flush)
+    } else {
+      const until = performance.now() + delayMs
+      const timer = setTimeout(flush, delayMs)
+      const partner = pair ? { until, flush: () => {
+        clearTimeout(timer)
+        void flush()
+      } } : undefined
+      waiting.set(id, { requests, pair: partner })
+    }
   })
 }
 
@@ -472,9 +503,10 @@ function createBatches() {
       }
       return (await redis<number[]>('SMISMEMBER', legacyLinks(), ...digests)).map((found) => found === 1)
     }),
-    view: viewIncrements((run) => { setTimeout(run, 2) }),
-    delayedView: viewIncrements((run) => { setTimeout(run, viewFlushMs) }),
-    confirmedView: viewIncrements((run) => { setImmediate(run) }),
+    view: viewIncrements(2),
+    delayedView: viewIncrements(viewFlushMs),
+    confirmedView: viewIncrements(),
+    confirmedViewPair: viewIncrements(confirmedPairMs, true),
   }
 }
 

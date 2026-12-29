@@ -5,7 +5,7 @@ import {
   confirmPublicTreeView, mayHaveDirectLink, publicBoardViews, publicTreeViews, readPublicContent, recordPublicTreeView,
 } from '@/lib/public-content/store'
 
-const snapshot = { format: PUBLIC_FORMAT, builtFor: '2026-12-29' }
+const snapshot = { format: PUBLIC_FORMAT, builtFor: '2026-12-29', daily: [] }
 const version = 'ready:leased-v1:edition'
 const response = (result: unknown) => Response.json({ result })
 
@@ -42,6 +42,42 @@ describe('public snapshot authority', () => {
     expect(await readPublicContent()).toEqual(snapshot)
     vi.advanceTimersByTime(1)
     expect(await readPublicContent()).toBeNull()
+    expect(fetcher).toHaveBeenCalledTimes(3)
+  })
+
+  it('rechecks authority before the writer drain ends and rejects a delayed reply', async () => {
+    vi.stubEnv('PUBLIC_CONTENT_CONFIRMED_VIEWS', '1')
+    vi.stubEnv('PUBLIC_CONTENT_FULL_DRAIN_READS', '1')
+    vi.stubEnv('PUBLIC_CONTENT_DIRECT_INDEX', '1')
+    let release!: (reply: Response) => void
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(version))
+      .mockResolvedValueOnce(response(JSON.stringify(snapshot)))
+      .mockImplementationOnce(() => new Promise((resolve) => { release = resolve }))
+    vi.stubGlobal('fetch', fetcher)
+    expect(await readPublicContent()).toEqual(snapshot)
+    vi.advanceTimersByTime(1_399)
+    expect(await readPublicContent()).toEqual(snapshot)
+    vi.advanceTimersByTime(1)
+    const renewed = readPublicContent()
+    expect(fetcher).toHaveBeenCalledTimes(3)
+    vi.advanceTimersByTime(1_400)
+    release(response(version))
+    await expect(renewed).resolves.toBeNull()
+  })
+
+  it('renews on wall-clock rollback even inside the extended interval', async () => {
+    vi.stubEnv('PUBLIC_CONTENT_CONFIRMED_VIEWS', '1')
+    vi.stubEnv('PUBLIC_CONTENT_FULL_DRAIN_READS', '1')
+    vi.stubEnv('PUBLIC_CONTENT_DIRECT_INDEX', '1')
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(version))
+      .mockResolvedValueOnce(response(JSON.stringify(snapshot)))
+      .mockResolvedValueOnce(response('fenced:next'))
+    vi.stubGlobal('fetch', fetcher)
+    expect(await readPublicContent()).toEqual(snapshot)
+    vi.setSystemTime(Date.now() - 1)
+    await expect(readPublicContent()).resolves.toBeNull()
     expect(fetcher).toHaveBeenCalledTimes(3)
   })
 
@@ -201,6 +237,31 @@ describe('public snapshot authority', () => {
     const commands = fetcher.mock.calls.map(([, options]) => JSON.parse(String(options?.body)))
     expect(commands.map(([verb]) => verb)).toEqual(['INCRBY', 'INCR'])
     expect(commands[0][2]).toBe(2)
+  })
+
+  it('dispatches a pair early, keeps different keys separate, and clears the deadline', async () => {
+    vi.stubEnv('PUBLIC_CONTENT_CONFIRMED_VIEW_PAIRS', '1')
+    vi.useFakeTimers({ toFake: ['Date', 'performance', 'setTimeout', 'clearTimeout'] })
+    let acknowledge!: (reply: Response) => void
+    const fetcher = vi.fn<typeof fetch>()
+      .mockImplementationOnce(() => new Promise((resolve) => { acknowledge = resolve }))
+      .mockResolvedValueOnce(response(1))
+    vi.stubGlobal('fetch', fetcher)
+    const first = confirmPublicTreeView('paired')
+    const different = confirmPublicTreeView('different')
+    expect(fetcher).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    const second = confirmPublicTreeView('paired')
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    const pairResults = Promise.all([first, second])
+    acknowledge(response(12))
+    await expect(pairResults).resolves.toEqual([11, 12])
+    await vi.advanceTimersByTimeAsync(10)
+    await expect(different).resolves.toBe(1)
+    const commands = fetcher.mock.calls.map(([, options]) => JSON.parse(String(options?.body)))
+    expect(commands.map(([verb, key, delta]) => [verb, key.split(':').at(-1), delta])).toEqual([
+      ['INCRBY', 'paired', 2], ['INCR', 'different', undefined],
+    ])
   })
 
   it('refreshes board counts with the authority only when the publication still matches', async () => {
