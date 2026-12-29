@@ -11,7 +11,10 @@ export async function refreshPublicContent() {
   if (!publicContentEnabled()) throw new Error('Public content publication is disabled')
   const db = await getDb()
   await db.transaction(async (tx) => {
+    await tx.query("set local lock_timeout = '5s'")
     await lock(tx)
+    const [control] = await tx.query<{ guarded: boolean }>('select guarded from public_content_control')
+    if (!control) throw new Error('Public content guard is unavailable')
     // Wait out earlier writes, including legacy writers during initial activation.
     await tx.query(`lock table qnode, tree, qnode_suggestion, tree_occurrence, qnode_equivalence,
       qedge, semantic_relation in share mode`)
@@ -19,7 +22,12 @@ export async function refreshPublicContent() {
     if (!content.nodes.length) throw new Error('Refusing to publish an empty public corpus')
     // A failed DB commit must not leave a ready snapshot while legacy writes remain enabled.
     const version = await fencePublicContent()
-    await tx.query('update public_content_control set guarded = true where not guarded')
+    if (!control.guarded) {
+      const [enabled] = await tx.query<{ guarded: boolean }>(
+        'update public_content_control set guarded = true where not guarded returning guarded',
+      )
+      if (!enabled?.guarded) throw new Error('Public content guard could not be enabled')
+    }
     return { version, content }
   }).then(async ({ version, content }) => {
     await db.transaction(async (tx) => {

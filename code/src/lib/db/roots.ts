@@ -1,4 +1,4 @@
-import { publicNodeHiddenSql } from '@/lib/db/public-visibility'
+import { publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb, type Tx } from '@/lib/db/client'
 import { NOT_FOLDED_SQL, CANONICAL_JOIN_SQL } from '@/lib/db/equivalence'
 import { kstToday } from '@/lib/daily/date'
@@ -55,11 +55,7 @@ export async function listRoots(opts: { limit?: number; source?: Tx; today?: str
      from qnode
      where origin = 'batch' and status = 'ready' and not ${publicNodeHiddenSql('qnode')}
        and ${NOT_FOLDED_SQL('qnode')}
-       and not exists (
-         select 1 from tree t
-          where t.root_node_id = qnode.id
-            and t.publish_date > $1::date
-       )
+       and not ${publicNodeEmbargoSql('qnode.id', '$1::date')}
      order by created_at ${opts.limit ? 'desc' : 'asc'}, normalized_question asc
      ${opts.limit ? `limit ${Math.max(1, Math.floor(opts.limit))}` : ''}`,
     [opts.today ?? kstToday()],
@@ -89,11 +85,7 @@ export async function listSearchableRoots(source?: Tx, today = kstToday()): Prom
        from qnode
       where origin = 'batch' and status = 'ready' and not ${publicNodeHiddenSql('qnode')}
         and ${NOT_FOLDED_SQL('qnode')}
-        and not exists (
-          select 1 from tree t
-           where t.root_node_id = qnode.id
-             and t.publish_date > $1::date
-        )
+        and not ${publicNodeEmbargoSql('qnode.id', '$1::date')}
       order by created_at asc, normalized_question asc`,
     [today],
   )
@@ -150,11 +142,7 @@ export async function listRootsByQuestions(
           select from qnode c where c.id = canon.id
             and (${publicNodeHiddenSql('c')} or c.status <> 'ready' or c.origin <> 'batch')
         )
-        and not exists (
-          select 1 from tree t
-           where t.root_node_id = coalesce(canon.id, n.id)
-             and t.publish_date > $1::date
-        )
+        and not ${publicNodeEmbargoSql('coalesce(canon.id, n.id)', '$1::date')}
       order by n.normalized_question asc, coalesce(canon.id, n.id) asc`,
     [today, normalized],
   )
@@ -179,11 +167,7 @@ export async function countRoots(today: string = kstToday(), source?: Tx): Promi
     `select count(*) as n
        from qnode
       where origin = 'batch' and status = 'ready' and not ${publicNodeHiddenSql('qnode')}
-        and not exists (
-          select 1 from tree t
-           where t.root_node_id = qnode.id
-             and t.publish_date > $1::date
-        )`,
+        and not ${publicNodeEmbargoSql('qnode.id', '$1::date')}`,
     [today],
   )
   return Number(rows[0]?.n ?? 0)

@@ -7,7 +7,6 @@ import { siteUrl } from '@/lib/site'
 import { headers } from 'next/headers'
 import { getQuota } from '@/lib/quota'
 import { quotaKeyFromHeaders, anonDailyLimit } from '@/lib/quota/key'
-import { relatedForDisplay } from '@/lib/expand/nodes'
 import { publicContentEnabled } from '@/lib/public-content/store'
 import { ReadingView, type ReadingNode } from '@/components/ReadingView'
 
@@ -53,7 +52,7 @@ export default async function ReadPage({ params }: { params: Promise<{ nodeId: s
     used: (await getQuota(quotaKeyFromHeaders(await headers()))).used,
     limit: anonDailyLimit(),
   }
-  const related = node.related ?? (enabled ? [] : await relatedForDisplay(node.id))
+  const related = node.related ?? []
   const initial: ReadingNode = {
     id: node.id,
     number: node.number,

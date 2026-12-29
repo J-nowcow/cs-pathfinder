@@ -1,4 +1,4 @@
-import { publicNodeHiddenSql } from '@/lib/db/public-visibility'
+import { publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb } from '@/lib/db/client'
 import { NORMALIZER_VERSION } from '@/lib/llm/gate'
 import { relatedForDisplay, type RelatedNode } from '@/lib/expand/nodes'
@@ -101,8 +101,7 @@ export async function loadNode(
   const db = await getDb()
 
   const visibility = opts.publicRead ? `and not ${publicNodeHiddenSql('qnode')}
-    and not exists (select from tree where root_node_id = qnode.id
-      and publish_date > (now() at time zone 'Asia/Seoul')::date)
+    and not ${publicNodeEmbargoSql('qnode.id', "(now() at time zone 'Asia/Seoul')::date")}
     ${opts.onDemandOnly ? "and origin = 'on_demand'" : ''}` : ''
   const nodes = isNumber(nodeId)
     ? await db.query<NodeRow>(
@@ -121,8 +120,13 @@ export async function loadNode(
 
   /* 꼬리질문은 UUID로 걸려 있다. 주소가 번호였어도 여기서는 찾은 노드의 id를 쓴다 */
   const suggestions = await db.query<SuggestionRow>(
-    `select id, text, target_node_id from qnode_suggestion
-     where qnode_id = $1 order by position asc`,
+    `select id, text, target_node_id from qnode_suggestion s
+     where qnode_id = $1
+      ${opts.publicRead ? `and not exists (
+        select from qnode target where target.id = s.target_node_id
+          and (${publicNodeHiddenSql('target')} or ${publicNodeEmbargoSql('target.id', "(now() at time zone 'Asia/Seoul')::date")})
+      )` : ''}
+     order by position asc`,
     [n.id],
   )
 

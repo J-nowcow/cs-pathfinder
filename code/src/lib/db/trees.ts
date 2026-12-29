@@ -1,4 +1,4 @@
-import { publicNodeHiddenSql } from '@/lib/db/public-visibility'
+import { publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb, type Tx } from '@/lib/db/client'
 import { newSlug } from '@/lib/tree/slug'
 import { normalizeTitle, deriveSummary } from '@/lib/tree/title'
@@ -129,8 +129,7 @@ export async function createSharedTree(input: {
     `select id, normalized_question, primary_category
      from qnode where id = any($1::uuid[]) and status = 'ready'
        and not ${publicNodeHiddenSql('qnode')}
-       and not exists (select from tree future where future.root_node_id = qnode.id
-         and future.publish_date > (now() at time zone 'Asia/Seoul')::date)`,
+       and not ${publicNodeEmbargoSql('qnode.id', "(now() at time zone 'Asia/Seoul')::date")}`,
     [nodeIds],
   )
   if (known.length !== nodeIds.length) return { ok: false, reason: 'unknown_node' }
@@ -244,7 +243,7 @@ export async function loadTreeBySlug(slug: string, source?: Tx, today = kstToday
            select from tree_occurrence o where o.tree_id = t.id and o.qnode_id = n.id))
            and (${publicNodeHiddenSql('n')} or n.status <> 'ready'
              or (t.kind = 'daily' and n.origin <> 'batch')
-             or exists (select from tree future where future.root_node_id = n.id and future.publish_date > $2::date))
+             or ${publicNodeEmbargoSql('n.id', '$2::date')})
       ) and (t.kind <> 'daily' or t.author_id is null)` : ''}`,
     [slug, today],
   )
@@ -316,7 +315,7 @@ export async function listTrees(opts: {
       `not exists (
         select from tree_occurrence o join qnode child on child.id = o.qnode_id
          where o.tree_id = t.id and (${publicNodeHiddenSql('child')} or child.status <> 'ready' or child.origin <> 'batch'
-           or exists (select from tree future where future.root_node_id = child.id and future.publish_date > $1::date))
+           or ${publicNodeEmbargoSql('child.id', '$1::date')})
       )`)
   }
 

@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from 'node:crypto'
+import { createHash, createHmac, randomUUID } from 'node:crypto'
 import { promisify } from 'node:util'
 import { gzip, gunzip } from 'node:zlib'
 import { PUBLIC_FORMAT, type PublicContent } from './model'
@@ -6,6 +6,7 @@ import { PUBLIC_FORMAT, type PublicContent } from './model'
 const gzipContent = promisify(gzip)
 const gunzipContent = promisify(gunzip)
 const gzipPrefix = 'gzip:'
+const maxContentBytes = 32 * 1024 * 1024
 
 async function encodeContent(content: PublicContent) {
   const serialized = JSON.stringify(content)
@@ -16,7 +17,7 @@ async function encodeContent(content: PublicContent) {
 
 async function decodeContent(stored: string) {
   const serialized = stored.startsWith(gzipPrefix)
-    ? (await gunzipContent(Buffer.from(stored.slice(gzipPrefix.length), 'base64'))).toString('utf8')
+    ? (await gunzipContent(Buffer.from(stored.slice(gzipPrefix.length), 'base64'), { maxOutputLength: maxContentBytes })).toString('utf8')
     : stored
   const content = JSON.parse(serialized) as PublicContent
   if (content.format !== PUBLIC_FORMAT) throw new Error('Public content format mismatch')
@@ -50,7 +51,7 @@ function settings() {
 }
 
 export function publicContentEnabled(): boolean {
-  return process.env.PUBLIC_CONTENT_ENABLED === '1'
+  return process.env.PUBLIC_CONTENT_ENABLED === '1' && process.env.VERCEL_ENV !== 'preview'
 }
 
 async function redis<T>(...command: Array<string | number>): Promise<T> {
@@ -132,7 +133,7 @@ export async function writePublicContent(
 type SnapshotRead = Promise<PublicContent | null>
 type SnapshotCache = {
   endpoint: string
-  token: string
+  tokenHash: string
   prefix: string
   latest?: { version: string; content: SnapshotRead }
   pending: Map<string, SnapshotRead>
@@ -145,9 +146,10 @@ export async function readPublicContent(): Promise<PublicContent | null> {
   if (!publicContentEnabled()) return null
   const config = settings()
   const endpoint = config.endpoint.href
+  const tokenHash = createHash('sha256').update(config.token).digest('hex')
   let cache = processCache.starskeinPublicSnapshotCache
-  if (!cache || cache.endpoint !== endpoint || cache.prefix !== config.prefix || cache.token !== config.token) {
-    cache = { endpoint, prefix: config.prefix, token: config.token, pending: new Map() }
+  if (!cache || cache.endpoint !== endpoint || cache.prefix !== config.prefix || cache.tokenHash !== tokenHash) {
+    cache = { endpoint, prefix: config.prefix, tokenHash, pending: new Map() }
     processCache.starskeinPublicSnapshotCache = cache
   }
   // The shared authority is checked every request. In-process reuse is only a bandwidth optimization.

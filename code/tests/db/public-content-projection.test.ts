@@ -16,6 +16,7 @@ describe('public content projection', () => {
     const visible = await add('Public neighbour')
     const embargoed = await add('EMBARGOED_CANARY')
     const hidden = await add('HIDDEN_CANARY')
+    const futureChild = await add('FUTURE_CHILD_CANARY')
     const privateNode = await add('PERSONAL_CANARY', 'on_demand')
     const expired = await add('WITHDRAWN_CANARY')
     await db.query("update qnode set public_hidden = true where id = $1", [hidden])
@@ -29,6 +30,11 @@ describe('public content projection', () => {
     await db.query("insert into qnode_suggestion(qnode_id,text,position,target_node_id) values ($1,'Follow-up',0,$2)",
       [root, privateNode])
 
+    await db.query(`insert into tree_occurrence(tree_id, qnode_id, position)
+      select id, $1, 0 from tree where root_node_id = $2`, [futureChild, embargoed])
+    await db.query(`insert into qnode_suggestion(qnode_id,text,position,target_node_id)
+      values ($1,'HIDDEN_SUGGESTION_CANARY',1,$2)`, [root, hidden])
+
     const first = await projectPublicContent(db, '2026-12-29')
     const node = first.nodes.find((row) => row.id === root)!
     expect(node.number).toBeGreaterThan(0)
@@ -38,7 +44,7 @@ describe('public content projection', () => {
     expect(JSON.stringify(first)).not.toMatch(/CANARY|abcdefghjkmn/)
 
     const second = await projectPublicContent(db, '2026-12-30')
-    expect(second.nodes.map((row) => row.id)).toContain(embargoed)
+    expect(second.nodes.map((row) => row.id)).toEqual(expect.arrayContaining([embargoed, futureChild]))
     expect(second.daily[0].rootNodeId).toBe(embargoed)
     expect(JSON.stringify(second)).not.toMatch(/HIDDEN_CANARY|PERSONAL_CANARY|SHARED_TREE_CANARY|WITHDRAWN_CANARY/)
   })

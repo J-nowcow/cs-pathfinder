@@ -1,4 +1,4 @@
-import { publicNodeHiddenSql } from '@/lib/db/public-visibility'
+import { publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { ensureSeeded } from '@/lib/db/bootstrap'
 import { getPublicContent } from '@/lib/public-content/read'
 import { getDb } from '@/lib/db/client'
@@ -47,7 +47,7 @@ async function liveFeed() {
        join qnode n on n.id = t.root_node_id
       where t.kind = 'daily'
         and n.status = 'ready' and n.origin = 'batch' and not ${publicNodeHiddenSql('n')}
-        and not exists (select from tree future where future.root_node_id = n.id and future.publish_date > $1::date)
+        and not ${publicNodeEmbargoSql('n.id', '$1::date')}
         and t.publish_date <= $1::date
       order by t.publish_date desc
       limit ${LIMIT}`,

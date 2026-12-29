@@ -1,4 +1,4 @@
-import { publicNodeHiddenSql } from '@/lib/db/public-visibility'
+import { publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { ensureSeeded } from '@/lib/db/bootstrap'
 import { getDb } from '@/lib/db/client'
 import { getTodayTree } from '@/lib/daily/today'
@@ -112,8 +112,7 @@ async function searchAnswer(utterance: string): Promise<Response> {
               1 - (n.embedding::vector(${vec.length}) <=> $1::vector(${vec.length})) as sim
          from qnode n
         where n.status = 'ready' and n.origin = 'batch' and not ${publicNodeHiddenSql('n')}
-          and not exists (select from tree future where future.root_node_id = n.id
-            and future.publish_date > (now() at time zone 'Asia/Seoul')::date)
+          and not ${publicNodeEmbargoSql('n.id', "(now() at time zone 'Asia/Seoul')::date")}
           and n.number is not null
           and n.embedding is not null
           and 1 - (n.embedding::vector(${vec.length}) <=> $1::vector(${vec.length})) >= $2

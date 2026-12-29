@@ -75,7 +75,7 @@ export async function seedExampleNodes(source?: Tx): Promise<{ inserted: number;
   const [schema] = await db.query<{ ledger: boolean }>(
     "select to_regclass('public.public_content_withdrawal') is not null as ledger",
   )
-  const withdrawn = new Set(schema.ledger
+  const withdrawn = new Set(schema?.ledger
     ? (await db.query<{ question: string }>('select question from public_content_withdrawal'))
       .map((row) => row.question)
     : [])

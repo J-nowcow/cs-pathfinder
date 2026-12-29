@@ -1,4 +1,4 @@
-import { publicNodeHiddenSql } from '@/lib/db/public-visibility'
+import { publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb, type Tx } from '@/lib/db/client'
 import { kstToday } from '@/lib/daily/date'
 import { isMissingTable } from '@/lib/db/missing-table'
@@ -69,9 +69,7 @@ export async function loadMapData(today: string = kstToday(), source?: Tx): Prom
         and n.origin = 'batch' and not ${publicNodeHiddenSql('n')}
         and (t.publish_date is null or t.publish_date <= $1::date)
         and ${NOT_FOLDED_SQL('n')}
-        and not exists (
-          select from tree future where future.root_node_id = n.id and future.publish_date > $1::date
-        )
+        and not ${publicNodeEmbargoSql('n.id', '$1::date')}
       order by n.created_at asc, n.normalized_question asc`,
     [today],
   )
