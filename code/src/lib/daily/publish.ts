@@ -1,3 +1,4 @@
+import { deletePublicNode } from '@/lib/db/delete-public-node'
 import type { Tx } from '@/lib/db/client'
 import { changePublicContent } from '@/lib/public-content/publish'
 import { questionHash } from '@/lib/expand/hash'
@@ -77,7 +78,7 @@ async function commitPublish(args: {
         await tx.query('update topic_seed set consumed_at = null where id = $1', [dup[0].seed_id])
       }
       // 루트를 지우면 tree가 on delete cascade로 따라 사라진다
-      await tx.query('delete from qnode where id = $1', [dup[0].root_node_id])
+      await deletePublicNode(tx, dup[0].root_node_id)
     }
 
     const inserted = await tx.query<{ id: string }>(

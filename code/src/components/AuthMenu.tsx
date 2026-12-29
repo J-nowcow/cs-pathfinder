@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { authClient } from '@/lib/auth/client'
+import { authClient, SESSION_UNAVAILABLE_MESSAGE } from '@/lib/auth/client'
 import { accountEntryHref } from '@/lib/account-return'
 import { PUBLIC_SITE_ORIGIN } from '@/lib/site'
 
@@ -41,7 +41,7 @@ function signInEntry() {
 }
 
 export function AuthMenu() {
-  const { data: session, isPending } = authClient.useSession()
+  const { data: session, isPending, error } = authClient.useSession()
   const [open, setOpen] = useState(false)
   /*
    * 서버는 누가 로그인했는지 모르고 브라우저는 저장된 세션을 즉시 안다.
@@ -86,6 +86,15 @@ export function AuthMenu() {
    * 밀린다. 이 줄은 폰에서 여유가 2px밖에 없어서 그 흔들림이 그대로 보인다.
    */
   if (!mounted || isPending) return <div className="h-11 w-8 shrink-0 sm:w-9" aria-hidden />
+
+  if (error) {
+    return (
+      <Link href="/me#account" aria-label={SESSION_UNAVAILABLE_MESSAGE} title={SESSION_UNAVAILABLE_MESSAGE}
+        className={`${BUTTON} text-muted hover:text-ink`}>
+        <PersonIcon />
+      </Link>
+    )
+  }
 
   if (!session) {
     if (window.location.origin === PUBLIC_SITE_ORIGIN) {

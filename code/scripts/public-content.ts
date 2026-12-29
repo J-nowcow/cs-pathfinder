@@ -1,3 +1,4 @@
+import { deletePublicNode } from '../src/lib/db/delete-public-node'
 import { getPool } from '../src/lib/db/client'
 import { changePublicContent, refreshPublicContent } from '../src/lib/public-content/publish'
 import { publicContentEnabled } from '../src/lib/public-content/store'
@@ -16,13 +17,11 @@ async function main() {
 
   const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
   if (id && uuid.test(id) && (action === 'hide' || action === 'unhide' || action === 'remove')) {
-    const query = action === 'remove'
-      ? 'delete from qnode where id = $1 returning id'
-      : `update qnode set public_hidden = ${action === 'hide' ? 'true' : 'false'}
-          where id = $1 returning id`
     await changePublicContent(async (tx) => {
-      const rows = await tx.query(query, [id])
-      if (rows.length !== 1) throw new Error('No matching question')
+      const changed = action === 'remove'
+        ? await deletePublicNode(tx, id)
+        : (await tx.query('update qnode set public_hidden = $2 where id = $1 returning id', [id, action === 'hide'])).length === 1
+      if (!changed) throw new Error('No matching question')
     }, { refresh: false })
     await refreshPublicContent()
     return

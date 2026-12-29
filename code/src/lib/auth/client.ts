@@ -5,3 +5,5 @@ import { createAuthClient } from 'better-auth/react'
  * 본다 — 우리 라우트가 정확히 거기 있다.
  */
 export const authClient = createAuthClient()
+
+export const SESSION_UNAVAILABLE_MESSAGE = '로그인 상태를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.'

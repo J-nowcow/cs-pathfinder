@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { authClient } from '@/lib/auth/client'
+import { authClient, SESSION_UNAVAILABLE_MESSAGE } from '@/lib/auth/client'
 import {
   deserializeResumeQuestions,
   MAX_RESUME_ANSWER_LENGTH,
@@ -31,7 +31,7 @@ function displayDate(iso: string): string {
 }
 
 export function ResumeQuestionMaker() {
-  const { data: session, isPending: sessionPending } = authClient.useSession()
+  const { data: session, isPending: sessionPending, error: sessionError } = authClient.useSession()
   const [text, setText] = useState('')
   const [phase, setPhase] = useState<Phase>('idle')
   const [waitingIndex, setWaitingIndex] = useState(0)
@@ -63,7 +63,7 @@ export function ResumeQuestionMaker() {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (phase === 'working' || !session) return
+    if (phase === 'working' || !session || sessionError) return
     setPhase('working')
     setError('')
 
@@ -152,6 +152,8 @@ export function ResumeQuestionMaker() {
             />
             로그인 상태를 확인하는 중
           </p>
+        ) : sessionError ? (
+          <p role="status" className="text-sm text-muted">{SESSION_UNAVAILABLE_MESSAGE}</p>
         ) : !session ? (
           <div>
             <p className="text-sm leading-[1.7] text-muted">

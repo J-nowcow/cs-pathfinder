@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore, useState } from 'react'
-import { authClient } from '@/lib/auth/client'
+import { authClient, SESSION_UNAVAILABLE_MESSAGE } from '@/lib/auth/client'
 import { rememberAccountReturn } from './AccountReturn'
 import { accountEntryHref } from '@/lib/account-return'
 import { PUBLIC_SITE_ORIGIN } from '@/lib/site'
@@ -29,7 +29,7 @@ type Phase = 'idle' | 'confirming' | 'working' | 'done'
 const subscribeToOrigin = () => () => {}
 
 export function AuthCard() {
-  const { data: session, isPending } = authClient.useSession()
+  const { data: session, isPending, error } = authClient.useSession()
   const onNewOrigin = useSyncExternalStore(
     subscribeToOrigin,
     () => window.location.origin === PUBLIC_SITE_ORIGIN,
@@ -98,6 +98,14 @@ export function AuthCard() {
         />
         <span role="status">로그인 상태를 확인하는 중</span>
       </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <p role="status" className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
+        {SESSION_UNAVAILABLE_MESSAGE}
+      </p>
     )
   }
 

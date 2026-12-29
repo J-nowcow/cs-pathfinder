@@ -1,15 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ensureSeeded } from '@/lib/db/bootstrap'
-import { getDb } from '@/lib/db/client'
-import { publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
-import { kstToday } from '@/lib/daily/date'
+import { loadMeCandidates } from '@/lib/db/me-candidates'
 import { MePanel } from '@/components/MePanel'
 import { AccountReturn } from '@/components/AccountReturn'
 import { AuthCard } from '@/components/AuthCard'
 import { ResumeQuestionMaker } from '@/components/ResumeQuestionMaker'
 import { LearningSettings } from '@/components/LearningSettings'
-import type { Candidate } from '@/lib/streak/suggest'
 import { BACKEND_INTERVIEW_30 } from '../../../../data/learning-tracks'
 
 /**
@@ -35,34 +31,13 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function MePage() {
-  await ensureSeeded()
-  const db = await getDb()
-
-  /*
-   * 목록·지도와 같은 기준으로 고른다 -- 파일에 담겼고(`batch`) 발행일이 지난 것.
-   * 여기만 다른 기준을 쓰면 추천을 눌렀는데 목록에는 없는 질문이 나온다.
-   */
-  const rows = await db.query<Candidate>(
-    `select n.id, n.number, n.normalized_question as question, n.primary_category as category
-       from qnode n
-       left join tree t
-              on t.root_node_id = n.id
-             and t.kind = 'daily'
-      where n.status = 'ready'
-        and n.origin = 'batch'
-        and not ${publicNodeHiddenSql('n')}
-        and n.body <> ''
-        and n.number is not null
-        and not ${publicNodeEmbargoSql('n.id', '$1::date')}
-      order by n.number asc`,
-    [kstToday()],
-  )
+  const rows = await loadMeCandidates()
   const trackQuestions = new Set<string>(BACKEND_INTERVIEW_30.questionKeys)
-  const track = {
+  const track = rows ? {
     title: BACKEND_INTERVIEW_30.title,
     total: BACKEND_INTERVIEW_30.questionKeys.length,
     questionIds: rows.filter((row) => trackQuestions.has(row.question)).map((row) => row.id),
-  }
+  } : undefined
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-2xl px-4 py-10">
@@ -88,11 +63,11 @@ export default async function MePage() {
       </section>
 
       <div className="mt-10 border-t border-line pt-10">
-        <MePanel all={rows} track={track} />
+        <MePanel all={rows ?? undefined} track={track} />
       </div>
 
       <p className="mt-10 text-sm text-muted">
-        지금까지 올라온 질문은 {rows.length}개입니다.{' '}
+        {rows && <>지금까지 올라온 질문은 {rows.length}개입니다.{' '}</>}
         <Link href="/questions">질문 목록</Link>에서 직접 골라도 됩니다. 무엇을 저장하는지는{' '}
         <Link href="/privacy">개인정보처리방침</Link>에 적어 두었습니다.
       </p>

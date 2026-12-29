@@ -126,11 +126,12 @@ describe('journey read and merge share one wire contract', () => {
     expect(await (await read()).text()).toBe(aliceBytes)
   })
 
-  it('preserves authentication failure propagation without returning a public or empty snapshot', async () => {
+  it('reports an unavailable session without returning a public or empty snapshot', async () => {
     auth.failure = new Error('Synthetic session lookup failure')
-    await expect(read()).rejects.toThrow('Synthetic session lookup failure')
-    await expect(merge([], null)).rejects.toThrow(
-      'Synthetic session lookup failure',
-    )
+    for (const response of [await read(), await merge([], null)]) {
+      expect(response.status).toBe(503)
+      expect(response.headers.get('cache-control')).toBe('private, no-store')
+      await expect(response.json()).resolves.toEqual({ error: 'session_unavailable' })
+    }
   })
 })

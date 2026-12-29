@@ -6,8 +6,8 @@ import { startSyncForUser } from '@/lib/journey/sync'
 
 /** One owner-bound job in the site layout; dispose on logout/change/unmount. */
 export function SyncAgent() {
-  const { data: session } = authClient.useSession()
-  const userId = session?.user.id
+  const { data: session, error } = authClient.useSession()
+  const userId = error ? undefined : session?.user.id
 
   useEffect(() => {
     if (!userId) return
