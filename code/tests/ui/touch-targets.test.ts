@@ -32,7 +32,7 @@ describe('작은 조작 요소의 터치 영역', () => {
     const source = read('src/app/(site)/questions/page.tsx')
     expect(source).toContain('const filterChip = "relative shrink-0 rounded-full')
     expect(source).toMatch(/const filterChip = [^\n]+focus-visible:outline-2/)
-    expect(source).toMatch(/href=\{`\/q\/\$\{r.id\}`\}[\s\S]{0,240}focus-visible:outline-2/)
+    expect(read('src/components/QuestionGroups.tsx')).toMatch(/href=\{`\/q\/\$\{r.id\}`\}[\s\S]{0,240}focus-visible:outline-2/)
   })
 
   it('추천과 게시판 재시도 버튼도 손끝 높이를 확보한다', () => {

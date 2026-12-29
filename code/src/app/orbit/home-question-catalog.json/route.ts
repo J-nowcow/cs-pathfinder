@@ -8,7 +8,10 @@ const render = byPublication((snapshot) => JSON.stringify(liveHomeCatalog(snapsh
 
 export async function GET() {
   const snapshot = await getPublicContent()
-  const body = snapshot ? render(snapshot) : JSON.stringify(liveHomeCatalog((await sourceCatalog(true)).entries))
+  // Bundled lessons remain searchable when the source cannot return a current CS catalog.
+  const body = snapshot ? render(snapshot) : JSON.stringify(liveHomeCatalog(
+    await sourceCatalog(true).then((catalog) => catalog.entries, () => []),
+  ))
   return new Response(body, {
     headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store' },
   })

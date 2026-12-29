@@ -1,3 +1,4 @@
+import { publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb, type Tx } from '@/lib/db/client'
 import { CATEGORIES } from '@/lib/tree/categories'
 import { kstToday } from '@/lib/daily/date'
@@ -65,24 +66,18 @@ export async function loadCatalog(
               on t.root_node_id = n.id
              and t.kind = 'daily'
       where n.status = 'ready'
-        and n.origin = 'batch' and not n.public_hidden
+        and n.origin = 'batch' and not ${publicNodeHiddenSql('n')}
         and (t.publish_date is null or t.publish_date <= $1::date)
+        and not ${publicNodeEmbargoSql('n.id', '$1::date')}
         ${opts.canonicalOnly ? `and not exists (
-          select 1 from tree future
-           where future.root_node_id = n.id and future.publish_date > $1::date
-        )
-        and not exists (
           select 1 from qnode_equivalence e
           join qnode c on c.id = e.canonical_id
            where e.active
              and (e.node_a = n.id or e.node_b = n.id)
              and e.canonical_id <> n.id
-             and c.origin = 'batch' and c.status = 'ready' and not c.public_hidden
+             and c.origin = 'batch' and c.status = 'ready' and not ${publicNodeHiddenSql('c')}
              and ${NOT_FOLDED_SQL('c')}
-             and not exists (
-               select 1 from tree future
-                where future.root_node_id = c.id and future.publish_date > $1::date
-             )
+             and not ${publicNodeEmbargoSql('c.id', '$1::date')}
         )` : ''}
       order by n.created_at asc, n.normalized_question asc`,
     [today],

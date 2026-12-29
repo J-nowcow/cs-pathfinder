@@ -57,7 +57,7 @@ export default async function ReadPage({ params }: { params: Promise<{ nodeId: s
     used: (await getQuota(quotaKeyFromHeaders(await headers()))).used,
     limit: anonDailyLimit(),
   }
-  const related = node.related ?? (enabled ? [] : await relatedForDisplay(node.id))
+  const related = node.related ?? (enabled ? [] : await relatedForDisplay(node.id, undefined, {}))
   const initial: ReadingNode = {
     id: node.id,
     number: node.number,

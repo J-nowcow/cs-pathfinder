@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from 'node:crypto'
+import { createHash, createHmac, randomUUID } from 'node:crypto'
 import { promisify } from 'node:util'
 import { gzip, gunzip } from 'node:zlib'
 import { PUBLIC_FORMAT, type PublicContent } from './model'
@@ -7,6 +7,7 @@ import { byPublication } from './derived'
 const gzipContent = promisify(gzip)
 const gunzipContent = promisify(gunzip)
 const gzipPrefix = 'gzip:'
+const maxContentBytes = 32 * 1024 * 1024
 
 async function encodeContent(content: PublicContent) {
   const serialized = JSON.stringify(content)
@@ -17,57 +18,65 @@ async function encodeContent(content: PublicContent) {
 
 async function decodeContent(stored: string) {
   const serialized = stored.startsWith(gzipPrefix)
-    ? (await gunzipContent(Buffer.from(stored.slice(gzipPrefix.length), 'base64'))).toString('utf8')
+    ? (await gunzipContent(Buffer.from(stored.slice(gzipPrefix.length), 'base64'), { maxOutputLength: maxContentBytes })).toString('utf8')
     : stored
   const content = JSON.parse(serialized) as PublicContent
-  if (content.format !== PUBLIC_FORMAT) throw new Error('Public content format mismatch')
+  if (content.format !== PUBLIC_FORMAT) return null
   return content
 }
 
 function settings() {
-  const restUrl = process.env.PUBLIC_CONTENT_KV_REST_API_URL
-  const restToken = process.env.PUBLIC_CONTENT_KV_REST_API_TOKEN
-  const useRest = restUrl !== undefined || restToken !== undefined
-  const legacyUrl = process.env.PUBLIC_CONTENT_REDIS_URL
-  // Earlier deployments used this name for HTTPS. Ignore raw Redis DSNs.
-  const url = useRest ? restUrl : /^https?:\/\//i.test(legacyUrl ?? '') ? legacyUrl : undefined
-  const token = useRest ? restToken : url ? process.env.PUBLIC_CONTENT_REDIS_TOKEN : undefined
-  const namespace = process.env.PUBLIC_CONTENT_NAMESPACE
-  if (!url && !token && !namespace) return null
+  const managedUrl = process.env.PUBLIC_CONTENT_KV_REST_API_URL
+  const managedToken = process.env.PUBLIC_CONTENT_KV_REST_API_TOKEN
+  const production = process.env.VERCEL_ENV === 'production'
+  const managed = production || managedUrl !== undefined || managedToken !== undefined
+  const url = managed ? managedUrl : process.env.PUBLIC_CONTENT_REDIS_URL
+  const token = managed ? managedToken : process.env.PUBLIC_CONTENT_REDIS_TOKEN
+  const namespace = production ? 'starskein-production-v1' : process.env.PUBLIC_CONTENT_NAMESPACE
   if (!url || !token || !namespace || !/^[a-zA-Z0-9_-]+$/.test(namespace)) {
     throw new Error('Incomplete public content store configuration')
   }
-  const endpoint = new URL(url)
-  if (endpoint.protocol !== 'https:' &&
-      !(endpoint.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(endpoint.hostname))) {
-    throw new Error('Public content store requires HTTPS')
+  let endpoint: URL
+  try {
+    endpoint = new URL(url)
+  } catch {
+    throw new Error('Invalid public content store endpoint')
+  }
+  const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname)
+  const validProtocol = endpoint.protocol === 'https:' ||
+    (!managed && loopback && endpoint.protocol === 'http:')
+  if (!validProtocol || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+    throw new Error('Invalid public content store endpoint')
   }
   return { endpoint, token, prefix: '{' + namespace + ':public}:' }
 }
 
 export function publicContentEnabled(): boolean {
-  return settings() !== null
+  return process.env.PUBLIC_CONTENT_ENABLED === '1' && process.env.VERCEL_ENV !== 'preview'
 }
 
 async function redis<T>(...command: Array<string | number>): Promise<T> {
   const config = settings()
-  if (!config) throw new Error('Public content store is disabled')
-  const res = await fetch(config.endpoint, {
-    method: 'POST',
-    cache: 'no-store',
-    redirect: 'error',
-    headers: { authorization: 'Bearer ' + config.token, 'content-type': 'application/json' },
-    body: JSON.stringify(command),
-    signal: AbortSignal.timeout(4_000),
-  })
-  if (!res.ok) throw new Error('Public content store request failed')
-  const reply = await res.json() as { result?: T; error?: string }
-  if (!('result' in reply)) throw new Error('Public content store command failed')
-  return reply.result as T
+  try {
+    const res = await fetch(config.endpoint, {
+      method: 'POST',
+      cache: 'no-store',
+      redirect: 'error',
+      headers: { authorization: 'Bearer ' + config.token, 'content-type': 'application/json' },
+      body: JSON.stringify(command),
+      signal: AbortSignal.timeout(4_000),
+    })
+    if (!res.ok) throw new Error()
+    const reply = await res.json() as { result?: T; error?: string }
+    if (!('result' in reply) || reply.error) throw new Error()
+    return reply.result as T
+  } catch {
+    throw new Error('Public content store request failed')
+  }
 }
 
 function key(name: string) {
-  return settings()?.prefix + name
+  return settings().prefix + name
 }
 
 const pointer = () => key('pointer')
@@ -96,7 +105,6 @@ type LinkKind = 'node' | 'share'
 
 function linkDigest(kind: LinkKind, value: string) {
   const config = settings()
-  if (!config) throw new Error('Public content store is disabled')
   return createHmac('sha256', config.token).update(kind + ':' + value.toLowerCase()).digest('hex')
 }
 
@@ -106,23 +114,36 @@ export async function registerDirectLinks(links: Array<[LinkKind, string]>) {
   if (links.length) await redis('SADD', legacyLinks(), ...links.map(([kind, value]) => linkDigest(kind, value)))
 }
 
-function indexSignature(digests: string[], token: string) {
-  return createHmac('sha256', token).update('direct-index-v1\n').update(digests.join('\n')).digest('hex')
+function indexSignature(digests: string[], token: string, version: string) {
+  return createHmac('sha256', token).update('direct-index-v1\n').update(version)
+    .update('\n').update(digests.join('\n')).digest('hex')
 }
 
-const directIndex = byPublication(({ directLinks }, token) => {
-  if (!directLinks || !Array.isArray(directLinks.digests)
-      || !directLinks.digests.every((digest) => typeof digest === 'string' && /^[0-9a-f]{64}$/.test(digest))
-      || indexSignature(directLinks.digests, token) !== directLinks.signature) return null
-  return new Set(directLinks.digests)
-})
+const directIndexes = new WeakMap<PublicContent, {
+  tokenHash: string
+  version: string
+  digests: Set<string> | null
+}>()
+
+function validatedDirectIndex(snapshot: PublicContent, version: string, token: string) {
+  const tokenHash = createHash('sha256').update(token).digest('hex')
+  const previous = directIndexes.get(snapshot)
+  if (previous?.tokenHash === tokenHash && previous.version === version) return previous.digests
+  const manifest = snapshot.directLinks
+  const digests = manifest && Array.isArray(manifest.digests)
+    && manifest.digests.every((digest) => typeof digest === 'string' && /^[0-9a-f]{64}$/.test(digest))
+    && indexSignature(manifest.digests, token, version) === manifest.signature
+    ? new Set(manifest.digests) : null
+  directIndexes.set(snapshot, { tokenHash, version, digests })
+  return digests
+}
 
 export async function mayHaveDirectLink(kind: LinkKind, value: string, snapshot?: PublicContent) {
   const digest = linkDigest(kind, value)
   if (process.env.PUBLIC_CONTENT_DIRECT_INDEX === '1') {
-    const config = settings()
-    const index = snapshot && config && directIndex(snapshot, config.token)
     const authority = snapshot && processCache.starskeinPublicSnapshotCache?.observed.get(snapshot)
+    if (!snapshot || !leaseValid(authority) || !authority.version) return true
+    const index = validatedDirectIndex(snapshot, authority.version, settings().token)
     return !index || !leaseValid(authority) || index.has(digest)
   }
   if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') return requestBatches().link(digest)
@@ -137,9 +158,8 @@ export async function writePublicContent(
   const version = (leased ? leasedPrefix : 'ready:') + randomUUID()
   const digests = links.map(([kind, value]) => linkDigest(kind, value))
   const config = settings()
-  if (!config) throw new Error('Public content store is disabled')
   const document = indexed
-    ? { ...content, directLinks: { signature: indexSignature(digests, config.token), digests } }
+    ? { ...content, directLinks: { signature: indexSignature(digests, config.token, version), digests } }
     : content
   const changed = await redis<number>('EVAL', `
     if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
@@ -162,7 +182,7 @@ type CheckStart = {
 type Authority = CheckStart & { version: string | null }
 type SnapshotCache = {
   endpoint: string
-  token: string
+  tokenHash: string
   prefix: string
   latest?: { version: string; content: SnapshotRead }
   pending: Map<string, SnapshotRead>
@@ -209,12 +229,13 @@ async function currentAuthority(cache: SnapshotCache): Promise<Authority> {
 }
 
 export async function readPublicContent({ fresh = false } = {}): Promise<PublicContent | null> {
+  if (!publicContentEnabled()) return null
   const config = settings()
-  if (!config) return null
   const endpoint = config.endpoint.href
+  const tokenHash = createHash('sha256').update(config.token).digest('hex')
   let cache = processCache.starskeinPublicSnapshotCache
-  if (!cache || cache.endpoint !== endpoint || cache.prefix !== config.prefix || cache.token !== config.token) {
-    cache = { endpoint, prefix: config.prefix, token: config.token, pending: new Map(), observed: new WeakMap() }
+  if (!cache || cache.endpoint !== endpoint || cache.prefix !== config.prefix || cache.tokenHash !== tokenHash) {
+    cache = { endpoint, prefix: config.prefix, tokenHash, pending: new Map(), observed: new WeakMap() }
     processCache.starskeinPublicSnapshotCache = cache
   }
   const authority = await (fresh ? checkAuthority() : currentAuthority(cache))
@@ -244,6 +265,8 @@ export async function readPublicContent({ fresh = false } = {}): Promise<PublicC
 }
 
 function observe(cache: SnapshotCache, authority: Authority, snapshot: PublicContent | null) {
+  // A delayed pointer or payload can complete after a writer has drained leases.
+  if (authority.version?.startsWith(leasedPrefix) && !leaseValid(authority)) return null
   if (snapshot && leaseValid(authority)
       && authority.monotonic >= (cache.observed.get(snapshot)?.monotonic ?? -Infinity)) {
     cache.observed.set(snapshot, authority)

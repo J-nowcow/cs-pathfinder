@@ -90,7 +90,7 @@ async function runExpand(input: ExpandInput): Promise<ExpandOutcome> {
 
   if (input.mode === 'suggestion') {
     if (!input.suggestionId) return { kind: 'not_found', what: 'suggestion' }
-    const sug = await resolveSuggestion(input.suggestionId)
+    const sug = await resolveSuggestion(input.suggestionId, parent.id)
     if (!sug) return { kind: 'not_found', what: 'suggestion' }
 
     // 이미 해소된 추천은 LLM을 전혀 태우지 않는다.

@@ -1,3 +1,5 @@
+set local lock_timeout = '5s';
+
 alter table qnode add column public_hidden boolean not null default false;
 
 create table public_content_control (
@@ -32,12 +34,16 @@ begin
   elsif tg_table_name = 'qnode_suggestion' then
     protected := exists (
       select from qnode where origin = 'batch'
-        and (id = old.qnode_id or id = new.qnode_id)
+        and case tg_op when 'INSERT' then id = new.qnode_id
+          when 'DELETE' then id = old.qnode_id
+          else id in (old.qnode_id, new.qnode_id) end
     );
   elsif tg_table_name = 'tree_occurrence' then
     protected := exists (
       select from tree where kind = 'daily'
-        and (id = old.tree_id or id = new.tree_id)
+        and case tg_op when 'INSERT' then id = new.tree_id
+          when 'DELETE' then id = old.tree_id
+          else id in (old.tree_id, new.tree_id) end
     );
   elsif tg_table_name = 'semantic_relation' then
     protected := exists (select from qnode where origin = 'batch' and id = old.from_id)

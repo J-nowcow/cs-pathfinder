@@ -13,7 +13,8 @@ beforeAll(async () => {
   await db.exec(`
     create table qnode (id uuid primary key, normalized_question text, primary_category text,
       body text, status text, origin text, created_at timestamptz default now(), public_hidden boolean not null default false);
-    create table tree (root_node_id uuid, kind text, publish_date date);
+    create table tree (root_node_id uuid, kind text, publish_date date, id uuid default gen_random_uuid());
+    create table tree_occurrence (tree_id uuid, qnode_id uuid);
     create table qnode_equivalence (node_a uuid, node_b uuid, canonical_id uuid, active boolean);
   `)
   state.query.mockImplementation(async (sql: string, params?: unknown[]) => (await db.query(sql, params)).rows)
@@ -33,7 +34,7 @@ async function pair(a: number, b: number, canonical: number | null = b, active =
     [id(a), id(b), canonical === null ? null : id(canonical), active])
 }
 async function daily(n: number, date: string) {
-  await db.query("insert into tree values ($1,'daily',$2::date)", [id(n), date])
+  await db.query("insert into tree(root_node_id,kind,publish_date) values ($1,'daily',$2::date)", [id(n), date])
 }
 async function canonicalIds() {
   return (await loadCatalog(TODAY, { canonicalOnly: true })).entries.map(e => e.id)

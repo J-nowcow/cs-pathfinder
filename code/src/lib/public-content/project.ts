@@ -1,3 +1,4 @@
+import { publicNodeEmbargoSql, publicSuggestionVisibleSql } from '@/lib/db/public-visibility'
 import { BACKEND_INTERVIEW_30 } from '../../../data/learning-tracks'
 import { loadCatalog, type Catalog } from '@/lib/db/catalog'
 import type { Tx } from '@/lib/db/client'
@@ -10,9 +11,7 @@ import { PUBLIC_FORMAT, type DailyRead, type PublicContent } from './model'
 export const ELIGIBLE = `
   qnode.origin = 'batch' and qnode.status = 'ready'
   and not qnode.public_hidden
-  and not exists (
-    select from tree where root_node_id = qnode.id and publish_date > $1::date
-  )`
+  and not ${publicNodeEmbargoSql('qnode.id', '$1::date')}`
 
 export async function projectPublicContent(tx: Tx, today: string): Promise<PublicContent> {
   // Columns are explicit. User rows, drafts, embeds and private sharing metadata never leave SQL.
@@ -31,8 +30,11 @@ export async function projectPublicContent(tx: Tx, today: string): Promise<Publi
   }>(
     `select qnode_id as "nodeId", id, text,
             case when target_node_id = any($1::uuid[]) then target_node_id end as "targetNodeId"
-       from qnode_suggestion where qnode_id = any($1::uuid[]) order by position`,
-    [publicIds],
+       from qnode_suggestion s
+      where qnode_id = any($1::uuid[])
+        and ${publicSuggestionVisibleSql('s', '$2::date')}
+      order by position`,
+    [publicIds, today],
   )
   const suggestionsByNode = new Map<string, CachedNode['suggestions']>()
   for (const { nodeId, ...suggestion } of suggestions) {
@@ -104,14 +106,18 @@ export async function projectPublicContent(tx: Tx, today: string): Promise<Publi
     publishedAt: new Date(tree.publishedAt).toISOString(),
     nodes: treeNodes.get(tree.id) ?? [],
   }))
-  const [boundary] = await tx.query<{ date: string | null; featured: string | null }>(
-    `select to_char(min(publish_date) filter (where publish_date > $1::date), 'YYYY-MM-DD') as date,
-            (select slug from tree where kind = 'daily' and publish_date <= $1::date
-              order by publish_date desc limit 1) as featured
-       from tree where kind = 'daily'`,
+  const [boundary] = await tx.query<{ date: string | null }>(
+    `select to_char(min(t.publish_date), 'YYYY-MM-DD') as date
+       from tree t join qnode n on n.id = t.root_node_id
+      where t.kind = 'daily' and t.author_id is null and t.publish_date > $1::date
+        and n.origin = 'batch' and n.status = 'ready' and not n.public_hidden
+        and not exists (
+          select from tree_occurrence o join qnode child on child.id = o.qnode_id
+           where o.tree_id = t.id and (child.origin <> 'batch' or child.status <> 'ready' or child.public_hidden)
+        )`,
     [today],
   )
 
   return { format: PUBLIC_FORMAT, builtFor: today, nextPublication: boundary.date,
-    featuredSlug: boundary.featured, nodes: projected, roots, recentRoots, total: nodes.length, trackRoots, daily, map, catalog }
+    featuredSlug: daily[0]?.slug ?? null, nodes: projected, roots, recentRoots, total: nodes.length, trackRoots, daily, map, catalog }
 }

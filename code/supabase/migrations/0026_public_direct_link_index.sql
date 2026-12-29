@@ -1,3 +1,5 @@
+set local lock_timeout = '5s';
+
 alter table public_content_control
   add column direct_link_index boolean not null default false,
   add constraint public_direct_link_index_requires_leases

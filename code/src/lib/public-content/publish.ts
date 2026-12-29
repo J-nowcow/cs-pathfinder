@@ -12,9 +12,17 @@ async function drainLeases(tx: Tx) {
 }
 
 export async function refreshPublicContent(options: { leases?: boolean; directIndex?: boolean } = {}) {
+  if (!publicContentEnabled()) throw new Error('Public content publication is disabled')
   const db = await getDb()
   await db.transaction(async (tx) => {
+    await tx.query("set local lock_timeout = '5s'")
     await lock(tx)
+    const [guard] = await tx.query<{ available: boolean }>(
+      `select to_regprocedure('public.guard_public_derived_write()') is not null
+          and to_regprocedure('public.protect_public_lease_writes()') is not null
+          and to_regprocedure('public.protect_direct_link_index()') is not null as available`,
+    )
+    if (!guard?.available) throw new Error('Public content guard is unavailable')
     // Wait out earlier writes, including legacy writers during initial activation.
     await tx.query(`lock table qnode, tree, qnode_suggestion, tree_occurrence, qnode_equivalence,
       qedge, semantic_relation in share mode`)
@@ -53,13 +61,14 @@ export async function refreshPublicContent(options: { leases?: boolean; directIn
 
 export async function changePublicContent<T>(
   change: (tx: Tx) => Promise<T>,
-  options: { refresh?: boolean } = {},
+  options: { refresh?: boolean; affectsProjection?: (tx: Tx) => Promise<boolean> } = {},
 ): Promise<T> {
   const db = await getDb()
   if (!publicContentEnabled()) return db.transaction(change)
   let fenced = false
   const result = await db.transaction(async (tx) => {
     await lock(tx)
+    if (options.affectsProjection && !await options.affectsProjection(tx)) return change(tx)
     await fencePublicContent()
     fenced = true
     const [{ lease_writers_only: leased }] = await tx.query<{ lease_writers_only: boolean }>(
@@ -69,13 +78,9 @@ export async function changePublicContent<T>(
     await tx.query(`select set_config('starskein.public_content_writer', 'on', true),
                           set_config('starskein.public_content_lease_writer', 'on', true)`)
     return change(tx)
-  }).catch(async (error: unknown) => {
-    if (fenced) {
-      await refreshPublicContent().catch(() => console.error('[public content] rollback refresh failed'))
-    }
-    throw error
   })
-  if (options.refresh !== false) {
+  // A failed transaction leaves readers on SQL until publication is explicitly recovered.
+  if (fenced && options.refresh !== false) {
     try {
       await refreshPublicContent()
     } catch {
@@ -108,8 +113,9 @@ export async function changeDirectLinks<T>(
     // An extra digest after rollback is harmless. A missing committed link would produce a false 404.
     await registerDirectLinks(links)
     return result
-  }).finally(async () => {
-    if (fenced) await refreshPublicContent().catch(() => console.error('[public content] direct index refresh failed'))
   })
+  if (fenced) {
+    await refreshPublicContent().catch(() => console.error('[public content] direct index refresh failed'))
+  }
   return result
 }

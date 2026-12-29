@@ -1,3 +1,4 @@
+import { publicDailyTreeSql, publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb } from '@/lib/db/client'
 import { loadNode } from '@/lib/expand/cache'
 import { kstToday } from '@/lib/daily/date'
@@ -62,6 +63,7 @@ const SELECT = `
 `
 
 const LATEST_SELECT = `${SELECT} and t.publish_date <= $1::date
+     and ${publicDailyTreeSql('t', '$1::date')}
      order by t.publish_date desc
      limit 1`
 
@@ -69,10 +71,10 @@ function isoOf(v: string | Date): string {
   return typeof v === 'string' ? new Date(v).toISOString() : v.toISOString()
 }
 
-async function hydrate(row: TreeRow | undefined, today: string): Promise<DailyTree | null> {
+async function hydrate(row: TreeRow | undefined, today: string, publicRead = false): Promise<DailyTree | null> {
   if (!row) return null
 
-  const node = await loadNode(row.root_node_id)
+  const node = await loadNode(row.root_node_id, { publicRead })
   // 루트가 ready가 아니면 오늘의 질문이 성립하지 않는다. 빈 해설을 내보내지 않는다.
   if (!node) return null
 
@@ -120,7 +122,7 @@ export async function getTodayTree(today: string = kstToday()): Promise<DailyTre
     LATEST_SELECT,
     [today],
   )
-  return hydrate(rows[0], today)
+  return hydrate(rows[0], today, true)
 }
 
 /** The home card needs no suggestions; keep the full reading APIs unchanged. */
@@ -133,9 +135,8 @@ export async function getTodayFeature(today: string = kstToday()): Promise<Daily
   // Select the latest tree before checking its root, preserving the fallback boundary.
   const nodes = await db.query<{ id: string; normalized_question: string; body: string }>(
     `select id, normalized_question, body
-       from qnode where id = $1 and status = 'ready' and not public_hidden
-        and not exists (select from tree future where future.root_node_id = qnode.id
-          and future.publish_date > $2::date)`,
+       from qnode where id = $1 and status = 'ready' and not ${publicNodeHiddenSql('qnode')}
+        and not ${publicNodeEmbargoSql('qnode.id', '$2::date')}`,
     [row.root_node_id, today],
   )
   const node = nodes[0]

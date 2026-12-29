@@ -4,7 +4,8 @@ import type { RootQuestionSummary, SearchableRootSummary } from '@/lib/db/roots'
 import type { BoardTree, TreeDetail } from '@/lib/db/trees'
 import type { CachedNode } from '@/lib/expand/cache'
 
-export const PUBLIC_FORMAT = 1
+// Earlier snapshots can contain suggestions whose targets were withdrawn.
+export const PUBLIC_FORMAT = 2
 export const PRIVATE_RESPONSE = 'private, no-store'
 
 export type DailyRead = Omit<BoardTree, 'nodeCount'> & Pick<TreeDetail, 'rootNodeId' | 'nodes'>

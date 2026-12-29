@@ -1,18 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createHmac } from 'node:crypto'
-import type { PublicContent } from '@/lib/public-content/model'
+import { PUBLIC_FORMAT, type PublicContent } from '@/lib/public-content/model'
 import {
-  mayHaveDirectLink, publicBoardViews, publicContentEnabled, publicTreeViews, readPublicContent, recordPublicTreeView,
+  mayHaveDirectLink, publicBoardViews, publicTreeViews, readPublicContent, recordPublicTreeView,
 } from '@/lib/public-content/store'
 
-const snapshot = { format: 1, builtFor: '2026-12-29' }
+const snapshot = { format: PUBLIC_FORMAT, builtFor: '2026-12-29' }
 const version = 'ready:leased-v1:edition'
 const response = (result: unknown) => Response.json({ result })
 
 let namespace = 0
 
 beforeEach(() => {
-  vi.stubEnv('PUBLIC_CONTENT_KV_REST_API_URL', 'http://127.0.0.1:12345')
+  vi.stubEnv('PUBLIC_CONTENT_ENABLED', '1')
+  vi.stubEnv('VERCEL_ENV', undefined)
+  vi.stubEnv('PUBLIC_CONTENT_KV_REST_API_URL', 'https://redis.example.test')
   vi.stubEnv('PUBLIC_CONTENT_KV_REST_API_TOKEN', 'fixture')
   vi.stubEnv('PUBLIC_CONTENT_REDIS_URL', 'rediss://example.invalid')
   vi.stubEnv('PUBLIC_CONTENT_NAMESPACE', `test-${++namespace}`)
@@ -35,7 +37,7 @@ describe('public snapshot authority', () => {
     vi.stubGlobal('fetch', fetcher)
     expect(await Promise.all([readPublicContent(), readPublicContent()])).toEqual([snapshot, snapshot])
     expect(fetcher).toHaveBeenCalledTimes(2)
-    expect(fetcher.mock.calls[0][0]).toEqual(new URL('http://127.0.0.1:12345'))
+    expect(fetcher.mock.calls[0][0]).toEqual(new URL('https://redis.example.test'))
     vi.advanceTimersByTime(749)
     expect(await readPublicContent()).toEqual(snapshot)
     vi.advanceTimersByTime(1)
@@ -74,6 +76,18 @@ describe('public snapshot authority', () => {
     expect(fetcher).toHaveBeenCalledTimes(4)
   })
 
+  it('falls back when a leased snapshot finishes loading after its authority expires', async () => {
+    let release!: (response: Response) => void
+    const payload = new Promise<Response>((resolve) => { release = resolve })
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(version))
+      .mockImplementationOnce(() => payload))
+    const read = readPublicContent()
+    vi.advanceTimersByTime(750)
+    release(response(JSON.stringify(snapshot)))
+    await expect(read).resolves.toBeNull()
+  })
+
   it('propagates a failed renewal without returning the old projection', async () => {
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(response(version))
@@ -82,13 +96,14 @@ describe('public snapshot authority', () => {
     vi.stubGlobal('fetch', fetcher)
     expect(await readPublicContent()).toEqual(snapshot)
     vi.advanceTimersByTime(750)
-    await expect(readPublicContent()).rejects.toThrow('offline')
+    await expect(readPublicContent()).rejects.toThrow('Public content store request failed')
   })
 
-  it('rejects a raw Redis URL as a substitute for the REST endpoint', () => {
+  it('rejects a raw Redis URL as a substitute for the REST endpoint', async () => {
     vi.stubEnv('PUBLIC_CONTENT_KV_REST_API_URL', undefined)
     vi.stubEnv('PUBLIC_CONTENT_KV_REST_API_TOKEN', undefined)
-    expect(() => publicContentEnabled()).toThrow('Incomplete public content store configuration')
+    vi.stubEnv('PUBLIC_CONTENT_REDIS_TOKEN', 'fixture')
+    await expect(readPublicContent()).rejects.toThrow('Invalid public content store endpoint')
   })
 
   it('batches only direct-link callers present before dispatch and observes later registration', async () => {
@@ -132,7 +147,7 @@ describe('public snapshot authority', () => {
   it('uses signed negatives only for a snapshot checked inside its authority window', async () => {
     vi.stubEnv('PUBLIC_CONTENT_DIRECT_INDEX', '1')
     const digest = createHmac('sha256', 'fixture').update('node:known').digest('hex')
-    const signature = createHmac('sha256', 'fixture').update('direct-index-v1\n' + digest).digest('hex')
+    const signature = createHmac('sha256', 'fixture').update('direct-index-v1\n' + version + '\n' + digest).digest('hex')
     const doc = { ...snapshot, directLinks: { signature, digests: [digest] } }
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(response(version))
@@ -147,6 +162,21 @@ describe('public snapshot authority', () => {
     vi.advanceTimersByTime(750)
     expect(await mayHaveDirectLink('node', 'missing', read)).toBe(true)
     expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not read pre-withdrawal projections or reuse a manifest attached to another version', async () => {
+    vi.stubEnv('PUBLIC_CONTENT_DIRECT_INDEX', '1')
+    const signature = createHmac('sha256', 'fixture').update('direct-index-v1\n' + version + '\n').digest('hex')
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(version))
+      .mockResolvedValueOnce(response(JSON.stringify({ ...snapshot, format: 1 })))
+      .mockResolvedValueOnce(response('ready:leased-v1:different'))
+      .mockResolvedValueOnce(response(JSON.stringify({
+        ...snapshot, directLinks: { signature, digests: [] },
+      }))))
+    expect(await readPublicContent()).toBeNull()
+    const current = (await readPublicContent({ fresh: true }))!
+    expect(await mayHaveDirectLink('node', 'missing', current)).toBe(true)
   })
 
   it('falls back on corrupted digests even while the snapshot authority is current', async () => {

@@ -20,6 +20,8 @@ const SRC = readFileSync(
   'utf8',
 )
 
+const GROUPS = readFileSync(resolve(process.cwd(), 'src/components/QuestionGroups.tsx'), 'utf8')
+
 describe('/questions 배치', () => {
   /*
    * 목차가 따라다녀야 한다. 이게 빠지면 19화면 되감기가 돌아온다.
@@ -45,9 +47,9 @@ describe('/questions 배치', () => {
    * 열두 자라 제목이 세 줄로 접혀 오히려 길어진다.
    */
   it('splits into two columns only on wider screens', () => {
-    expect(SRC).toMatch(/<ul[^>]*sm:grid-cols-2/)
+    expect(GROUPS).toMatch(/<ul[^>]*sm:grid-cols-2/)
     // 접두사 없는 grid-cols-2가 없어야 한다. `\b`는 `sm:` 뒤에서도 맞아서 못 쓴다
-    expect(SRC).not.toMatch(/<ul[^>]*className="[^"]*[\s"]grid-cols-2/)
+    expect(GROUPS).not.toMatch(/<ul[^>]*className="[^"]*[\s"]grid-cols-2/)
   })
 
   /*
@@ -55,7 +57,7 @@ describe('/questions 배치', () => {
    * 줄마다 아래 선을 직접 준다.
    */
   it('draws row dividers per item, not with divide-y', () => {
-    expect(SRC).toMatch(/<li[^>]*border-b border-line/)
-    expect(SRC).not.toMatch(/<ul[^>]*divide-y/)
+    expect(GROUPS).toMatch(/<li[^>]*border-b border-line/)
+    expect(GROUPS).not.toMatch(/<ul[^>]*divide-y/)
   })
 })

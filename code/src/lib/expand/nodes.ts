@@ -1,5 +1,7 @@
+import { publicNodeEmbargoSql, publicNodeHiddenSql, publicSuggestionVisibleSql } from '@/lib/db/public-visibility'
 import { getDb, type Tx } from '@/lib/db/client'
 import { isMissingTable } from '@/lib/db/missing-table'
+import { publicContentEnabled } from '@/lib/public-content/store'
 import { MIN_RELATION_VOTES } from '@/lib/db/relations'
 import { normalizeRelationReason } from '@/lib/relations/reason'
 import { NOT_FOLDED_SQL } from '@/lib/db/equivalence'
@@ -52,15 +54,23 @@ export async function insertNode(node: NewNode): Promise<string> {
 
 export async function insertSuggestions(qnodeId: string, texts: string[]): Promise<void> {
   if (texts.length === 0) return
-  const db = await getDb()
-  for (const [position, text] of texts.entries()) {
-    await db.query(
-      `insert into qnode_suggestion (qnode_id, text, position, target_node_id)
-       values ($1, $2, $3, null)
-       on conflict (qnode_id, position) do nothing`,
-      [qnodeId, text, position],
-    )
+  const write = async (tx: Tx) => {
+    for (const [position, text] of texts.entries()) {
+      await tx.query(
+        `insert into qnode_suggestion (qnode_id, text, position, target_node_id)
+         values ($1, $2, $3, null)
+         on conflict (qnode_id, position) do nothing`,
+        [qnodeId, text, position],
+      )
+    }
   }
+  if (!publicContentEnabled()) return write(await getDb())
+  const { changePublicContent } = await import('@/lib/public-content/publish')
+  await changePublicContent(write, {
+    affectsProjection: async (tx) => (await tx.query(
+      "select 1 from qnode where id = $1 and origin = 'batch'", [qnodeId],
+    )).length > 0,
+  })
 }
 
 export async function bindAlias(
@@ -83,30 +93,42 @@ export async function bindAlias(
  */
 export async function ensureEdge(parentId: string, childId: string): Promise<void> {
   if (parentId === childId) return
-  const db = await getDb()
-  const { publicContentEnabled } = await import('@/lib/public-content/store')
-  const { changePublicContent } = await import('@/lib/public-content/publish')
-  const [pair] = publicContentEnabled() ? await db.query<{ visible: boolean }>(
-    `select (select count(*) = 2 from qnode where id in ($1, $2) and origin = 'batch')
-      and not exists (select from qedge where parent_id = $1 and child_id = $2) as visible`,
-    [parentId, childId],
-  ) : []
   const write = (tx: Tx) => tx.query(
     `insert into qedge (parent_id, child_id) values ($1, $2)
      on conflict (parent_id, child_id) do nothing`,
     [parentId, childId],
   )
-  if (pair?.visible) await changePublicContent(write)
-  else await write(db)
+  if (!publicContentEnabled()) {
+    await write(await getDb())
+    return
+  }
+  const { changePublicContent } = await import('@/lib/public-content/publish')
+  let existing = false
+  await changePublicContent(async (tx) => {
+    if (!existing) await write(tx)
+  }, {
+    affectsProjection: async (tx) => {
+      const [pair] = await tx.query<{ visible: boolean; existing: boolean }>(
+        `select (select count(*) = 2 from qnode where id in ($1, $2) and origin = 'batch') as visible,
+          exists (select from qedge where parent_id = $1 and child_id = $2) as existing`,
+        [parentId, childId],
+      )
+      existing = pair.existing
+      return pair.visible && !existing
+    },
+  })
 }
 
 export async function resolveSuggestion(
   suggestionId: string,
+  parentId: string,
 ): Promise<{ text: string; targetNodeId: string | null } | null> {
   const db = await getDb()
   const rows = await db.query<{ text: string; target_node_id: string | null }>(
-    'select text, target_node_id from qnode_suggestion where id = $1',
-    [suggestionId],
+    `select text, target_node_id from qnode_suggestion s
+      where s.id = $1 and s.qnode_id = $2
+        and ${publicSuggestionVisibleSql('s', "(now() at time zone 'Asia/Seoul')::date")}`,
+    [suggestionId, parentId],
   )
   if (rows.length === 0) return null
   return { text: rows[0].text, targetNodeId: rows[0].target_node_id }
@@ -122,13 +144,24 @@ export async function resolveSuggestion(
  * 이미 이어져 있으면 덮지 않는다. 먼저 닿은 노드가 임자다. 덮으면 같은 꼬리가
  * 누를 때마다 다른 곳으로 가고, 미니맵에 그려진 과거 경로와도 어긋난다.
  */
-export async function linkSuggestion(suggestionId: string, nodeId: string): Promise<void> {
-  const db = await getDb()
-  await db.query(
-    `update qnode_suggestion set target_node_id = $2
-     where id = $1 and target_node_id is null`,
+export async function linkSuggestion(suggestionId: string, nodeId: string): Promise<boolean> {
+  const write = async (tx: Tx) => (await tx.query(
+    `update qnode_suggestion s set target_node_id = $2
+     where s.id = $1 and s.target_node_id is null
+       and (to_jsonb(s)->>'withdrawn_target') is distinct from 'true'
+     returning id`,
     [suggestionId, nodeId],
-  )
+  )).length > 0
+  if (!publicContentEnabled()) return write(await getDb())
+  const { changePublicContent } = await import('@/lib/public-content/publish')
+  return changePublicContent(write, {
+    affectsProjection: async (tx) => (await tx.query(
+      `select 1 from qnode_suggestion s join qnode n on n.id = s.qnode_id
+        where s.id = $1 and s.target_node_id is null and n.origin = 'batch'
+          and (to_jsonb(s)->>'withdrawn_target') is distinct from 'true'`,
+      [suggestionId],
+    )).length > 0,
+  })
 }
 
 /**
@@ -190,6 +223,8 @@ export async function collectCandidates(
      from merged m
      join qnode n on n.id = m.id
      where n.status = 'ready' and n.id <> $1
+       and not ${publicNodeHiddenSql('n')}
+       and not ${publicNodeEmbargoSql('n.id', "(now() at time zone 'Asia/Seoul')::date")}
      order by m.rank asc, n.created_at asc
      limit $2`,
     [parentNodeId, MAX_CANDIDATES],
@@ -256,6 +291,8 @@ async function semanticNeighbors(
           and (r.from_id = $1 or r.to_id = $1)
           and n.status = 'ready'
           and n.id <> $1
+          and not ${publicNodeHiddenSql('n')}
+          and not ${publicNodeEmbargoSql('n.id', "(now() at time zone 'Asia/Seoul')::date")}
         group by n.id, n.normalized_question, n.created_at
         order by max(r.votes) desc, n.created_at asc
         limit $2`,
@@ -307,6 +344,8 @@ async function vectorNeighbors(
          from qnode n, me
         where n.status = 'ready'
           and n.id <> $1
+          and not ${publicNodeHiddenSql('n')}
+          and not ${publicNodeEmbargoSql('n.id', "(now() at time zone 'Asia/Seoul')::date")}
           and n.embedding is not null
           and 1 - (n.embedding::vector(${EMBED_DIM}) <=> me.v) >= $3
         order by n.embedding::vector(${EMBED_DIM}) <=> me.v asc, n.created_at asc
@@ -392,7 +431,7 @@ export const RELATED_DISPLAY_LIMIT = 5
 export async function relatedForDisplay(
   nodeId: string,
   limit: number = RELATED_DISPLAY_LIMIT,
-  visibility?: { source: Tx; ids?: string[]; vector?: boolean },
+  visibility?: { source?: Tx; ids?: string[]; vector?: boolean },
 ): Promise<RelatedNode[]> {
   if (limit <= 0) return []
 
@@ -424,7 +463,7 @@ export async function relatedForDisplay(
  * `distinct on`으로 표를 가장 많이 받은 한 줄만 남긴다 — 그 줄의 이유가
  * 가장 여러 번 확인된 이유다.
  */
-async function relatedByRelation(nodeId: string, limit: number, visibility?: { source: Tx; ids?: string[]; vector?: boolean }): Promise<RelatedNode[]> {
+async function relatedByRelation(nodeId: string, limit: number, visibility?: { source?: Tx; ids?: string[]; vector?: boolean }): Promise<RelatedNode[]> {
   const db = visibility?.source ?? await getDb()
 
   try {
@@ -449,8 +488,7 @@ async function relatedByRelation(nodeId: string, limit: number, visibility?: { s
             and n.id <> $1
             and n.number is not null
             ${visibility?.ids ? 'and n.id = any($4::uuid[])' : visibility ? `and n.origin = 'batch'
-              and not n.public_hidden and not exists (select from tree where root_node_id = n.id
-                and publish_date > (now() at time zone 'Asia/Seoul')::date)` : ''}
+              and not ${publicNodeHiddenSql('n')} and not ${publicNodeEmbargoSql('n.id', "(now() at time zone 'Asia/Seoul')::date")}` : ''}
             and ${NOT_FOLDED_SQL('n')}
           order by n.id, r.votes desc
        )
@@ -493,7 +531,7 @@ async function relatedByRelation(nodeId: string, limit: number, visibility?: { s
  * 질문이고, 그 문턱이 0.76이다. 실측 분포(321편 51,360쌍)에서 0.85는
  * 99분위 위라 목록이 거의 늘 비기도 한다.
  */
-async function relatedByVector(nodeId: string, limit: number, visibility?: { source: Tx; ids?: string[]; vector?: boolean }): Promise<RelatedNode[]> {
+async function relatedByVector(nodeId: string, limit: number, visibility?: { source?: Tx; ids?: string[]; vector?: boolean }): Promise<RelatedNode[]> {
   if (limit <= 0) return []
   const db = visibility?.source ?? await getDb()
 
@@ -516,8 +554,7 @@ async function relatedByVector(nodeId: string, limit: number, visibility?: { sou
           and n.id <> $1
           and n.number is not null
             ${visibility?.ids ? 'and n.id = any($4::uuid[])' : visibility ? `and n.origin = 'batch'
-              and not n.public_hidden and not exists (select from tree where root_node_id = n.id
-                and publish_date > (now() at time zone 'Asia/Seoul')::date)` : ''}
+              and not ${publicNodeHiddenSql('n')} and not ${publicNodeEmbargoSql('n.id', "(now() at time zone 'Asia/Seoul')::date")}` : ''}
           and n.embedding is not null
           and ${NOT_FOLDED_SQL('n')}
           and 1 - (n.embedding::vector(${EMBED_DIM}) <=> me.v) >= $3

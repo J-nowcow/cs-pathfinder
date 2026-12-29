@@ -1,3 +1,5 @@
+set local lock_timeout = '5s';
+
 alter table public_content_control
   add column lease_writers_only boolean not null default false;
 

@@ -8,14 +8,14 @@ import type { Snapshot } from '@/lib/tree/snapshot'
 import { GET as getBoard } from '@/app/api/trees/route'
 import { POST as share } from '@/app/api/share/route'
 
-const node = (question: string, category = '네트워크') =>
+const node = (question: string, category = '네트워크', origin: 'batch' | 'on_demand' = 'on_demand') =>
   insertNode({
     identityScope: 'network',
     normalizedQuestion: question,
     body: `${question} 에 대한 해설`,
     primaryCategory: category,
     status: 'ready',
-    origin: 'on_demand',
+    origin,
   })
 
 /** a → b → {c, d} */
@@ -323,7 +323,7 @@ describe('listTrees — 미래 발행분', () => {
   /** 발행분 트리를 직접 넣는다. 발행 경로를 통째로 돌리지 않아도 되는 검사다 */
   async function daily(date: string, question: string) {
     const db = await getDb()
-    const root = await node(question)
+    const root = await node(question, '네트워크', 'batch')
     await db.query(
       `insert into tree (slug, title, kind, category, summary, root_node_id, publish_date, published_at)
        values ($1, $2, 'daily', '네트워크', $3, $4, $5::date, $5::date)`,
@@ -396,7 +396,7 @@ describe('loadTreeBySlug — 미래 발행분', () => {
 
   async function daily(date: string, question: string) {
     const db = await getDb()
-    const root = await node(question)
+    const root = await node(question, '네트워크', 'batch')
     await db.query(
       `insert into tree (slug, title, kind, category, summary, root_node_id, publish_date)
        values ($1, $2, 'daily', '네트워크', $3, $4, $5::date)`,

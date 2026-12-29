@@ -1,4 +1,5 @@
 import { getDb, type Tx } from '@/lib/db/client'
+import { publicContentEnabled } from '@/lib/public-content/store'
 
 /**
  * 질문 사이의 의미 관계를 읽고 쓴다.
@@ -74,8 +75,7 @@ export async function saveRelations(rels: NewRelation[], connection?: Tx): Promi
   const rows = [...best.values()]
   if (rows.length === 0) return
 
-  const db = connection ?? await getDb()
-  await db.query(
+  const write = (tx: Tx) => tx.query(
     /*
      * enum 배열을 그대로 넘기지 않는다. 드라이버가 모르는 타입이라 배열을
      * `"a,b"` 한 덩이 문자열로 붙여 보내고 서버가 거부한다. text[]로 받아
@@ -101,6 +101,12 @@ export async function saveRelations(rels: NewRelation[], connection?: Tx): Promi
       rows.map((r) => r.votes),
     ],
   )
+  if (connection || !publicContentEnabled()) {
+    await write(connection ?? await getDb())
+    return
+  }
+  const { changePublicContent } = await import('@/lib/public-content/publish')
+  await changePublicContent(write)
 }
 
 /**
@@ -148,6 +154,11 @@ export async function countRelations(): Promise<number> {
  * 지우면 다음 판정이 같은 선을 다시 만든다. 왜 내렸는지가 남아야 재판정을 막는다.
  */
 export async function deactivateRelation(id: string): Promise<void> {
-  const db = await getDb()
-  await db.query(`update semantic_relation set active = false where id = $1::uuid`, [id])
+  const write = (tx: Tx) => tx.query('update semantic_relation set active = false where id = $1::uuid and active', [id])
+  if (!publicContentEnabled()) {
+    await write(await getDb())
+    return
+  }
+  const { changePublicContent } = await import('@/lib/public-content/publish')
+  await changePublicContent(write)
 }

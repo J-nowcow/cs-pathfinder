@@ -1,3 +1,4 @@
+import { publicDailyTreeSql, publicNodeEmbargoSql, publicNodeHiddenSql } from '@/lib/db/public-visibility'
 import { getDb, type Tx } from '@/lib/db/client'
 import { newSlug } from '@/lib/tree/slug'
 import { normalizeTitle, deriveSummary } from '@/lib/tree/title'
@@ -127,9 +128,8 @@ export async function createSharedTree(input: {
   const known = await db.query<{ id: string; normalized_question: string; primary_category: string }>(
     `select id, normalized_question, primary_category
      from qnode where id = any($1::uuid[]) and status = 'ready'
-       and not public_hidden
-       and not exists (select from tree future where future.root_node_id = qnode.id
-         and future.publish_date > (now() at time zone 'Asia/Seoul')::date)`,
+       and not ${publicNodeHiddenSql('qnode')}
+       and not ${publicNodeEmbargoSql('qnode.id', "(now() at time zone 'Asia/Seoul')::date")}`,
     [nodeIds],
   )
   if (known.length !== nodeIds.length) return { ok: false, reason: 'unknown_node' }
@@ -241,9 +241,9 @@ export async function loadTreeBySlug(slug: string, source?: Tx, today = kstToday
         select from qnode n
          where (n.id = t.root_node_id or exists (
            select from tree_occurrence o where o.tree_id = t.id and o.qnode_id = n.id))
-           and (n.public_hidden or n.status <> 'ready'
+           and (${publicNodeHiddenSql('n')} or n.status <> 'ready'
              or (t.kind = 'daily' and n.origin <> 'batch')
-             or exists (select from tree future where future.root_node_id = n.id and future.publish_date > $2::date))
+             or ${publicNodeEmbargoSql('n.id', '$2::date')})
       ) and (t.kind <> 'daily' or t.author_id is null)` : ''}`,
     [slug, today],
   )
@@ -309,14 +309,10 @@ export async function listTrees(opts: {
 
   const params: unknown[] = [kstToday()]
   const where = ["t.kind = 'daily'", 't.publish_date <= $1::date',
-    "n.status = 'ready' and not n.public_hidden"]
+    `n.status = 'ready' and not ${publicNodeHiddenSql('n')}`]
   if (opts.publicationOnly) {
-    where.push("t.author_id is null and n.origin = 'batch'",
-      `not exists (
-        select from tree_occurrence o join qnode child on child.id = o.qnode_id
-         where o.tree_id = t.id and (child.public_hidden or child.status <> 'ready' or child.origin <> 'batch'
-           or exists (select from tree future where future.root_node_id = child.id and future.publish_date > $1::date))
-      )`)
+    where.push("n.origin = 'batch'",
+      `not ${publicNodeEmbargoSql('n.id', '$1::date')}`, publicDailyTreeSql('t', '$1::date'))
   }
 
   if (opts.category) {
