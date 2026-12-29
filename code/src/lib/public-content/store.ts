@@ -1,5 +1,27 @@
 import { createHmac, randomUUID } from 'node:crypto'
+import { promisify } from 'node:util'
+import { gzip, gunzip } from 'node:zlib'
 import { PUBLIC_FORMAT, type PublicContent } from './model'
+
+const gzipContent = promisify(gzip)
+const gunzipContent = promisify(gunzip)
+const gzipPrefix = 'gzip:'
+
+async function encodeContent(content: PublicContent) {
+  const serialized = JSON.stringify(content)
+  if (process.env.PUBLIC_CONTENT_COMPRESS !== '1') return serialized
+  const compressed = await gzipContent(serialized)
+  return gzipPrefix + compressed.toString('base64')
+}
+
+async function decodeContent(stored: string) {
+  const serialized = stored.startsWith(gzipPrefix)
+    ? (await gunzipContent(Buffer.from(stored.slice(gzipPrefix.length), 'base64'))).toString('utf8')
+    : stored
+  const content = JSON.parse(serialized) as PublicContent
+  if (content.format !== PUBLIC_FORMAT) throw new Error('Public content format mismatch')
+  return content
+}
 
 function settings() {
   const url = process.env.PUBLIC_CONTENT_REDIS_URL
@@ -90,38 +112,55 @@ export async function writePublicContent(
     end
     redis.call('SET', KEYS[1], ARGV[3])
     return 1
-  `, 3, pointer(), payload(version), legacyLinks(), fence, JSON.stringify(content), version,
+  `, 3, pointer(), payload(version), legacyLinks(), fence, await encodeContent(content), version,
     ...links.map(([kind, value]) => linkDigest(kind, value)))
   if (changed !== 1) throw new Error('Public content publication superseded')
 }
 
-let remembered: { version: string; content: Promise<PublicContent | null> } | undefined
+type SnapshotRead = Promise<PublicContent | null>
+type SnapshotCache = {
+  endpoint: string
+  token: string
+  prefix: string
+  latest?: { version: string; content: SnapshotRead }
+  pending: Map<string, SnapshotRead>
+}
+
+// Next may load the store in multiple bundles in one Node runtime.
+const processCache = globalThis as typeof globalThis & { starskeinPublicSnapshotCache?: SnapshotCache }
 
 export async function readPublicContent(): Promise<PublicContent | null> {
-  if (!publicContentEnabled()) return null
+  const config = settings()
+  if (!config) return null
+  const endpoint = config.endpoint.href
+  let cache = processCache.starskeinPublicSnapshotCache
+  if (!cache || cache.endpoint !== endpoint || cache.prefix !== config.prefix || cache.token !== config.token) {
+    cache = { endpoint, prefix: config.prefix, token: config.token, pending: new Map() }
+    processCache.starskeinPublicSnapshotCache = cache
+  }
   // The shared authority is checked every request. In-process reuse is only a bandwidth optimization.
   const version = await redis<string | null>('GET', pointer())
   if (!version?.startsWith('ready:')) {
-    remembered = undefined
+    cache.latest = undefined
     return null
   }
-  if (remembered?.version !== version) {
-    const content = redis<string | null>('GET', payload(version)).then((raw) => {
-      if (!raw) return null
-      const parsed = JSON.parse(raw) as PublicContent
-      if (parsed.format !== PUBLIC_FORMAT) throw new Error('Public content format mismatch')
-      return parsed
-    })
-    remembered = { version, content }
+  if (cache.latest?.version === version) return cache.latest.content
+  let content = cache.pending.get(version)
+  if (!content) {
+    content = redis<string | null>('GET', payload(version)).then((raw) => raw ? decodeContent(raw) : null)
+    cache.pending.set(version, content)
   }
-  const read = remembered
+  const read = { version, content }
+  cache.latest = read
   try {
-    const content = await read.content
-    if (!content && remembered === read) remembered = undefined
-    return content
+    const snapshot = await content
+    if (!snapshot && cache.latest === read) cache.latest = undefined
+    return snapshot
   } catch (error) {
-    if (remembered === read) remembered = undefined
+    if (cache.latest === read) cache.latest = undefined
     throw error
+  } finally {
+    if (cache.pending.get(version) === content) cache.pending.delete(version)
   }
 }
 
