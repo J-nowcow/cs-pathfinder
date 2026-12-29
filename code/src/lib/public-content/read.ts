@@ -49,7 +49,7 @@ export async function publicNode(key: string, withRelated = false) {
   const normalized = key.toLowerCase()
   const projected = snapshot && publicNodeIndex(snapshot).get(normalized)
   if (projected) return projected
-  if (snapshot && !await mayHaveDirectLink('node', key).catch(() => true)) return null
+  if (snapshot && !await mayHaveDirectLink('node', key, snapshot).catch(() => true)) return null
   // Membership only selects the live path. The SQL visibility rules still apply.
   await ensureSeeded()
   return loadNode(key, { withRelated, publicRead: true, onDemandOnly: Boolean(snapshot) })
@@ -62,11 +62,11 @@ export async function publicTree(slug: string) {
     if (snapshot) {
       const projected = publicDailyIndex(snapshot).get(slug)
       if (!projected) return null
-      const extra = await publicTreeViews(projected.id).catch(() => 0)
+      const extra = await publicTreeViews(projected.id, snapshot).catch(() => 0)
       return { ...projected, views: projected.views + extra }
     }
   }
-  if (!isDailySlug(slug) && snapshot && !await mayHaveDirectLink('share', slug).catch(() => true)) return null
+  if (!isDailySlug(slug) && snapshot && !await mayHaveDirectLink('share', slug, snapshot).catch(() => true)) return null
   await ensureSeeded()
   const tree = await loadTreeBySlug(slug, undefined, undefined, true)
   if (!tree || !publicContentEnabled() || tree.kind !== 'daily') return tree
@@ -187,7 +187,7 @@ export async function publicBoard(opts: Parameters<typeof listTrees>[0]) {
   }
   const hasNext = page.length > limit
   if (hasNext) page.pop()
-  const counts = await publicBoardViews(page.map((row) => row.id)).catch(() => [])
+  const counts = await publicBoardViews(page.map((row) => row.id), snapshot).catch(() => [])
   const trees: BoardTree[] = page.map(({ nodes, rootNodeId: _, ...tree }, i) => ({
     ...tree, nodeCount: nodes.length, views: tree.views + (counts[i] ?? 0),
   }))

@@ -9,6 +9,8 @@ import { getQuota } from '@/lib/quota'
 import { quotaKeyFromHeaders, anonDailyLimit } from '@/lib/quota/key'
 import { relatedForDisplay } from '@/lib/expand/nodes'
 import { publicContentEnabled } from '@/lib/public-content/store'
+import { getPublicContent } from '@/lib/public-content/read'
+import { publicNodeIndex } from '@/lib/public-content/derived'
 import { ReadingView, type ReadingNode } from '@/components/ReadingView'
 
 export const dynamic = 'force-dynamic'
@@ -49,6 +51,8 @@ export default async function ReadPage({ params }: { params: Promise<{ nodeId: s
   if (nodeId !== node.id) permanentRedirect('/q/' + node.id)
 
   const enabled = publicContentEnabled()
+  const snapshot = enabled ? await getPublicContent() : null
+  const projectedInitialBody = snapshot !== null && publicNodeIndex(snapshot).get(node.id) === node
   const quota = enabled ? null : {
     used: (await getQuota(quotaKeyFromHeaders(await headers()))).used,
     limit: anonDailyLimit(),
@@ -85,7 +89,7 @@ export default async function ReadPage({ params }: { params: Promise<{ nodeId: s
         data-account-return-question={node.origin === 'batch' ? `/q/${node.id}` : undefined}
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <ReadingView initialNode={initial} initialQuota={quota} />
+      <ReadingView initialNode={initial} initialQuota={quota} projectedInitialBody={projectedInitialBody} />
     </>
   )
 }

@@ -11,7 +11,7 @@ async function drainLeases(tx: Tx) {
   await tx.query('select pg_sleep($1)', [PUBLIC_LEASE_DRAIN_MS / 1_000])
 }
 
-export async function refreshPublicContent(options: { leases?: boolean } = {}) {
+export async function refreshPublicContent(options: { leases?: boolean; directIndex?: boolean } = {}) {
   const db = await getDb()
   await db.transaction(async (tx) => {
     await lock(tx)
@@ -22,15 +22,19 @@ export async function refreshPublicContent(options: { leases?: boolean } = {}) {
     if (!content.nodes.length) throw new Error('Refusing to publish an empty public corpus')
     // A failed DB commit must not leave a ready snapshot while legacy writes remain enabled.
     const version = await fencePublicContent()
-    if (options.leases === false) await drainLeases(tx)
-    const [{ lease_writers_only: leased }] = await tx.query<{ lease_writers_only: boolean }>(
+    if (options.leases === false || options.directIndex === false) await drainLeases(tx)
+    const [{ lease_writers_only: leased, direct_link_index: indexed }] = await tx.query<{
+      lease_writers_only: boolean
+      direct_link_index: boolean
+    }>(
       `update public_content_control
-          set guarded = true, lease_writers_only = coalesce($1, lease_writers_only)
-        returning lease_writers_only`,
-      [options.leases ?? null],
+          set guarded = true, lease_writers_only = coalesce($1, lease_writers_only),
+              direct_link_index = coalesce($2, direct_link_index)
+        returning lease_writers_only, direct_link_index`,
+      [options.leases ?? null, options.leases === false ? false : options.directIndex ?? null],
     )
-    return { version, content, leased }
-  }).then(async ({ version, content, leased }) => {
+    return { version, content, leased, indexed }
+  }).then(async ({ version, content, leased, indexed }) => {
     await db.transaction(async (tx) => {
       await lock(tx)
       const nodes = await tx.query<{ id: string; number: number | null }>(
@@ -42,7 +46,7 @@ export async function refreshPublicContent(options: { leases?: boolean } = {}) {
         links.push(['node', node.id])
         if (node.number !== null) links.push(['node', String(node.number)])
       }
-      await writePublicContent(version, content, links, leased)
+      await writePublicContent(version, content, links, leased, indexed)
     })
   })
 }
@@ -87,12 +91,25 @@ export async function changeDirectLinks<T>(
 ): Promise<T> {
   const db = await getDb()
   if (!publicContentEnabled()) return db.transaction(async (tx) => (await change(tx)).result)
-  return db.transaction(async (tx) => {
+  let fenced = false
+  const result = await db.transaction(async (tx) => {
     await lock(tx)
-    await tx.query("select set_config('starskein.direct_link_writer', 'on', true)")
+    const [{ direct_link_index: indexed }] = await tx.query<{ direct_link_index: boolean }>(
+      'select direct_link_index from public_content_control',
+    )
+    if (indexed) {
+      await fencePublicContent()
+      fenced = true
+      await drainLeases(tx)
+    }
+    await tx.query(`select set_config('starskein.direct_link_writer', 'on', true),
+                          set_config('starskein.direct_link_index_writer', 'on', true)`)
     const { result, links } = await change(tx)
     // An extra digest after rollback is harmless. A missing committed link would produce a false 404.
     await registerDirectLinks(links)
     return result
+  }).finally(async () => {
+    if (fenced) await refreshPublicContent().catch(() => console.error('[public content] direct index refresh failed'))
   })
+  return result
 }

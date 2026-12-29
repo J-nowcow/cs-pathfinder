@@ -54,9 +54,11 @@ export type QuotaSnapshot = { used: number; limit: number }
 export function ReadingView({
   initialNode,
   initialQuota = null,
+  projectedInitialBody = false,
 }: {
   initialNode: ReadingNode
   initialQuota?: QuotaSnapshot | null
+  projectedInitialBody?: boolean
 }) {
   const [journey, setJourney] = useState<JourneyState>(() => startJourney(toVisited(initialNode)))
   const [node, setNode] = useState<ReadingNode>(initialNode)
@@ -481,7 +483,8 @@ export function ReadingView({
           {loadingNode ? (
             <GeneratingBody />
           ) : (
-            <AnswerPractice key={node.id} nodeId={node.id} modelAnswer={node.body} />
+            <AnswerPractice key={node.id} nodeId={node.id} modelAnswer={node.body}
+              publicBody={projectedInitialBody && node === initialNode} />
           )}
         </div>
 

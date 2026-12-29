@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { publicRoots } from '@/lib/public-content/read'
+import { getPublicContent, projectedRoots, sourceRoots } from '@/lib/public-content/read'
+import { byPublication } from '@/lib/public-content/derived'
+import { QuestionGroups } from '@/components/QuestionGroups'
 import { CATEGORIES, categoryAnchor } from '@/lib/tree/categories'
 import { socialMeta } from '@/lib/site'
 import { TAGS, TAG_NAMES } from '../../../../data/tags'
@@ -22,6 +24,28 @@ export const metadata: Metadata = socialMeta({
   description: '지금까지 올라온 CS 질문을 검색하고 분야·태그·난이도로 골라 봅니다.',
 })
 
+function prepareList(roots: Awaited<ReturnType<typeof sourceRoots>>, query: string, tag: string | null, level: string | null) {
+  const searchMatches = roots.filter((root) => matchesCatalogQuery(root, query))
+  const byCategory = new Map<string, { id: string; question: string }[]>()
+  for (const root of searchMatches) {
+    if ((tag && !root.tags.includes(tag)) || (level && root.level !== level)) continue
+    const items = byCategory.get(root.category) ?? []
+    items.push({ id: root.id, question: root.question })
+    byCategory.set(root.category, items)
+  }
+  return {
+    count: searchMatches.length,
+    filteredCount: [...byCategory.values()].reduce((sum, items) => sum + items.length, 0),
+    tagCounts: catalogTagCounts(searchMatches),
+    grouped: CATEGORIES.flatMap((category) => {
+      const items = byCategory.get(category)
+      return items ? [{ category, items }] : []
+    }),
+  }
+}
+
+const preparedLists = byPublication(() => new Map<string, ReturnType<typeof prepareList>>())
+
 /**
  * 카테고리별 질문 모아보기.
  *
@@ -37,12 +61,10 @@ export default async function QuestionsPage({
 }: {
   searchParams: Promise<{ tag?: string; level?: string; q?: string }>
 }) {
-  const roots = await publicRoots()
-
   /*
    * 태그·난이도 필터는 주소로 건다(`?tag=동시성&level=심화`).
    *
-   * 서버 컴포넌트 그대로라 JS가 안 늘고, 필터된 목록이 곧 공유 가능한
+   * 서버에서 필터를 적용하므로 필터된 목록이 곧 공유 가능한
    * 주소가 된다. 통제 어휘 밖의 값은 조용히 무시한다 — 주소는 크롤러와
    * 옛 링크가 온갖 것을 들고 오는 자리다. 두 축은 AND다 — "동시성이면서
    * 심화"를 고르는 것이 조합의 뜻이다.
@@ -51,12 +73,16 @@ export default async function QuestionsPage({
   const activeTag = tag && TAG_NAMES.has(tag) ? tag : null
   const activeLevel = level && LEVEL_NAMES.has(level) ? level : null
   const query = normalizeCatalogQuery(q)
-  const searchMatches = roots.filter((r) => matchesCatalogQuery(r, query))
-  const filtered = searchMatches.filter(
-    (r) =>
-      (!activeTag || r.tags.includes(activeTag)) &&
-      (!activeLevel || r.level === activeLevel),
-  )
+  const snapshot = await getPublicContent()
+  const roots = snapshot ? projectedRoots(snapshot) : await sourceRoots()
+  const lists = snapshot && !query ? preparedLists(snapshot) : undefined
+  const key = JSON.stringify([activeTag, activeLevel])
+  let prepared = lists?.get(key)
+  if (!prepared) {
+    prepared = prepareList(roots, query, activeTag, activeLevel)
+    if (lists && lists.size < 16) lists.set(key, prepared)
+  }
+  const { count, filteredCount, tagCounts, grouped } = prepared
 
   /** 지금 고른 필터를 유지한 채 한 축만 바꾼 주소 */
   const href = (t: string | null, l: string | null, search = query) => {
@@ -69,19 +95,11 @@ export default async function QuestionsPage({
   }
 
   /* 개수 0인 태그는 필터 줄에 안 세운다. 눌러 봐야 빈 화면이다 */
-  const tagCounts = catalogTagCounts(searchMatches)
   const displayedTags = TAGS.filter((t) => (tagCounts.get(t.name) ?? 0) > 0)
   /* 폰의 한 줄이 처음으로 돌아와도 현재 선택이 전체 바로 옆에서 보이게 한다. */
   if (activeTag) {
     displayedTags.sort((a, b) => Number(b.name === activeTag) - Number(a.name === activeTag))
   }
-
-  // CATEGORIES 순서를 따른다. 개수순으로 세우면 발행 하나에 순서가 흔들려서
-  // 어제 봤던 자리에 오늘 다른 게 있다
-  const grouped = CATEGORIES.map((category) => ({
-    category,
-    items: filtered.filter((r) => r.category === category),
-  })).filter((g) => g.items.length > 0)
 
   /* 보이는 크기는 유지하고 가상 요소로 위아래 판정 영역만 넓힌다. */
   const filterChip = "relative shrink-0 rounded-full border px-3 py-1.5 text-[13px] transition-colors before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -116,7 +134,7 @@ export default async function QuestionsPage({
             {activeTag && <strong className="text-ink">{activeTag}</strong>}
             {activeTag && activeLevel && ' · '}
             {activeLevel && <strong className="text-ink">{activeLevel}</strong>} 질문{' '}
-            {filtered.length}개입니다.
+            {filteredCount}개입니다.
           </>
         ) : (
           <>지금까지 올라온 질문 {roots.length}개. 궁금한 쪽부터 파고들면 됩니다.</>
@@ -176,7 +194,7 @@ export default async function QuestionsPage({
               : 'border-accent bg-accent-soft text-ink'
           }`}
         >
-          전체 {searchMatches.length}
+          전체 {count}
         </Link>
         {displayedTags.map((t) => (
           <Link
@@ -251,44 +269,7 @@ export default async function QuestionsPage({
         </nav>
       )}
 
-      {grouped.map((g) => (
-        /* 머리글과 붙박이 목차 높이만큼 내려야 누른 분야 제목이 그 뒤에 숨지 않는다. */
-        <section key={g.category} id={categoryAnchor(g.category)} className="mt-12 scroll-mt-32">
-          <h2 className="mb-4 flex items-baseline gap-2 border-b border-line pb-2">
-            <span className="text-[17px] font-bold tracking-[-0.01em]">{g.category}</span>
-            <span className="text-[13px] text-faint">{g.items.length}개</span>
-          </h2>
-
-          {/*
-            목차라서 제목만 세운다.
-            카드로 그리면 발췌까지 실려 한 줄이 300px가 되고, 마흔여덟 개면
-            폰에서 열여섯 화면이 넘는다. 접어봐야 카테고리당 하나씩만 접혀서
-            줄지도 않는다. 여기서 하는 일은 훑기지 읽기가 아니다.
-
-            넓은 화면에서는 두 줄로 세운다. 재보니 데스크톱에서 본문이 768px인데
-            한 줄에 28자만 들어가 좌우 672px가 놀고 있었다. 폰은 한 줄 그대로다 —
-            350px를 반으로 가르면 열두 자라 제목이 세 줄로 접혀 오히려 길어진다.
-          */}
-          <ul className="border-t border-line sm:grid sm:grid-cols-2 sm:gap-x-8">
-            {g.items.map((r) => (
-              <li key={r.id} className="border-b border-line last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
-                <Link
-                  href={`/q/${r.id}`}
-                  className="group flex items-center gap-3 rounded-md py-3 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <span className="flex-1 text-[15px] leading-[1.6]">{r.question}</span>
-                  <span
-                    aria-hidden
-                    className="text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
-                  >
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <QuestionGroups groups={grouped} />
 
       {grouped.length === 0 && (
         <div className="mt-12 rounded-lg border border-dashed border-line px-6 py-14 text-center">

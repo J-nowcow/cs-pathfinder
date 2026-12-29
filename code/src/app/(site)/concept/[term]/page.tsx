@@ -14,6 +14,30 @@ export const dynamic = 'force-dynamic'
 
 type PageProps = { params: Promise<{ term: string }> }
 
+type Entry = NonNullable<ReturnType<typeof findGlossaryEntry>>
+type Roots = Awaited<ReturnType<typeof publicSearchableRoots>>
+const matchesByRoots = new WeakMap<Roots, Map<Entry, ReturnType<typeof matchConcept>>>()
+
+function matchConcept(entry: Entry, roots: Roots) {
+  return {
+    questions: questionsForConcept(entry, roots, 5),
+    relatedConcepts: relatedConceptsForConcept(entry, GLOSSARY, roots, 5),
+  }
+}
+
+function preparedConcept(entry: Entry, roots: Roots) {
+  let concepts = matchesByRoots.get(roots)
+  if (!concepts) {
+    concepts = new Map()
+    matchesByRoots.set(roots, concepts)
+  }
+  const previous = concepts.get(entry)
+  if (previous) return previous
+  const current = matchConcept(entry, roots)
+  concepts.set(entry, current)
+  return current
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { term } = await params
   const entry = findGlossaryEntry(GLOSSARY, term)
@@ -33,8 +57,7 @@ export default async function ConceptPage({ params }: PageProps) {
   if (!entry) notFound()
 
   const roots = await publicSearchableRoots()
-  const questions = questionsForConcept(entry, roots, 5)
-  const relatedConcepts = relatedConceptsForConcept(entry, GLOSSARY, roots, 5)
+  const { questions, relatedConcepts } = preparedConcept(entry, roots)
   const search = `/questions?q=${encodeURIComponent(entry.term)}`
 
   return (

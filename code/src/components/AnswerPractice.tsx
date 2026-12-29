@@ -10,11 +10,13 @@ function reviewDateLabel(day: string): string {
 }
 
 /** 면접 질문에 먼저 답하고, 필요할 때만 검증된 해설을 여는 자리. */
-export function AnswerPractice({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: string }) {
-  return <AnswerEditor key={nodeId} nodeId={nodeId} modelAnswer={modelAnswer} />
+type Props = { nodeId: string; modelAnswer: string; publicBody?: boolean }
+
+export function AnswerPractice(props: Props) {
+  return <AnswerEditor key={props.nodeId} {...props} />
 }
 
-function AnswerEditor({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: string }) {
+function AnswerEditor({ nodeId, modelAnswer, publicBody }: Props) {
   const {
     state, open, setOpen, text, textarea, saveStatus, reviewStatus: reviewSaveStatus, isComposing,
     editText, review, resolveConflict, retryDraft, onBlur, startComposition,
@@ -114,7 +116,7 @@ function AnswerEditor({ nodeId, modelAnswer }: { nodeId: string; modelAnswer: st
           </span>
         </summary>
         <div className="border-t border-line px-4 py-5 sm:px-5">
-          <Prose body={modelAnswer} />
+          <Prose body={modelAnswer} publicId={publicBody ? nodeId : undefined} />
           {text && (
             <div className="mt-5 border-t border-line pt-4">
               <p className="text-[13px] font-medium">내 답과 비교해 보니 어떤가요?</p>

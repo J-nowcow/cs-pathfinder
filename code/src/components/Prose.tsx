@@ -96,7 +96,22 @@ function Callout({
   )
 }
 
-export function Prose({ body }: { body: string }) {
+const publicProse = new Map<string, { body: string; element: ReturnType<typeof renderProse> }>()
+
+export function Prose({ body, publicId }: { body: string; publicId?: string }) {
+  if (!publicId || typeof window !== 'undefined' || body.length > 16_384) return renderProse(body)
+  const previous = publicProse.get(publicId)
+  if (previous?.body === body) return previous.element
+  const element = renderProse(body)
+  if (publicProse.size >= 128 && !publicProse.has(publicId)) {
+    const oldest = publicProse.keys().next()
+    if (!oldest.done) publicProse.delete(oldest.value)
+  }
+  publicProse.set(publicId, { body, element })
+  return element
+}
+
+function renderProse(body: string) {
   /*
    * 용어 링크의 "첫 등장"은 **본문 단위**다. 문단마다 Set을 새로 만들면
    * 문단 수만큼 같은 링크가 생긴다. 렌더마다 새로 만들므로 요청 간에

@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createHmac } from 'node:crypto'
+import type { PublicContent } from '@/lib/public-content/model'
 import {
   mayHaveDirectLink, publicBoardViews, publicContentEnabled, publicTreeViews, readPublicContent, recordPublicTreeView,
 } from '@/lib/public-content/store'
@@ -125,5 +127,50 @@ describe('public snapshot authority', () => {
     const results = await Promise.allSettled([recordPublicTreeView('a'), recordPublicTreeView('a')])
     expect(results.map(({ status }) => status)).toEqual(['rejected', 'rejected'])
     expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses signed negatives only for a snapshot checked inside its authority window', async () => {
+    vi.stubEnv('PUBLIC_CONTENT_DIRECT_INDEX', '1')
+    const digest = createHmac('sha256', 'fixture').update('node:known').digest('hex')
+    const signature = createHmac('sha256', 'fixture').update('direct-index-v1\n' + digest).digest('hex')
+    const doc = { ...snapshot, directLinks: { signature, digests: [digest] } }
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(version))
+      .mockResolvedValueOnce(response(JSON.stringify(doc)))
+    vi.stubGlobal('fetch', fetcher)
+    const read = (await readPublicContent())!
+    expect(await mayHaveDirectLink('node', 'KNOWN', read)).toBe(true)
+    expect(await mayHaveDirectLink('node', 'missing', read)).toBe(false)
+    vi.stubEnv('PUBLIC_CONTENT_KV_REST_API_TOKEN', 'rotated')
+    expect(await mayHaveDirectLink('node', 'missing', read)).toBe(true)
+    vi.stubEnv('PUBLIC_CONTENT_KV_REST_API_TOKEN', 'fixture')
+    vi.advanceTimersByTime(750)
+    expect(await mayHaveDirectLink('node', 'missing', read)).toBe(true)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('falls back on corrupted digests even while the snapshot authority is current', async () => {
+    vi.stubEnv('PUBLIC_CONTENT_DIRECT_INDEX', '1')
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(version))
+      .mockResolvedValueOnce(response(JSON.stringify({
+        ...snapshot, directLinks: { signature: 'invalid', digests: [] },
+      }))))
+    expect(await mayHaveDirectLink('share', 'candidate', (await readPublicContent())!)).toBe(true)
+  })
+
+  it('samples only the experimental counts and renews after the bounded interval', async () => {
+    vi.stubEnv('PUBLIC_CONTENT_EXPERIMENTAL_VIEWS', '1')
+    const doc = { ...snapshot, daily: [{ id: 'a' }, { id: 'b' }] } as PublicContent
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(['1', '2']))
+      .mockResolvedValueOnce(response(['3', '4']))
+    vi.stubGlobal('fetch', fetcher)
+    expect(await publicTreeViews('a', doc)).toBe(1)
+    vi.advanceTimersByTime(749)
+    expect(await publicBoardViews(['b', 'a'], doc)).toEqual([2, 1])
+    vi.advanceTimersByTime(1)
+    expect(await publicTreeViews('b', doc)).toBe(4)
+    expect(fetcher).toHaveBeenCalledTimes(2)
   })
 })

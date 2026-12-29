@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from 'node:crypto'
 import { promisify } from 'node:util'
 import { gzip, gunzip } from 'node:zlib'
 import { PUBLIC_FORMAT, type PublicContent } from './model'
+import { byPublication } from './derived'
 
 const gzipContent = promisify(gzip)
 const gunzipContent = promisify(gunzip)
@@ -105,8 +106,25 @@ export async function registerDirectLinks(links: Array<[LinkKind, string]>) {
   if (links.length) await redis('SADD', legacyLinks(), ...links.map(([kind, value]) => linkDigest(kind, value)))
 }
 
-export async function mayHaveDirectLink(kind: LinkKind, value: string) {
+function indexSignature(digests: string[], token: string) {
+  return createHmac('sha256', token).update('direct-index-v1\n').update(digests.join('\n')).digest('hex')
+}
+
+const directIndex = byPublication(({ directLinks }, token) => {
+  if (!directLinks || !Array.isArray(directLinks.digests)
+      || !directLinks.digests.every((digest) => typeof digest === 'string' && /^[0-9a-f]{64}$/.test(digest))
+      || indexSignature(directLinks.digests, token) !== directLinks.signature) return null
+  return new Set(directLinks.digests)
+})
+
+export async function mayHaveDirectLink(kind: LinkKind, value: string, snapshot?: PublicContent) {
   const digest = linkDigest(kind, value)
+  if (process.env.PUBLIC_CONTENT_DIRECT_INDEX === '1') {
+    const config = settings()
+    const index = snapshot && config && directIndex(snapshot, config.token)
+    const authority = snapshot && processCache.starskeinPublicSnapshotCache?.observed.get(snapshot)
+    return !index || !leaseValid(authority) || index.has(digest)
+  }
   if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') return requestBatches().link(digest)
   return await redis<number>('SISMEMBER', legacyLinks(), digest) === 1
 }
@@ -114,8 +132,15 @@ export async function mayHaveDirectLink(kind: LinkKind, value: string) {
 export async function writePublicContent(
   fence: string, content: PublicContent, links: Array<[LinkKind, string]>,
   leased = false,
+  indexed = false,
 ) {
   const version = (leased ? leasedPrefix : 'ready:') + randomUUID()
+  const digests = links.map(([kind, value]) => linkDigest(kind, value))
+  const config = settings()
+  if (!config) throw new Error('Public content store is disabled')
+  const document = indexed
+    ? { ...content, directLinks: { signature: indexSignature(digests, config.token), digests } }
+    : content
   const changed = await redis<number>('EVAL', `
     if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
     redis.call('SET', KEYS[2], ARGV[2])
@@ -125,8 +150,7 @@ export async function writePublicContent(
     end
     redis.call('SET', KEYS[1], ARGV[3])
     return 1
-  `, 3, pointer(), payload(version), legacyLinks(), fence, await encodeContent(content), version,
-    ...links.map(([kind, value]) => linkDigest(kind, value)))
+  `, 3, pointer(), payload(version), legacyLinks(), fence, await encodeContent(document), version, ...digests)
   if (changed !== 1) throw new Error('Public content publication superseded')
 }
 
@@ -144,6 +168,7 @@ type SnapshotCache = {
   pending: Map<string, SnapshotRead>
   authority?: Authority
   checking?: CheckStart & { result: Promise<Authority> }
+  observed: WeakMap<PublicContent, Authority>
 }
 
 // Next may load the store in multiple bundles in one Node runtime.
@@ -189,15 +214,16 @@ export async function readPublicContent({ fresh = false } = {}): Promise<PublicC
   const endpoint = config.endpoint.href
   let cache = processCache.starskeinPublicSnapshotCache
   if (!cache || cache.endpoint !== endpoint || cache.prefix !== config.prefix || cache.token !== config.token) {
-    cache = { endpoint, prefix: config.prefix, token: config.token, pending: new Map() }
+    cache = { endpoint, prefix: config.prefix, token: config.token, pending: new Map(), observed: new WeakMap() }
     processCache.starskeinPublicSnapshotCache = cache
   }
-  const { version } = await (fresh ? checkAuthority() : currentAuthority(cache))
+  const authority = await (fresh ? checkAuthority() : currentAuthority(cache))
+  const { version } = authority
   if (!version?.startsWith('ready:')) {
     cache.latest = undefined
     return null
   }
-  if (cache.latest?.version === version) return cache.latest.content
+  if (cache.latest?.version === version) return observe(cache, authority, await cache.latest.content)
   let content = cache.pending.get(version)
   if (!content) {
     content = redis<string | null>('GET', payload(version)).then((raw) => raw ? decodeContent(raw) : null)
@@ -208,7 +234,7 @@ export async function readPublicContent({ fresh = false } = {}): Promise<PublicC
   try {
     const snapshot = await content
     if (!snapshot && cache.latest === read) cache.latest = undefined
-    return snapshot
+    return observe(cache, authority, snapshot)
   } catch (error) {
     if (cache.latest === read) cache.latest = undefined
     throw error
@@ -217,20 +243,36 @@ export async function readPublicContent({ fresh = false } = {}): Promise<PublicC
   }
 }
 
+function observe(cache: SnapshotCache, authority: Authority, snapshot: PublicContent | null) {
+  if (snapshot && leaseValid(authority)
+      && authority.monotonic >= (cache.observed.get(snapshot)?.monotonic ?? -Infinity)) {
+    cache.observed.set(snapshot, authority)
+  }
+  return snapshot
+}
+
 export async function recordPublicTreeView(id: string) {
-  if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') {
+  if (experimentalViews()) {
+    await requestBatches().delayedView(id)
+  } else if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') {
     await requestBatches().view(id)
   } else {
     await redis('INCR', key('views:' + id))
   }
 }
 
-export async function publicTreeViews(id: string) {
+export async function publicTreeViews(id: string, snapshot?: PublicContent) {
+  if (snapshot && experimentalViews()) return (await sampledViews(snapshot)).get(id) ?? 0
   if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') return requestBatches().count(id)
   return readView(id)
 }
 
-export async function publicBoardViews(ids: string[]): Promise<number[]> {
+export async function publicBoardViews(ids: string[], snapshot?: PublicContent): Promise<number[]> {
+  if (!ids.length) return []
+  if (snapshot && experimentalViews()) {
+    const counts = await sampledViews(snapshot)
+    return ids.map((id) => counts.get(id) ?? 0)
+  }
   if (process.env.PUBLIC_CONTENT_READ_LEASE === '1') return Promise.all(ids.map(requestBatches().count))
   return readBoardViews(ids)
 }
@@ -277,7 +319,35 @@ function batchRequests<T>(run: (keys: string[]) => Promise<T[]>) {
   })
 }
 
-function viewIncrements() {
+const viewSampleMs = 750
+const viewFlushMs = 250
+
+function experimentalViews() {
+  return process.env.PUBLIC_CONTENT_EXPERIMENTAL_VIEWS === '1'
+}
+
+const viewSample = byPublication(({ daily }) => ({
+  ids: daily.map(({ id }) => id),
+  started: -Infinity,
+  result: undefined as Promise<Map<string, number>> | undefined,
+}))
+
+function sampledViews(snapshot: PublicContent) {
+  const sample = viewSample(snapshot)
+  const started = performance.now()
+  if (sample.result && started - sample.started < viewSampleMs) return sample.result
+  const result = readBoardViews(sample.ids)
+    .then((counts) => new Map(sample.ids.map((id, i) => [id, counts[i]])))
+    .catch((error: unknown) => {
+      if (sample.result === result) sample.result = undefined
+      throw error
+    })
+  sample.started = started
+  sample.result = result
+  return result
+}
+
+function viewIncrements(delay: number) {
   const waiting = new Map<string, BatchRequest<void>[]>()
   return (id: string) => new Promise<void>((resolve, reject) => {
     const active = waiting.get(id)
@@ -297,7 +367,7 @@ function viewIncrements() {
         // An ambiguous write must not be retried and counted twice.
         for (const request of requests) request.reject(error)
       }
-    }, 2)
+    }, delay)
   })
 }
 
@@ -312,7 +382,8 @@ function createBatches() {
       }
       return (await redis<number[]>('SMISMEMBER', legacyLinks(), ...digests)).map((found) => found === 1)
     }),
-    view: viewIncrements(),
+    view: viewIncrements(2),
+    delayedView: viewIncrements(viewFlushMs),
   }
 }
 

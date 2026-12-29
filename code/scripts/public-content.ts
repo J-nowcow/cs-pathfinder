@@ -9,6 +9,10 @@ async function main() {
     await refreshPublicContent({ leases: action === 'refresh' ? undefined : action === 'enable-leases' })
     return
   }
+  if (!id && (action === 'enable-direct-index' || action === 'disable-direct-index')) {
+    await refreshPublicContent({ directIndex: action === 'enable-direct-index' })
+    return
+  }
 
   const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
   if (id && uuid.test(id) && (action === 'hide' || action === 'unhide' || action === 'remove')) {
@@ -23,7 +27,7 @@ async function main() {
     await refreshPublicContent()
     return
   }
-  throw new Error('Usage: tsx scripts/public-content.ts refresh | enable-leases | disable-leases | hide UUID | unhide UUID | remove UUID')
+  throw new Error('Usage: tsx scripts/public-content.ts refresh | enable-leases | disable-leases | enable-direct-index | disable-direct-index | hide UUID | unhide UUID | remove UUID')
 }
 
 try {

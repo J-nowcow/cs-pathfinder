@@ -22,4 +22,5 @@ export type PublicContent = {
   daily: DailyRead[]
   map: MapData
   catalog: Catalog
+  directLinks?: { signature: string; digests: string[] }
 }
