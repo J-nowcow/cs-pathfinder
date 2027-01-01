@@ -1,6 +1,6 @@
 # 질문 목록
 
-지금까지 올라온 질문 440개. 서비스에서는 [카테고리별 질문](https://star-skein.vercel.app/questions)으로 볼 수 있다.
+지금까지 올라온 질문 441개. 서비스에서는 [카테고리별 질문](https://star-skein.vercel.app/questions)으로 볼 수 있다.
 
 이 파일은 발행 워크플로가 자동으로 다시 쓴다. 손으로 고치면 다음 발행에 덮인다.
 
@@ -263,6 +263,7 @@
 - [DB 인덱스에서는 왜 B-Tree 대신 B+Tree를 많이 쓰는가?](https://star-skein.vercel.app/q/dfd37462-4e8a-4116-8165-5e197e069eab) — 2026-11-20
 - [스킵 리스트는 왜 균형 트리 대신 사용하는가?](https://star-skein.vercel.app/q/d8ebc903-61c4-4112-b915-71613bb9f9ea) — 2026-11-30
 - [그래프 탐색에서 BFS와 DFS는 무엇으로 고르는가?](https://star-skein.vercel.app/q/c968a03b-b551-404d-97e8-9ada796330a2) — 2026-12-13
+- [문자열 검색 시 해시 테이블 대신 트라이를 고르는 기준은 무엇인가?](https://star-skein.vercel.app/q/1cb10486-c20a-454f-b739-00c93247d21d) — 2027-01-01
 
 ## 프레임워크
 
